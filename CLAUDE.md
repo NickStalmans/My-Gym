@@ -79,6 +79,7 @@ S = {
 - Resultatenkaart: BMI met categorie, rustverbruik (BMR), dagelijks verbruik (TDEE), eiwit per dag (1,6–2,2 g/kg) of vetvrije massa als het vetpercentage is ingevuld.
 - Formulier in 3 kaarten: *Je lichaam*, *Je dag*, *Training*. Wordt automatisch opgeslagen.
 - Knop "Gewicht van vandaag loggen" en een lijst met metingen (verwijderbaar).
+- Kaart **Back-up**: "Back-up maken" (`exportData()`) bewaart `{app:'my-gym', v:1, exported, data:S}` als `my-gym-backup-YYYY-MM-DD.json`, via het deelmenu van iOS (`navigator.share` met bestand, bv. Bewaar in Bestanden) of anders als download. "Back-up terugzetten" is een `<label>` voor het verborgen `#impf`-bestandsveld; `importFile()` controleert het bestand, toont een bevestiging met aantallen en vervangt dan alle gegevens (een oude `active` uit de back-up wordt omgezet naar een gewone workout). Datum van de laatste back-up staat in `localStorage` onder `mygym-backup`.
 
 ## Berekeningen
 - **e1RM:** `kg × (1 + reps / 30)` (Epley)
@@ -103,12 +104,12 @@ S = {
 - Commits als `NickStalmans <NickStalmans@users.noreply.github.com>`.
 
 ## Bekende beperkingen
-- Gegevens staan alleen in de `localStorage` van Safari: wist Nick de websitegegevens, dan is alles weg. Nog geen back-up of synchronisatie.
+- Gegevens staan alleen in de `localStorage` van Safari: wist Nick de websitegegevens, dan is alles weg, tenzij hij een back-up maakte (handmatig, geen automatische synchronisatie).
 - Geen offline-modus of eigen app-icoon (nog geen PWA-manifest of service worker).
 
 ## Ideeën / volgende stappen
 1. **Leaderboard (gevraagd door Nick, uitgesteld):** een 4e tab naast Voortgang met groepen. Knop "Groep maken", mensen toevoegen aan een groep, en een wekelijkse competitie: wie ging deze week het vaakst naar de gym. Vraagt online opslag die tussen gebruikers gedeeld wordt. Voorkeur: **Firebase** (Nick maakt zelf een gratis project aan en geeft de webconfiguratie). Alternatief zonder account (jsonblob) is besproken maar minder veilig.
-2. **Export/import-knop** (JSON) als back-up van alle gegevens.
+2. ~~Export/import-knop~~ (klaar). Eventueel een herinnering als de laatste back-up lang geleden is.
 3. **PWA:** `manifest.json`, app-icoon (`apple-touch-icon`, bv. het halterlogo), service worker voor offline gebruik.
 4. Plates-calculator; superset-markering.
 5. Notities per oefening of workout.
