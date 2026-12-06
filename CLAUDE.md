@@ -1,7 +1,7 @@
 # My Gym: projectcontext voor Claude
 
 ## Wat dit is
-My Gym is een mobiele gym-app (webapp) om workouts te loggen: eigen workouts (bv. Push, Pull, Legs) met oefeningen, en per dag de sets met kg, reps en optioneel RIR. Daarnaast een voortgangspagina en een pagina met lichaamsgegevens. De eigenaar is Nick; hij gebruikt de app op zijn **iPhone in Safari**, vastgezet op zijn beginscherm.
+My Gym is een mobiele gym-app (webapp) om workouts te loggen: eigen workouts (bv. Push, Pull, Legs) met oefeningen, en per dag de sets met kg en reps (geen RIR meer). Daarnaast een voortgangspagina en een pagina met lichaamsgegevens. De eigenaar is Nick; hij gebruikt de app op zijn **iPhone in Safari**, vastgezet op zijn beginscherm.
 
 - **Repository:** https://github.com/NickStalmans/My-Gym (branch `main`; hernoemd van `my-gym`)
 - **Vaste link (beginscherm):** https://raw.githack.com/NickStalmans/My-Gym/main/index.html (kan enkele minuten achterlopen door cache)
@@ -21,14 +21,15 @@ My Gym is een mobiele gym-app (webapp) om workouts te loggen: eigen workouts (bv
 ## Architectuur
 - **Eén bestand:** `index.html` met inline CSS en JavaScript (vanilla, geen framework, geen build-stap).
 - Lettertypes via Google Fonts: **Barlow Condensed** (titels/cijfers) en **Barlow** (tekst).
-- Routing via de hash: `#workout`, `#voortgang`, `#lichaam`. Onderaan een vaste navigatiebalk met 3 tabs.
+- Routing via de hash: `#workout` (lijst), `#workout/<id>` (overzicht van een workout), `#workout/<id>/<i>` (set-editor van oefening i), `#voortgang`, `#lichaam`. Zo werken de terugknop en de veegbeweging van Safari. Navigeren in de code met `go('#...')` of een knop met `data-act="nav" data-h="#..."`. Onderaan een vaste navigatiebalk met 3 tabs.
+- Lokaal testen: `python -m http.server` in de repomap (een `file://`- of `data:`-voorbeeld kan geen hash-navigatie aan).
 - Rendering: template strings plus `innerHTML`. Gebruikerstekst gaat altijd door `esc()`.
-- Event delegation: knoppen hebben `data-act="..."`, invoervelden `data-f` (workout) of `data-p` (profiel).
+- Event delegation: knoppen hebben `data-act="..."`; invoervelden `data-s="kg|reps"` + `data-j` (set-editor), `data-w="name"` (workoutnaam) of `data-p` (profiel).
 - Eigen bottom sheet (`#ov` / `#sh`, via `openSheet()` / `closeSheet()` / `confirmSheet()`) voor alle menu's en bevestigingen. **Gebruik geen** `alert()`/`confirm()`/`prompt()`.
 
 ## Opslag
 - **Lokaal:** `localStorage`, sleutel **`setlog-v1`** (bewust niet hernoemd, anders is Nicks data weg), met het volledige state-object `S`. Gegevens staan alleen op het toestel.
-- De code heeft ook een pad voor de claude.ai `db`-capability (`claude.use('db')`, documenten onder `data/users/<id>/`: `profile`, `active`, `templates`, `w-<id>`). Buiten claude.ai bestaat `window.claude` niet en wordt alleen lokaal opgeslagen. Er is geen zichtbare statusindicator meer.
+- De code heeft ook een pad voor de claude.ai `db`-capability (`claude.use('db')`, documenten onder `data/users/<id>/`: `profile`, `templates`, `w-<id>`). Buiten claude.ai bestaat `window.claude` niet en wordt alleen lokaal opgeslagen. Er is geen zichtbare statusindicator meer.
 - Datum altijd lokaal (`dstr(new Date())`), nooit `toISOString()`. Kommagetallen via `num()` (vervangt `,` door `.`).
 
 ### Datamodel
@@ -42,27 +43,30 @@ S = {
   },
   templates: [ { id, name, ex: ['Bankdrukken', 'Dips', ...] } ],   // "Mijn workouts"
   workouts: [ // gesorteerd op start, nieuwste eerst (sortW())
-    { id, tid?, name, start, ex: [{ name, sets: [{ kg, reps, rir }] }] }
+    { id, tid?, name, start, ex: [{ name, sets: [{ kg, reps }] }] }
   ],
-  active: null | { id, tid, name, start, day: 'YYYY-MM-DD', ex: [{ name, sets: [{ kg, reps, rir, done }] }] }
+  active: null   // niet meer gebruikt; een oude lopende workout wordt bij het laden omgezet naar een gewone workout
 }
 ```
-- Waarden van kg/reps/rir zijn strings (zoals ingetypt); omzetten met `num()`.
+- Waarden van kg/reps zijn strings (zoals ingetypt of via −/+; kg met komma, bv. "62,5"); omzetten met `num()`. Oude data kan nog een veld `rir` hebben: dat wordt genegeerd.
+- Een set telt pas mee als kg of reps ingevuld is (`filled()`): lege sets tellen niet voor "vorige keer", volume, grafieken en records.
 - `start` is een timestamp op de gekozen dag (met het huidige uur), zodat een workout op een vroegere datum gelogd kan worden.
+- Er is geen "lopende workout" meer: een workout toevoegen aan een dag maakt meteen een item in `workouts`; alles wordt automatisch opgeslagen bij elke wijziging.
 
 ## Functies per pagina
 ### Workout (`#workout`)
 - **Zonder actieve workout**, van boven naar onder:
   1. Kaart "Klaar om te trainen?" met **één knop "+ Voeg workout toe"**.
   2. **Mijn workouts** (alleen zichtbaar als er templates zijn): per workout naam, aantal oefeningen, "vorige keer", de oefeningen, een potlood (bewerken) en de knop **"Voeg toe aan een datum"**. Die opent een sheet met Vandaag, Gisteren, de 5 dagen daarvoor en een datumkiezer (niet in de toekomst).
-  3. **Kalender** (maandweergave, week start op maandag): dagen met een workout zijn gemarkeerd. Tik op een dag om de workouts van die dag te zien (oefeningen met sets en kg, volume, knop Verwijderen) en "+ Workout toevoegen op …" (kies een van je workouts).
+  3. **Kalender** (maandweergave, week start op maandag): dagen met een workout zijn gemarkeerd. Tik op een dag: je ziet alleen de naam en datum van de workouts van die dag (tik om te openen) en "+ Workout toevoegen op …" (kies een van je workouts).
+  4. **Laatste workouts**: korte lijst (laatste 10) met alleen naam en datum; tik om het overzicht te openen. Geen oefeningen of gewichten in deze lijsten.
 - **Voeg workout toe** (`tplEditor`, 2 stappen in een sheet):
   1. Naam ingeven of een suggestie kiezen: Push, Pull, Legs, Armen en schouders, Chest en back (`SUG`). Knop **"Voeg oefeningen toe"**.
   2. Oefeningen toevoegen (tekstveld met datalist-suggesties uit `LIB` en de historiek), verwijderen met ✕, knop **"Workout opslaan"**. Bij bewerken ook "Naam wijzigen" en "Workout verwijderen".
-- **Actieve workout:** bewerkbare naam, een datumpil (Vandaag / di 1 dec) **zonder lopende klok**, knoppen Annuleren en Workout afronden.
-  - Per oefening "Vorige keer (datum): 3 sets · 60 kg × 10, 8, 8". Het aantal setrijen is dat van de vorige keer (anders 3). Setrijen **Set | kg | Reps | RIR | ✓**, met de waarden van de vorige keer als placeholder. ✓ vult lege velden aan met de vorige waarden en start een **rusttimer van 90 s** (pill boven de navigatie, met +30 s en Stop). Tik op het setnummer om een set te verwijderen.
-  - "+ Oefening toevoegen" opent de oefeningkiezer (zoeken, groepen uit `LIB`, eigen oefeningen, nieuwe naam).
-- **Afronden:** lege sets en oefeningen worden weggefilterd, de workout gaat in `workouts` (gesorteerd), de kalender springt naar die dag en je krijgt een toast met het volume.
+- **Workout toevoegen aan een dag** (`start()`): maakt de workout meteen aan (per oefening evenveel lege sets als vorige keer, anders 3) en opent het **overzicht**.
+- **Overzicht van een workout** (`#workout/<id>`, ook voor opgeslagen workouts): terug-knop, bewerkbare naam, datumpil (Vandaag / di 1 dec, geen klok), lijst met alle oefeningen (samenvatting "3 sets · 60 kg × 10, 8, 8" of "Nog niet ingevuld", groene rand als ingevuld). Tik op een oefening om de set-editor te openen. Verder "+ Oefening toevoegen" (oefeningkiezer), **Klaar** en "Workout verwijderen".
+- **Set-editor** (`#workout/<id>/<i>`): naam van de oefening (prullenbak = uit deze workout verwijderen), "Vorige keer (datum): …" met knop **Neem vorige keer over**, per set een kaart met **Gewicht (kg)** en **Reps**, elk met **− / +** (kg per 2,5, reps per 1) of typen. Is een veld leeg, dan begint − of + bij de waarde van vorige keer. ✕ verwijdert een set, "+ Set toevoegen" kopieert de laatste set. Onderaan **Volgende: <oefening> ›** of **Klaar**.
+- Er is **geen RIR, geen workoutklok en geen rusttimer** meer.
 
 ### Voortgang (`#voortgang`)
 - 4 stat-tegels: workouts deze week, volume deze week, totaal aantal workouts, weken op rij.
@@ -77,7 +81,7 @@ S = {
 - Knop "Gewicht van vandaag loggen" en een lijst met metingen (verwijderbaar).
 
 ## Berekeningen
-- **e1RM:** `kg × (1 + (reps + RIR) / 30)` (Epley, gecorrigeerd met RIR)
+- **e1RM:** `kg × (1 + reps / 30)` (Epley)
 - **Volume:** som van `kg × reps`
 - **BMR (Mifflin-St Jeor):** `10·kg + 6,25·cm − 5·leeftijd + (man +5 | vrouw −161 | onbekend −78)`
 - **TDEE:** `BMR × factor`, factor = zittend 1,2 · gemengd 1,35 · staand 1,5 · zwaar 1,7 (standaard 1,3) + 0,035 per trainingsdag (max 7)
@@ -100,13 +104,12 @@ S = {
 
 ## Bekende beperkingen
 - Gegevens staan alleen in de `localStorage` van Safari: wist Nick de websitegegevens, dan is alles weg. Nog geen back-up of synchronisatie.
-- Een gelogde workout kan niet bewerkt worden, alleen verwijderd.
 - Geen offline-modus of eigen app-icoon (nog geen PWA-manifest of service worker).
 
 ## Ideeën / volgende stappen
-1. **Export/import-knop** (JSON) als back-up van alle gegevens.
-2. **PWA:** `manifest.json`, app-icoon (`apple-touch-icon`, bv. het halterlogo), service worker voor offline gebruik.
-3. Gelogde workouts achteraf bewerken.
-4. Instelbare rusttijd per oefening; plates-calculator; superset-markering.
+1. **Leaderboard (gevraagd door Nick, uitgesteld):** een 4e tab naast Voortgang met groepen. Knop "Groep maken", mensen toevoegen aan een groep, en een wekelijkse competitie: wie ging deze week het vaakst naar de gym. Vraagt online opslag die tussen gebruikers gedeeld wordt. Voorkeur: **Firebase** (Nick maakt zelf een gratis project aan en geeft de webconfiguratie). Alternatief zonder account (jsonblob) is besproken maar minder veilig.
+2. **Export/import-knop** (JSON) als back-up van alle gegevens.
+3. **PWA:** `manifest.json`, app-icoon (`apple-touch-icon`, bv. het halterlogo), service worker voor offline gebruik.
+4. Plates-calculator; superset-markering.
 5. Notities per oefening of workout.
 6. Eventueel opsplitsen in losse bestanden (`css/`, `js/`) als `index.html` te groot wordt.
