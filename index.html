@@ -135,6 +135,8 @@ button,input,select{font:inherit;color:inherit}
 .fld select option{background:var(--card)}
 .fld .u{padding-right:12px;color:var(--mute);font-size:14px;white-space:nowrap}
 .wlog{display:flex;gap:10px;margin-top:14px}
+.bk{display:grid;gap:10px;margin-top:14px}
+.bk label.btn{display:flex;align-items:center;justify-content:center}
 .wl{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
 .wl b{font-family:"Barlow Condensed";font-size:20px}
 .wl span:last-child{display:flex;align-items:center;gap:8px}
@@ -409,7 +411,36 @@ function fldHTML([k,l,t,u,full]){const v=esc(S.profile[k]??'');
 function renderBody(){$('#v-lichaam').innerHTML=`<div class="res" id="res"></div>
   ${FIELDS.map(([g,fs])=>`<section class="card"><h3>${g}</h3><p class="sub">${g==='Je lichaam'?'Wordt automatisch opgeslagen':g==='Je dag'?'Een gemiddelde dag':'Waar train je voor?'}</p><div class="fgrid">${fs.map(fldHTML).join('')}</div>
    ${g==='Je lichaam'?'<div class="wlog"><button class="btn pri full" data-act="logw">Gewicht van vandaag loggen</button></div>':''}</section>`).join('')}
-  <section class="card"><h3>Gewichtsmetingen</h3><div id="wlist"></div></section>`;calc();wlist()}
+  <section class="card"><h3>Gewichtsmetingen</h3><div id="wlist"></div></section>
+  <section class="card"><h3>Back-up</h3><p class="sub">Je gegevens staan alleen op dit toestel. Bewaar af en toe een back-up in Bestanden of iCloud Drive.</p>
+   <div class="bk"><button class="btn pri full" data-act="export">Back-up maken</button><label class="btn ghost full" for="impf" role="button">Back-up terugzetten</label></div>
+   <p class="note" id="bkinfo"></p><input type="file" id="impf" accept=".json,application/json" hidden></section>`;calc();wlist();bkInfo()}
+function bkInfo(){const el=$('#bkinfo');if(!el)return;let d=null;try{d=localStorage.getItem('mygym-backup')}catch(e){}
+  el.textContent=d?'Laatste back-up: '+new Date(d+'T12:00').toLocaleDateString('nl-BE',{weekday:'short',day:'numeric',month:'long',year:'numeric'}):'Je hebt nog geen back-up gemaakt.'}
+/* export: deelmenu van iOS (Bewaar in Bestanden, AirDrop, mail), anders gewone download */
+async function exportData(){const name='my-gym-backup-'+today()+'.json';
+  const txt=JSON.stringify({app:'my-gym',v:1,exported:today(),data:S},null,1);
+  const done=()=>{try{localStorage.setItem('mygym-backup',today())}catch(e){}bkInfo()};
+  try{const f=new File([txt],name,{type:'application/json'});
+    if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'My Gym back-up'});done();toast('Back-up gemaakt');return}}
+  catch(e){if(e&&e.name==='AbortError')return}
+  const u=URL.createObjectURL(new Blob([txt],{type:'application/json'})),a=document.createElement('a');
+  a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);done();toast('Back-up gedownload')}
+/* import: bestand lezen, controleren, bevestigen en alles vervangen */
+function importFile(file){const r=new FileReader();
+  r.onload=()=>{let o;try{o=JSON.parse(r.result)}catch(e){toast('Dit is geen geldig back-upbestand');return}
+    const d=o&&o.data?o.data:o;
+    if(!d||typeof d!=='object'||!Array.isArray(d.workouts)){toast('Dit is geen geldig back-upbestand');return}
+    const n=d.workouts.length,t=(d.templates||[]).length;
+    confirmSheet('Back-up terugzetten?',(o.exported?'Back-up van '+new Date(o.exported+'T12:00').toLocaleDateString('nl-BE',{day:'numeric',month:'long',year:'numeric'})+': ':'')+n+' gelogde workout'+(n===1?'':'s')+' en '+t+' eigen workout'+(t===1?'':'s')+'. Al je huidige gegevens op dit toestel worden vervangen.','Terugzetten',()=>{
+      const old=S.workouts.map(w=>w.id);
+      S={profile:d.profile&&typeof d.profile==='object'?d.profile:{weights:[]},workouts:d.workouts,templates:Array.isArray(d.templates)?d.templates:[],active:d.active||null};
+      if(!Array.isArray(S.profile.weights))S.profile.weights=[];
+      S.workouts.forEach(w=>{if(!Array.isArray(w.ex))w.ex=[]});sortW();cache();
+      if(db){const ids=new Set(S.workouts.map(w=>w.id));old.forEach(id=>{if(!ids.has(id))put('w-'+id,null)});
+        S.workouts.forEach(w=>put('w-'+w.id,{w}));put('profile',{p:S.profile});put('templates',{t:S.templates});put('active',{w:S.active})}
+      rest=0;calSel=today();render(true);tick();toast('Back-up teruggezet')})};
+  r.onerror=()=>toast('Het bestand kon niet gelezen worden');r.readAsText(file)}
 function calc(){const p=S.profile,w=num(p.weight),h=num(p.height),a=num(p.age);const el=$('#res');if(!el)return;
   const bmi=w&&h?w/((h/100)**2):0,cat=!bmi?'':bmi<18.5?'ondergewicht':bmi<25?'gezond gewicht':bmi<30?'overgewicht':'obesitas';
   const bmr=w&&h&&a?10*w+6.25*h-5*a+(p.sex==='man'?5:p.sex==='vrouw'?-161:-78):0;
@@ -469,6 +500,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');i
   case 'reststop':rest=0;tick();break;
   case 'logw':{const kg=num(S.profile.weight);if(!kg){toast('Vul eerst je gewicht in');$('#p-weight').focus();break}
     S.profile.weights=S.profile.weights.filter(w=>w.d!==today()).concat({d:today(),kg});saveProfile();wlist();toast('Gewicht gelogd: '+kg+' kg');break}
+  case 'export':exportData();break;
   case 'delwt':S.profile.weights=S.profile.weights.filter(w=>w.d!==b.dataset.d);saveProfile();wlist();break}});
 document.addEventListener('input',ev=>{const t=ev.target,f=t.dataset.f;
   if(t.id==='srch')return pickList(t.value);
@@ -477,7 +509,8 @@ document.addEventListener('input',ev=>{const t=ev.target,f=t.dataset.f;
   if(!f||!S.active)return;
   if(f==='wname')S.active.name=t.value;else S.active.ex[+t.dataset.i].sets[+t.dataset.j][f]=t.value.replace(/[^\d.,]/g,'');
   saveActive()});
-document.addEventListener('change',ev=>{if(ev.target.id==='psel'){pSel=ev.target.value;renderProgress()}});
+document.addEventListener('change',ev=>{const t=ev.target;if(t.id==='psel'){pSel=t.value;renderProgress()}
+  if(t.id==='impf'){const f=t.files&&t.files[0];t.value='';if(f)importFile(f)}});
 document.addEventListener('keydown',ev=>{const id=ev.target.id;if(ev.key==='Escape')closeSheet();if(ev.key!=='Enter')return;
   if(id==='srch'&&ev.target.value.trim())addEx(ev.target.value.trim());
   if(id==='tex'){ev.preventDefault();tplAdd()}
