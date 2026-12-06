@@ -21,10 +21,10 @@ My Gym is een mobiele gym-app (webapp) om workouts te loggen: eigen workouts (bv
 ## Architectuur
 - **Eén bestand:** `index.html` met inline CSS en JavaScript (vanilla, geen framework, geen build-stap).
 - Lettertypes via Google Fonts: **Barlow Condensed** (titels/cijfers) en **Barlow** (tekst).
-- Routing via de hash: `#workout` (lijst), `#workout/<id>` (overzicht van een workout), `#workout/<id>/<i>` (set-editor van oefening i), `#voortgang`, `#lichaam`. Zo werken de terugknop en de veegbeweging van Safari. Navigeren in de code met `go('#...')` of een knop met `data-act="nav" data-h="#..."`. Onderaan een vaste navigatiebalk met 3 tabs.
+- Routing via de hash: `#workout` (lijst), `#workout/<id>` (een workout van een andere dag invullen), `#actief` / `#actief/<id>` (workout van vandaag), `#voortgang`, `#lichaam`. Zo werken de terugknop en de veegbeweging van Safari. Navigeren in de code met `go('#...')` of een knop met `data-act="nav" data-h="#..."`. Onderaan een vaste navigatiebalk met **4 tabs: Workouts, Actief, Voortgang, Lichaam**. De tab Actief krijgt een rood bolletje (`.live`) als er vandaag een workout is. Opent de app zonder hash en is er vandaag een workout, dan start ze op `#actief`.
 - Lokaal testen: `python -m http.server` in de repomap (een `file://`- of `data:`-voorbeeld kan geen hash-navigatie aan).
 - Rendering: template strings plus `innerHTML`. Gebruikerstekst gaat altijd door `esc()`.
-- Event delegation: knoppen hebben `data-act="..."`; invoervelden `data-s="kg|reps"` + `data-j` (set-editor), `data-w="name"` (workoutnaam) of `data-p` (profiel).
+- Event delegation: knoppen hebben `data-act="..."` (met `data-i` = oefening, `data-j` = set); invoervelden `data-s="kg|reps"` + `data-i` + `data-j` (sets), `data-w="name"` (workoutnaam) of `data-p` (profiel). Bij typen en −/+ wordt niet opnieuw getekend (toetsenbord blijft open); `updHead()` werkt alleen de samenvatting en voortgangsbalk bij.
 - Eigen bottom sheet (`#ov` / `#sh`, via `openSheet()` / `closeSheet()` / `confirmSheet()`) voor alle menu's en bevestigingen. **Gebruik geen** `alert()`/`confirm()`/`prompt()`.
 
 ## Opslag
@@ -43,7 +43,7 @@ S = {
   },
   templates: [ { id, name, ex: ['Bankdrukken', 'Dips', ...] } ],   // "Mijn workouts"
   workouts: [ // gesorteerd op start, nieuwste eerst (sortW())
-    { id, tid?, name, start, ex: [{ name, sets: [{ kg, reps }] }] }
+    { id, tid?, name, start, ex: [{ name, sets: [{ kg, reps, done? }] }] }   // done = afgevinkt met ✓
   ],
   active: null   // niet meer gebruikt; een oude lopende workout wordt bij het laden omgezet naar een gewone workout
 }
@@ -54,19 +54,26 @@ S = {
 - Er is geen "lopende workout" meer: een workout toevoegen aan een dag maakt meteen een item in `workouts`; alles wordt automatisch opgeslagen bij elke wijziging.
 
 ## Functies per pagina
-### Workout (`#workout`)
-- **Zonder actieve workout**, van boven naar onder:
+### Workouts (`#workout`)
+- Van boven naar onder:
   1. Kaart "Klaar om te trainen?" met **één knop "+ Voeg workout toe"**.
-  2. **Mijn workouts** (alleen zichtbaar als er templates zijn): per workout naam, aantal oefeningen, "vorige keer", de oefeningen, een potlood (bewerken) en de knop **"Voeg toe aan een datum"**. Die opent een sheet met Vandaag, Gisteren, de 5 dagen daarvoor en een datumkiezer (niet in de toekomst).
+  2. **Mijn workouts** (alleen zichtbaar als er templates zijn): per workout naam, aantal oefeningen, "vorige keer", de oefeningen, een potlood (bewerken) en de knoppen **Start vandaag** en **Andere dag** (sheet met Vandaag, Gisteren, de 5 dagen daarvoor en een datumkiezer, niet in de toekomst).
   3. **Kalender** (maandweergave, week start op maandag): dagen met een workout zijn gemarkeerd. Tik op een dag: je ziet alleen de naam en datum van de workouts van die dag (tik om te openen) en "+ Workout toevoegen op …" (kies een van je workouts).
-  4. **Laatste workouts**: korte lijst (laatste 10) met alleen naam en datum; tik om het overzicht te openen. Geen oefeningen of gewichten in deze lijsten.
+  4. **Laatste workouts**: korte lijst (laatste 10) met alleen naam en datum (workouts van vandaag met label "Actief"); tik om te openen. Geen oefeningen of gewichten in deze lijsten.
 - **Voeg workout toe** (`tplEditor`, 2 stappen in een sheet):
   1. Naam ingeven of een suggestie kiezen: Push, Pull, Legs, Armen en schouders, Chest en back (`SUG`). Knop **"Voeg oefeningen toe"**.
-  2. Oefeningen toevoegen (tekstveld met datalist-suggesties uit `LIB` en de historiek), verwijderen met ✕, knop **"Workout opslaan"**. Bij bewerken ook "Naam wijzigen" en "Workout verwijderen".
-- **Workout toevoegen aan een dag** (`start()`): maakt de workout meteen aan (per oefening evenveel lege sets als vorige keer, anders 3) en opent het **overzicht**.
-- **Overzicht van een workout** (`#workout/<id>`, ook voor opgeslagen workouts): terug-knop, bewerkbare naam, datumpil (Vandaag / di 1 dec, geen klok), lijst met alle oefeningen (samenvatting "3 sets · 60 kg × 10, 8, 8" of "Nog niet ingevuld", groene rand als ingevuld). Tik op een oefening om de set-editor te openen. Verder "+ Oefening toevoegen" (oefeningkiezer), **Klaar** en "Workout verwijderen".
-- **Set-editor** (`#workout/<id>/<i>`): naam van de oefening (prullenbak = uit deze workout verwijderen), "Vorige keer (datum): …" met knop **Neem vorige keer over**, per set een kaart met **Gewicht (kg)** en **Reps**, elk met **− / +** (kg per 2,5, reps per 1) of typen. Is een veld leeg, dan begint − of + bij de waarde van vorige keer. ✕ verwijdert een set, "+ Set toevoegen" kopieert de laatste set. Onderaan **Volgende: <oefening> ›** of **Klaar**.
-- Er is **geen RIR, geen workoutklok en geen rusttimer** meer.
+  2. Oefeningen toevoegen: typen + Toevoegen, of een **eigen suggestielijst** (`tSug()`, geen `<datalist>`: die werkte niet betrouwbaar op iOS): tijdens het typen zoekresultaten, anders chips per spiergroep (Eigen, Borst, Rug, …). Tik op een chip om toe te voegen of (✓) weer weg te halen. "Workout opslaan" zonder oefeningen toont een melding en de lijst blijft bruikbaar. Half getypte tekst wordt bij opslaan niet als oefening toegevoegd (alleen een exacte naam of een nieuwe naam zonder suggesties).
+- **Workout starten** (`start()`): maakt de workout meteen aan (per oefening evenveel lege sets als vorige keer, anders 3). Voor **vandaag** → tab **Actief** (bestaat dezelfde workout vandaag al, dan wordt die geopend in plaats van een dubbele te maken). Voor een **andere dag** → `#workout/<id>` met dezelfde invulweergave.
+
+### Actief (`#actief`)
+- Zonder workout vandaag: "Nog geen workout voor vandaag" met je workouts als knoppen om meteen te starten (of "+ Voeg workout toe" als je er nog geen hebt).
+- Met workout vandaag (bij meerdere: chips bovenaan om te wisselen): de **invulweergave** (`loggerHTML()`, ook gebruikt in `#workout/<id>`):
+  - bewerkbare naam, datumpil, voortgangsbalk "x van y oefeningen ingevuld";
+  - alle oefeningen als inklapbare kaarten, **één tegelijk open** (`OPEN[workoutId]`); dicht toont de kaart de samenvatting (groen als ingevuld) of "Vorige keer (datum): …";
+  - open: knop **Alle sets zoals vorige keer**, per set een kaart met **Gewicht (kg)** en **Reps** met **− / +** (kg per 2,5, reps per 1) of typen (bij focus wordt de waarde geselecteerd om meteen over te typen). Leeg veld: − of + begint bij de waarde van vorige keer. Per set een knop **✓ Zoals vorige keer / Klaar**: vult lege velden met vorige keer en vinkt de set af (groene rand). ✕ verwijdert een set, "+ Set toevoegen" kopieert de laatste set;
+  - onderaan de open kaart: prullenbak (oefening uit deze workout) en **Volgende: <oefening> ›** of **Workout klaar**;
+  - "+ Oefening toevoegen", "+ Nog een workout voor vandaag", "Workout verwijderen".
+- Er is **geen RIR, geen workoutklok en geen rusttimer**.
 
 ### Voortgang (`#voortgang`)
 - 4 stat-tegels: workouts deze week, volume deze week, totaal aantal workouts, weken op rij.
