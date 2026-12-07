@@ -975,7 +975,7 @@ document.addEventListener('visibilitychange',wake);
 
 /* ---------- online: Firebase (groepen en samen trainen) ----------
    FB_CONFIG = de webconfiguratie van Nicks Firebase-project. Lokaal testen zonder Firebase: http://localhost:8765/?mock */
-const FB_CONFIG=null;
+const FB_CONFIG={apiKey:"AIzaSyAc6aHMt8PEjs7UFgWdliqm9TA4Fc9ljOE",authDomain:"my-gym-2ed16.firebaseapp.com",projectId:"my-gym-2ed16",storageBucket:"my-gym-2ed16.firebasestorage.app",messagingSenderId:"393364682375",appId:"1:393364682375:web:6dda6c6dd3f327eb00aa22"};
 const FBV='10.12.2',MAINURL='https://raw.githack.com/NickStalmans/My-Gym/main/index.html';
 const MOCK=location.hostname==='localhost'&&location.search.includes('mock');
 const loadJS=src=>new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('Kon Firebase niet laden. Controleer je internet.'));document.head.appendChild(s)});

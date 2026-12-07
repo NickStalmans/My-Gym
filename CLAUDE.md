@@ -83,7 +83,7 @@ Tegels (trainingen, werksets, oefeningen), cycluskaart, **Weekrapport** (deze vs
 Tabs **Gewicht / Taille / Foto's**. Gewicht: − / + en opslaan voor vandaag, weekgemiddelde en verschil met vorige week, **tempo** (lineaire regressie over 14 dagen, min. 5 metingen) t.o.v. het doel uit Meer, grafiek van 12 weken weekgemiddelden, metingen. Taille idem. Foto's: toevoegen, raster, bekijken en verwijderen. Daaronder BMI/BMR/TDEE en het profielformulier.
 
 ### Groep (`#groep`, `#groep/<CODE>` = uitnodiging)
-- Werkt via **Firebase** (Firestore + anonieme aanmelding, compat-SDK 10.12.2 dynamisch geladen via `FB.init()`). `FB_CONFIG` bovenaan het online-blok = webconfiguratie van Nicks project; `null` → tab toont "nog niet gekoppeld" en de duoknop is verborgen.
+- Werkt via **Firebase** (Firestore + anonieme aanmelding, compat-SDK 10.12.2 dynamisch geladen via `FB.init()`). `FB_CONFIG` bovenaan het online-blok = webconfiguratie van Nicks project **`my-gym-2ed16`** (ingevuld 2026-12-07, Spark-plan, Firestore-locatie standaard); `null` → tab toont "nog niet gekoppeld" en de duoknop is verborgen.
 - **Lokaal testen zonder Firebase:** `http://localhost:8765/?mock` gebruikt `mockDB()` (localStorage `fbmock`, zelfde interface als `realDB()`: get/set/update/del/add/listenDoc/listenCol).
 - Eerst naam + kleur (`S.cfg.me = {name, col}`, avatar met initialen). Dan groep maken (6-tekencode) of meedoen met code/link. `S.cfg.groups = [{code, name}]`, `S.cfg.gsel` = gekozen groep.
 - Klassement **deze week** (Trainingen / Sets / Volume), winnaar van vorige week, uitnodigen (deelmenu met link naar de vaste link + `#groep/CODE`), activiteit (feed bij "Workout afronden", aanmoedigen met een vuist), groep verlaten.
@@ -121,7 +121,7 @@ Stijl (licht/donker/auto), schema (op maat, standaard, aanpassen), doel en train
 - Rustmelding werkt alleen met de app open (geen pushmeldingen).
 
 ## Ideeën / volgende stappen
-1. Groep en Samen trainen zijn gebouwd; wachten op Nicks Firebase-webconfiguratie in `FB_CONFIG`.
+1. Groep en Samen trainen zijn gekoppeld aan Firebase `my-gym-2ed16`; nog testen met echte vrienden op iPhone.
 2. **PWA:** `manifest.json`, `apple-touch-icon`, service worker (offline).
 3. Supersets (A1/A2), spierfeedback na de training, focusmodus.
 4. Notities per oefening of workout.
