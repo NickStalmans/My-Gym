@@ -58,7 +58,7 @@ S = {
 - Oude Nederlandse namen (Bankdrukken, Squat, …) blijven behouden zodat de historiek klopt.
 
 ## Logica
-- **Cyclus (8 weken)**, `phaseOf(t)`: week 1–2 Instap (2 sets, 2–3 reps in de tank), 3–4 Volledig volume (3 sets), 5–7 Overload (meer gewicht/reps, isolatie laatste set tot falen), 8 Deload (2 sets, ± 13% lichter). Week schuift op elke maandag; in Meer kies je de huidige week of zet je de cyclus uit.
+- **Seizoen** (vroeger cyclus), lengte instelbaar 4–16 weken in Meer (`S.cfg.cycle.len`, `cLen()`, standaard 8). Fases via `phSplit(L)`: ± ¼ instap, ± ¼ volume, rest overload, laatste week deload. Bij 8 weken, `phaseOf(t)`: week 1–2 Instap (2 sets, 2–3 reps in de tank), 3–4 Volledig volume (3 sets), 5–7 Overload (meer gewicht/reps, isolatie laatste set tot falen), 8 Deload (2 sets, ± 13% lichter). Week schuift op elke maandag; in Meer kies je de huidige week of zet je de cyclus uit.
 - **Voorschrift** `rxOf()`: rep-bereik per doel (spier: zwaar 6–10 / licht 10–15; kracht 4–6 / 8–12; fit 10–15), sets volgens fase (lichtere dag −1), rust `restC`/`restI`.
 - **Suggestie** `suggOf()` op basis van vorige keer: alle topsets ≥ bovenkant bereik → +stap en onderkant bereik; anders zelfde gewicht, 1 rep meer; deload/lichtere dag → lichter. Placeholders in de setvelden tonen de suggestie; ✓ Klaar vult lege velden ermee.
 - **Rusttimer** (pil boven de navigatie): start bij ✓ Klaar, +30 s, Klaar, piep (Web Audio) en trillen aan het einde. Drop set: 60 s.
@@ -68,7 +68,7 @@ S = {
 
 ## Functies per pagina
 ### Training (`#workout`)
-Begroeting als titel ("Goeienavond", geen "Klaar om te trainen?") + weekstreak, cyclusring, weekbalk ma–zo, "x van y trainingen deze week". Zonder schema: kaart Aan de slag. Met schema: **Vandaag aanbevolen** of **Bezig**, **Herstel**-kaart, dan **Andere trainingen**: 5 blokken Push / Pull / Legs / Upper / Lower (`QK`, eigen SVG-icoon met kleurverloop). Tik → `qkGo()`: zoekt de workout met die naam in `S.templates` (of maakt hem aan uit `DP['<naam> A']`) en opent altijd de check-in. Daarna **Laatste workouts**. Kalender, "+ Voeg workout toe" en "Nieuw schema op maat" staan niet meer op Training (wel nog via Meer).
+Begroeting als titel ("Goeienavond", geen "Klaar om te trainen?") + weekstreak, cyclusring, weekbalk ma–zo, "x van y trainingen deze week". Zonder schema: kaart Aan de slag. **Vandaag aanbevolen** volgens weekdag (`dayRec()`: ma Push, di Pull, wo Legs, do Upper, vr Lower; weekend: eerste die deze week nog niet gedaan is) met Start en Andere dag, of **Bezig**. Full body bestaat niet meer (wordt bij laden uit `S.templates` verwijderd, `genPlan` maakt geen Full body). **Herstel**-kaart, dan **Andere trainingen**: 5 blokken Push / Pull / Legs / Upper / Lower (`QK`, eigen SVG-icoon met kleurverloop). Tik → `qkGo()`: zoekt de workout met die naam in `S.templates` (of maakt hem aan uit `DP['<naam> A']`) en opent altijd de check-in. Daarna **Laatste workouts**. Kalender, "+ Voeg workout toe" en "Nieuw schema op maat" staan niet meer op Training (wel nog via Meer).
 - **Check-in** (`ckDraw()`): slaap Slecht/Oké/Goed, energie Laag/Oké/Top (gekozen knop rood/oranje/groen), pijn Knie/Onderrug/Schouder/Elleboog/Pols (meerdere, paars) → `w.pain` en een waarschuwing in de workout. Knoppen Start training (groen verloop) en Liever een lichtere dag (blauw als aangeraden).
 - **Schema op maat** (`quiz()`, `genPlan()`): doel, dagen (2–6), duur, ervaring, materiaal (gym/dumbbells, `DBMAP`), focus, en vervangen of erbij zetten. Splits: 2 = Full body A/B; 3 = Push/Pull/Legs (beginner: Full body A/B/C); 4 = Upper/Lower A/B; 5 = PPL + Upper/Lower; 6 = PPL A/B. Toepassen zet de cyclus op week 1.
 - **Voeg workout toe** (`tplEditor`): naam + oefeningen via eigen suggestielijst `tSug()` (geen `<datalist>`), volgorde aanpassen met ↑.
@@ -83,6 +83,7 @@ Begroeting als titel ("Goeienavond", geen "Klaar om te trainen?") + weekstreak, 
 Tegels (trainingen, werksets, oefeningen), cycluskaart, **Weekrapport** (deze vs vorige week), **Badges**, **Mijlpalen**, **Sets per spiergroep** (deze/vorige week, zone 10–20), kracht per oefening (grafiek), volume per week, persoonlijke records.
 
 ### Lichaam (`#lichaam`)
+- Gewicht, Taille en Foto's hebben een maandkalender (`bCalHTML()`, `bDay`/`bM`): tik op een dag om een meting of foto voor die datum in te vullen of te bekijken; geen toekomstige dagen. Foto's: foto's van de gekozen dag + lijst **Alle datums**. Het profielformulier ("Je gegevens") staat niet meer hier maar in **Meer → Je gegevens** (`mPage='gegevens'`, `profHTML()`).
 Tabs **Gewicht / Taille / Foto's**. Gewicht: − / + en opslaan voor vandaag, weekgemiddelde en verschil met vorige week, **tempo** (lineaire regressie over 14 dagen, min. 5 metingen) t.o.v. het doel uit Meer, grafiek van 12 weken weekgemiddelden, metingen. Taille idem. Foto's: toevoegen, raster, bekijken en verwijderen. Daaronder BMI/BMR/TDEE en het profielformulier.
 
 ### Groep (`#groep`, `#groep/<CODE>` = uitnodiging)
