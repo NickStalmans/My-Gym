@@ -11,6 +11,8 @@ My Gym is een mobiele gym-app (webapp) in de stijl van "GymLog" (een app van een
 - **Taal:** alle UI-teksten en communicatie in het **Nederlands** (Vlaams).
 - **Mobiel eerst:** ontwerp voor een iPhone-scherm (vanaf 360px breed) en test elke wijziging op smal formaat. Klikdoelen minstens 44px, invoervelden minstens 16px (anders zoomt iOS in).
 - Houd de app **duidelijk en overzichtelijk**: dat is de belangrijkste wens van Nick.
+- **Verhoog bij elke wijziging `APPV`** (onderaan het script, bv. `'2026-12-07b'`): de app vergelijkt bij openen en bij terugkeren naar de app de eigen `APPV` met die van de nieuwste versie (fetch met `no-store`) en herlaadt dan met `?v=<APPV>`. Zo ziet Nick een update na gewoon vernieuwen.
+- **Hoofdlink (zodra Nick GitHub Pages aanzet: Settings → Pages → Deploy from a branch → `main` / `(root)`):** https://nickstalmans.github.io/My-Gym/. Let op: localStorage van github.io staat los van raw.githack.com (back-up exporteren/importeren om over te zetten).
 - Na elke wijziging: **commit en push naar `main`** (eerst `git fetch` en controleren of er commits van Nick op `origin/main` staan).
 - **Geef na elke aanpassing altijd de bijgewerkte Safari-links terug**, onderaan het antwoord:
   - nieuwste versie (meteen actueel): `https://raw.githack.com/NickStalmans/My-Gym/<commit-sha>/index.html`
