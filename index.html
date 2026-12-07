@@ -409,6 +409,25 @@ body::before{background:radial-gradient(120% 60% at 50% -15%,rgba(255,110,50,var
 .view.enter>*:nth-child(5){animation-delay:.2s}.view.enter>*:nth-child(6){animation-delay:.25s}.view.enter>*:nth-child(n+7){animation-delay:.3s}
 .qks>*{animation:rise .5s var(--ease2) both}.qks>*:nth-child(2){animation-delay:.05s}.qks>*:nth-child(3){animation-delay:.1s}.qks>*:nth-child(4){animation-delay:.15s}.qks>*:nth-child(5){animation-delay:.2s}
 @keyframes rise{from{opacity:0;transform:translateY(16px) scale(.98)}}
+/* sheet: grotere greep bovenaan */
+.sh::before{width:48px;height:6px;margin:-10px auto 16px;background:var(--pm2);cursor:grab}
+.sh{touch-action:pan-y;overscroll-behavior:contain}
+/* datumregel bij Lichaam */
+.dline{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1.5px solid var(--line);background:var(--card2);border-radius:18px;padding:10px 14px;min-height:56px;cursor:pointer;color:var(--ink);margin-bottom:12px;transition:transform .28s var(--ease),border-color .2s}
+.dline:active{transform:scale(.97)}
+.dline svg{width:24px;height:24px;color:var(--acct);flex:none}
+.dline span{flex:1;min-width:0}.dline small{display:block;font-size:12px;color:var(--mute);font-weight:600}.dline b{display:block;font-size:17px}
+.dline.open{border-color:rgba(255,106,43,.5)}.dline.open .chev{transform:rotate(90deg)}
+/* kalender in voortgang */
+.wdet{background:var(--card2);border-radius:20px;padding:12px 14px;margin-bottom:10px}
+.wdet .exh b{display:block;font:700 22px/1.1 "Barlow Condensed",sans-serif}.wdet .exh span{display:block;color:var(--mute);font-size:14px}
+.wdet .pr{border-color:var(--line)}.wdet .pr small{color:var(--mute);text-align:right;font-size:13px}
+.mcap::first-letter{text-transform:uppercase}
+.hrow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:transparent;padding:10px 0;min-height:56px;cursor:pointer;color:var(--ink)}
+.hd{flex:none;width:46px;height:46px;border-radius:15px;background:var(--accs);color:var(--acct);display:grid;place-content:center;text-align:center;font:700 20px/1 "Barlow Condensed",sans-serif}
+.hd small{font:600 10px Barlow,sans-serif;text-transform:uppercase}
+.ht{flex:1;min-width:0}.ht b{display:block}.ht small{display:block;color:var(--mute);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card.rec.done .tag{color:var(--acct)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 
@@ -499,8 +518,8 @@ const sortW=()=>S.workouts.sort((a,b)=>b.start-a.start);
 /* oude "lopende workout" (vroegere versie) omzetten naar een gewone workout */
 if(S.active){const a=S.active;a.ex.forEach(e=>e.sets.forEach(s=>delete s.done));delete a.day;delete a.t0;if(a.ex.some(e=>filled(e.sets).length))S.workouts.push(a);S.active=null}
 sortW();
-let db=null,me=null,pSel=null,sheetCb=null,tpl=null,tsG=null,aSel=null,R={v:'workout',wid:null};
-let mWk=0,bDay=null,bM=null,mPage='',bTab='gewicht',wIn='',waIn='',QZ=null,CK=null,PL=null,PK=null,CX=null,swAlso=false,REST=null,restT=null,AC=null,WL=null;
+let db=null,me=null,pSel=null,pTab='overzicht',sheetCb=null,tpl=null,tsG=null,aSel=null,R={v:'workout',wid:null};
+let mWk=0,bCalOpen=false,bDay=null,bM=null,mPage='',bTab='gewicht',wIn='',waIn='',QZ=null,CK=null,PL=null,PK=null,CX=null,swAlso=false,REST=null,restT=null,AC=null,WL=null;
 const OPEN={}; /* per workout: index van de opengeklapte oefening (-1 = alles dicht) */
 let calSel=today(),calM=new Date(new Date().getFullYear(),new Date().getMonth(),1);
 
@@ -651,10 +670,12 @@ function homeHTML(){const ph=phaseOf(),wk=weekStart(Date.now()),wk0=dstr(new Dat
    ${ph?`<button class="cyc" data-act="nav" data-h="#meer"><div class="ring">${ringSVG(ph.wk/ph.L)}<div><b>${ph.wk}</b><small>VAN ${ph.L}</small></div></div><div><b>${ph.n}</b><span>${esc(ph.tip)}</span></div></button>`:'<div style="height:14px"></div>'}
    <div class="wkd">${days.map((d,k)=>`<span class="${has.has(d)?'on':''}${d===today()?' now':''}">${['ma','di','wo','do','vr','za','zo'][k]}</span>`).join('')}</div>
    <p class="wkt">${cnt} van ${tg} trainingen deze week</p></section>`;
-  const tw=todayWs();
+  const tw=todayWs().filter(w=>!w.end),fin=todayWs().filter(w=>w.end&&nSets(w));
+  if(fin.length&&!tw.length)h+=`<section class="card rec done"><span class="tag">Vandaag gedaan ✓</span><h3>${esc(fin.map(w=>w.name).join(' + '))}</h3><p class="sub">${fin.reduce((a,w)=>a+nSets(w),0)} sets · ${fmtN(fin.reduce((a,w)=>a+vol(w),0))} kg volume. Goed bezig!</p>
+    <div class="btns2"><button class="btn pri" data-act="pcal" data-d="${today()}">Bekijk in kalender</button><button class="btn ghost" data-act="nav" data-h="#actief/${esc(fin[0].id)}">Aanpassen</button></div></section>`;
   if(tw.length){const w=tw[0],n=w.ex.reduce((a,e)=>a+e.sets.length,0),d=w.ex.reduce((a,e)=>a+e.sets.filter(s=>s.done).length,0);
     h+=`<section class="card rec"><span class="tag">Bezig</span><h3>${esc(w.name)}</h3><p class="sub">${d} van ${n} sets klaar</p><button class="btn pri big" data-act="nav" data-h="#actief">Verder ›</button></section>`}
-  else{const r=dayRec(),t=qkTpl(r.k),ex=t?t.ex:DP[r.k+' A'].slice(0,6),l=t&&lastOf(t),fake={ex};
+  else if(!fin.length){const r=dayRec(),t=qkTpl(r.k),ex=t?t.ex:DP[r.k+' A'].slice(0,6),l=t&&lastOf(t),fake={ex};
     h+=`<section class="card rec"><span class="tag">${r.wknd?'Weekend · inhalen?':'Vandaag aanbevolen'}</span><h3>${r.k}</h3><p class="sub">${r.wknd?'Rustdag, of haal deze nog in van deze week. ':''}${ex.length} oefeningen · ± ${estMin(fake)} min · ${l?'laatst '+esc(fmtDate(l.start)):'nog niet gedaan'}</p>
     <div class="btns2"><button class="btn pri" data-act="qk" data-k="${r.k}">Start ${r.k}</button><button class="btn ghost" data-act="qkdates" data-k="${r.k}">Andere dag</button></div></section>`}
   h+=recHTML();
@@ -675,7 +696,7 @@ function dayRec(){const d=new Date().getDay();if(WKD[d])return{k:WKD[d]};const w
   return{k:QK.map(q=>q[0]).find(k=>!done.has(k.toLowerCase()))||'Push',wknd:1}}
 function qkEnsure(k){const q=QK.find(x=>x[0]===k);if(!q)return null;let t=qkTpl(k);if(!t){t={id:uid(),name:k,ex:DP[q[1]].slice(0,6)};S.templates.push(t);saveTemplates()}return t}
 function qkGo(k){const t=qkEnsure(k);if(!t)return;
-  const ex=todayWs().find(w=>w.tid===t.id);if(ex){aSel=ex.id;go('#actief');return}
+  const ex=todayWs().find(w=>w.tid===t.id&&!w.end);if(ex){aSel=ex.id;go('#actief');return}
   checkin({t:t.id,day:today()})}
 const lastHTML=()=>`<h2 class="sec">Laatste workouts</h2>${S.workouts.length?S.workouts.slice(0,10).map(wrowHTML).join(''):'<p class="empty">Nog geen workouts. Start een workout om te beginnen.</p>'}`;
 
@@ -741,7 +762,7 @@ function updNav(){const a=document.querySelector('.nav a[data-v=actief]');if(a)a
 /* een eigen workout starten op een dag: vandaag → tab Actief, andere dag → invullen in Training */
 function start(o={}){const tp=S.templates.find(t=>t.id===o.t);if(!tp)return;
   const day=o.day||today();
-  if(day===today()){const ex=todayWs().find(w=>w.tid===tp.id);if(ex){aSel=ex.id;closeSheet();go('#actief');return}
+  if(day===today()){const ex=todayWs().find(w=>w.tid===tp.id&&!w.end);if(ex){aSel=ex.id;closeSheet();go('#actief');return}
     if(S.cfg.checkin&&!o.ck){checkin(o);return}}
   let st=Date.now();
   if(day!==today()){const d=new Date(day+'T00:00'),n=new Date();d.setHours(n.getHours(),n.getMinutes(),n.getSeconds());st=d.getTime()}
@@ -776,13 +797,14 @@ function finish(w){if(!w)return;restStop();w.end=Date.now();saveWorkout(w);OPEN[
   const recs=w.ex.map(e=>{const m=maxKg(e.sets),b=bestBefore(e.name,w);return b>0&&m>b?{n:e.name,kg:m,d:m-b}:null}).filter(Boolean);
   const nb=newBadges(),dur=wDay(w)===today()?Math.round((w.end-w.start)/6e4):0,ns=nSets(w);
   if(ns&&!w.posted&&(S.cfg.groups||[]).length){w.posted=true;saveWorkout(w);postFeed(`rondde ${w.name} af: ${ns} sets · ${fmtN(vol(w))} kg${recs.length?' · '+recs.length+(recs.length===1?' nieuw record':' nieuwe records'):''}${nb.length?' · badge "'+nb[0].t+'"':''}`)}
-  rerender();
+  history.replaceState(null,'',wDay(w)===today()?'#workout':location.hash);view();
   openSheet(`<h3>${ns?'Goed gedaan!':'Workout afgerond'}</h3><p class="sub">${esc(w.name)} · ${esc(dayLong(wDay(w)))}</p>
    <div class="stats"><div class="stat hot"><div class="num">${ns}</div><span>sets</span></div><div class="stat"><div class="num">${fmtN(vol(w))}</div><span>kg volume</span></div>
    <div class="stat"><div class="num">${w.ex.filter(e=>filled(e.sets).length).length}</div><span>oefeningen</span></div>${dur>=5&&dur<300?`<div class="stat"><div class="num">${dur}</div><span>minuten</span></div>`:''}</div>
    ${recs.length?'<p class="lbl">Nieuwe records</p>'+recs.map(r=>`<div class="pr"><span>${esc(r.n)}</span><b>${fmtV(r.kg,'kg')} kg <small class="up">${sgn(r.d,1)} kg</small></b></div>`).join(''):''}
    ${nb.length?'<p class="lbl">Nieuwe badges</p><div class="bdg">'+nb.map(b=>`<div class="bd on"><b>${esc(b.t)}</b><span>${esc(b.d)}</span></div>`).join('')+'</div>':''}
-   <button class="btn pri big" data-act="close" style="margin-top:16px">Sluiten</button>`)}
+   <p class="note">Opgeslagen op ${esc(dayLong(wDay(w)))}. Je vindt deze training terug bij Voortgang → Kalender.</p>
+   <button class="btn pri big" data-act="close" style="margin-top:12px">Sluiten</button>`)}
 
 /* ---------- rusttimer ---------- */
 function audio(){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}}
@@ -937,13 +959,17 @@ function drawChart(svg){const pts=charts.get(svg);if(!pts)return;const W=svg.cli
   const L=40,R2=12,T=14,B=26,ys=pts.map(p=>p.y);let lo=Math.min(...ys),hi=Math.max(...ys);if(hi-lo<1){lo-=1;hi+=1}const padv=(hi-lo)*.15;lo-=padv;hi+=padv;
   const X=i=>L+(pts.length<2?(W-L-R2)/2:i*(W-L-R2)/(pts.length-1)),Y=v=>T+(hi-v)*(H-T-B)/(hi-lo);
   let g='';for(let k=0;k<=3;k++){const v=lo+(hi-lo)*k/3,y=Y(v);g+=`<line x1="${L}" x2="${W-R2}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${L-6}" y="${y+4}" text-anchor="end" font-size="11" fill="var(--mute)">${hi-lo<6?v.toFixed(1):Math.round(v)}</text>`}
-  const step=Math.ceil(pts.length/(W<520?4:7));
+  const step=Math.ceil(pts.length/(W<520?7:12));
   pts.forEach((p,i)=>{if(i%step===0||i===pts.length-1)g+=`<text x="${X(i)}" y="${H-6}" text-anchor="middle" font-size="11" fill="var(--mute)">${esc(p.l)}</text>`});
   const line=pts.map((p,i)=>(i?'L':'M')+X(i)+','+Y(p.y)).join('');
   svg.innerHTML=g+`<path d="${line}L${X(pts.length-1)},${H-B}L${X(0)},${H-B}Z" fill="var(--acc)" opacity=".12"/><path d="${line}" fill="none" stroke="var(--acc)" stroke-width="2.5" stroke-linejoin="round"/>`+pts.map((p,i)=>`<circle cx="${X(i)}" cy="${Y(p.y)}" r="4" fill="var(--card)" stroke="var(--acc)" stroke-width="2"/>`).join('')}
 function chart(id,pts){const s=document.getElementById(id);if(!s)return;charts.set(s,pts);ro.observe(s);drawChart(s)}
 function avgW(a,b){const x=S.profile.weights.filter(w=>{const t=dT(w.d);return t>=a&&t<b}).map(w=>num(w.kg));return x.length?avg(x):null}
-function renderProgress(){const el=$('#v-voortgang'),ws=doneWs(),wk=weekStart(Date.now()),pw=weekStart(wk-3*864e5),nw=weekStart(wk+8*864e5);
+function renderProgress(){const el=$('#v-voortgang');
+  const tabs=`<div class="seg">${[['overzicht','Overzicht'],['kalender','Kalender']].map(([k,l])=>`<button class="${pTab===k?'on':''}" data-act="ptab" data-v="${k}">${l}</button>`).join('')}</div>`;
+  if(pTab==='kalender'){el.innerHTML=tabs+pCalHTML();return}
+  renderOverview(el,tabs)}
+function renderOverview(el,tabs){const ws=doneWs(),wk=weekStart(Date.now()),pw=weekStart(wk-3*864e5),nw=weekStart(wk+8*864e5);
   const sets=ws.reduce((a,w)=>a+nSets(w),0);
   const freq={};ws.forEach(w=>w.ex.forEach(e=>{if(filled(e.sets).length)freq[e.name]=(freq[e.name]||0)+1}));const names=Object.keys(freq).sort((a,b)=>freq[b]-freq[a]);
   if(!names.includes(pSel))pSel=names[0];
@@ -963,7 +989,7 @@ function renderProgress(){const el=$('#v-voortgang'),ws=doneWs(),wk=weekStart(Da
   const maxV=Math.max(1,...weeks.map(w=>w.v));
   const prl=names.slice(0,8).map(n=>{let b=null;ws.forEach(w=>w.ex.forEach(e=>{if(e.name===n)filled(e.sets).filter(s=>!s.drop).forEach(s=>{if(!b||num(s.kg)>num(b.kg))b=s})}));return{n,b}}).filter(p=>p.b);
   const f=hist[0],l=hist[hist.length-1],ch=f&&l?l.best-f.best:0;
-  el.innerHTML=`<div class="stats s3"><div class="stat hot"><div class="num">${ws.length}</div><span>trainingen</span></div><div class="stat"><div class="num">${fmtN(sets)}</div><span>werksets</span></div><div class="stat"><div class="num">${names.length}</div><span>oefeningen</span></div></div>
+  el.innerHTML=tabs+`<div class="stats s3"><div class="stat hot"><div class="num">${ws.length}</div><span>trainingen</span></div><div class="stat"><div class="num">${fmtN(sets)}</div><span>werksets</span></div><div class="stat"><div class="num">${names.length}</div><span>oefeningen</span></div></div>
    ${cyc}
    <section class="card"><h3>Weekrapport</h3><p class="sub">Deze week tegenover vorige week</p>
     <div class="pr"><span>Trainingen</span><b>${A.n} ${dl(A.n,B.n)}</b></div><div class="pr"><span>Werksets</span><b>${A.s} ${dl(A.s,B.s)}</b></div>
@@ -971,20 +997,29 @@ function renderProgress(){const el=$('#v-voortgang'),ws=doneWs(),wk=weekStart(Da
     <div class="pr"><span>Records</span><b>${A.r}</b></div><div class="pr"><span>Gemiddeld gewicht</span><b>${A.kg?fmtV(A.kg.toFixed(1),'kg')+' kg':'–'} ${A.kg&&B.kg?dl(A.kg,B.kg,1):''}</b></div></section>
    <section class="card"><div class="exh"><h3>Badges</h3><b class="num" style="font-size:24px">${bdOk}/${bd.length}</b></div>
     <div class="bdg" style="margin-top:12px">${bd.slice().sort((a,b)=>b.ok-a.ok).map(b=>`<div class="bd${b.ok?' on':''}"><b>${esc(b.t)}</b><span>${esc(b.d)}</span></div>`).join('')}</div></section>
-   ${miles.length?`<section class="card"><h3>Mijlpalen</h3><p class="sub">Gewichten om naar toe te werken</p>${miles.map(m=>`<div class="ml"><div class="exh"><b>${esc(m.n)}</b><span>${m.d}/${m.L.length}</span></div>
-    <div class="mtr"><i style="width:${m.d/m.L.length*100}%"></i></div><p>${m.nx?'Volgende: '+m.nx+' kg'+(m.b?' · nu '+fmtV(m.b,'kg')+' kg':' · nog niet gelogd'):'Alle mijlpalen gehaald!'}</p></div>`).join('')}</section>`:''}
    <section class="card"><h3>Sets per spiergroep</h3><div class="seg" style="margin-top:10px"><button class="${mWk?'':'on'}" data-act="mwk" data-v="0">Deze week</button><button class="${mWk?'on':''}" data-act="mwk" data-v="1">Vorige week</button></div>
     ${Object.keys(MUS).map(k=>`<div class="mb"><span>${MUS[k]}</span><div class="tr"><i class="zone"></i><i style="width:${Math.min(100,ms[k]/25*100)}%"></i></div><b>${String(+ms[k].toFixed(1)).replace('.',',')}</b></div>`).join('')}
     <p class="note">Grijze zone = 10–20 werksets per week, een gangbare richtlijn voor spiergroei. Hoofdspier telt als 1 set, meewerkende spier als ½.</p></section>
-   ${names.length?`<section class="card"><h3>Kracht per oefening</h3><p class="sub">Geschatte 1RM per training (berekend uit kg en reps)</p>
-   <select class="selx" id="psel" aria-label="Kies oefening">${names.map(n=>`<option${n===pSel?' selected':''}>${esc(n)}</option>`).join('')}</select>
-   <div class="kpis"><div><span>Nu (1RM)</span><b class="num">${l?fmtV(l.best.toFixed(1),'kg'):0} kg</b></div><div><span>Zwaarste set</span><b class="num">${l?fmtV(Math.max(...hist.map(h=>h.top)),'kg'):0} kg</b></div>
-   <div><span>Sinds start</span><b class="num ${ch>=0?'up':'dn'}">${sgn(ch,1)} kg</b></div></div>
-   ${hist.length>1?'<div class="fig"><svg id="c1"></svg></div>':'<p class="note">Train deze oefening nog een keer om een grafiek te zien.</p>'}</section>
-   <section class="card"><h3>Volume per week</h3><p class="sub">Totaal kg × reps, laatste 8 weken</p><div class="bars">${weeks.map(w=>`<div class="bar"><span>${w.l}</span><i class="${w.v?'':'z'}" style="width:${Math.max(2,w.v/maxV*100)}%"></i><b>${fmtN(w.v)}</b></div>`).join('')}</div></section>
+   ${names.length?`   <section class="card"><h3>Volume per week</h3><p class="sub">Totaal kg × reps, laatste 8 weken</p><div class="bars">${weeks.map(w=>`<div class="bar"><span>${w.l}</span><i class="${w.v?'':'z'}" style="width:${Math.max(2,w.v/maxV*100)}%"></i><b>${fmtN(w.v)}</b></div>`).join('')}</div></section>
    <section class="card"><h3>Persoonlijke records</h3><p class="sub">Zwaarste set per oefening</p>${prl.map(p=>`<div class="pr"><span>${esc(p.n)}</span><b>${esc(p.b.kg||0)} kg × ${esc(p.b.reps||0)}</b></div>`).join('')}</section>`
    :'<p class="empty">Vul je eerste sets in om hier je kracht en records te zien.</p>'}`;
-  if(hist.length>1)chart('c1',hist.map(h=>({l:new Date(h.t).toLocaleDateString('nl-BE',{day:'numeric',month:'numeric'}),y:h.best})))}
+}
+
+/* kalender met je trainingen: maand, dag met details, historiek per maand */
+function pCalHTML(){const y=calM.getFullYear(),m=calM.getMonth(),n=new Date(y,m+1,0).getDate(),lead=(new Date(y,m,1).getDay()+6)%7,td=today(),ws=doneWs();
+  const cnt={};ws.forEach(w=>{const d=wDay(w);cnt[d]=(cnt[d]||0)+1});const mk=y+'-'+pad(m+1),inM=ws.filter(w=>wDay(w).startsWith(mk));
+  let g=['ma','di','wo','do','vr','za','zo'].map(d=>`<span class="dow">${d}</span>`).join('')+'<span></span>'.repeat(lead);
+  for(let d=1;d<=n;d++){const k=mk+'-'+pad(d);g+=`<button class="cd${cnt[k]?' has':''}${k===td?' now':''}${k===calSel?' pick':''}${k>td?' fut':''}" data-act="calday" data-d="${k}" aria-label="${dayLong(k)}${cnt[k]?', '+cnt[k]+' training'+(cnt[k]>1?'en':''):''}">${d}</button>`}
+  const day=ws.filter(w=>wDay(w)===calSel);
+  const wDet=w=>`<div class="wdet"><div class="exh"><div><b>${esc(w.name)}</b><span>${nSets(w)} sets · ${fmtN(vol(w))} kg${w.end&&w.end-w.start<5*36e5&&w.end-w.start>3e5?' · '+Math.round((w.end-w.start)/6e4)+' min':''}</span></div><button class="icon" data-act="nav" data-h="${wDay(w)===td?'#actief/':'#workout/'}${esc(w.id)}" aria-label="${esc(w.name)} openen">›</button></div>
+    ${w.ex.filter(e=>filled(e.sets).length).map(e=>`<div class="pr"><span>${esc(e.name)}</span><small>${esc(setsTxt(e.sets))}</small></div>`).join('')}</div>`;
+  const months={};ws.forEach(w=>{const k=wDay(w).slice(0,7);(months[k]=months[k]||[]).push(w)});
+  return `<div class="stats s3"><div class="stat hot"><div class="num">${inM.length}</div><span>deze maand</span></div><div class="stat"><div class="num">${new Set(inM.map(wDay)).size}</div><span>dagen getraind</span></div><div class="stat"><div class="num">${ws.length}</div><span>totaal</span></div></div>
+   <section class="card"><div class="calh"><button class="icon" data-act="calmove" data-n="-1" aria-label="Vorige maand">‹</button><h3>${calM.toLocaleDateString('nl-BE',{month:'long',year:'numeric'})}</h3><button class="icon" data-act="calmove" data-n="1" aria-label="Volgende maand">›</button></div>
+    <div class="calg">${g}</div>
+    <div class="day"><h4>${dayLong(calSel)}${calSel===td?' (vandaag)':''}</h4>${day.length?day.map(wDet).join(''):'<p class="note" style="margin:0">Geen training op deze dag.</p>'}</div></section>
+   <h2 class="sec">Historiek</h2>${Object.keys(months).sort().reverse().map(k=>`<section class="card"><div class="exh"><h3 class="mcap">${new Date(k+'-15T12:00').toLocaleDateString('nl-BE',{month:'long',year:'numeric'})}</h3><b class="num" style="font-size:22px;color:var(--acct)">${months[k].length}×</b></div>
+    ${months[k].map(w=>`<button class="hrow" data-act="pcal" data-d="${wDay(w)}"><span class="hd">${new Date(w.start).getDate()}<small>${new Date(w.start).toLocaleDateString('nl-BE',{weekday:'short'})}</small></span><span class="ht"><b>${esc(w.name)}</b><small>${esc(w.ex.filter(e=>filled(e.sets).length).map(e=>e.name).join(' · '))}</small></span><span class="chev">›</span></button>`).join('')}</section>`).join('')||'<p class="empty">Nog geen trainingen. Rond een workout af en je ziet hem hier.</p>'}`}
 
 /* ---------- lichaam ---------- */
 const FIELDS=[['Je lichaam',[['sex','Geslacht','sel',[['','Kies…'],['man','Man'],['vrouw','Vrouw']]],['age','Leeftijd','num','jaar'],['height','Lengte','num','cm'],['weight','Gewicht','num','kg'],['fat','Vetpercentage (optioneel)','num','%'],['waist','Taille (optioneel)','num','cm']]],
@@ -1000,7 +1035,11 @@ function renderBody(){$('#v-lichaam').innerHTML=`<div class="seg">${[['gewicht',
 const profHTML=()=>`<h2 class="sec">Je resultaten</h2><div class="res" id="res"></div>
   ${FIELDS.map(([g,fs])=>`<section class="card"><h3>${g}</h3><p class="sub">${g==='Je lichaam'?'Wordt automatisch opgeslagen':g==='Je dag'?'Een gemiddelde dag':'Waar train je voor?'}</p><div class="fgrid">${fs.map(fldHTML).join('')}</div></section>`).join('')}`;
 /* maandkalender voor Lichaam: has = set met datums die al een meting/foto hebben */
-function bCalHTML(has){if(!bDay)bDay=today();if(!bM)bM=new Date(dT(bDay));const y=bM.getFullYear(),m=bM.getMonth(),n=new Date(y,m+1,0).getDate(),lead=(new Date(y,m,1).getDay()+6)%7,td=today();
+function bCalHTML(has){if(!bDay)bDay=today();if(!bM)bM=new Date(dT(bDay));
+  const line=`<button class="dline${bCalOpen?' open':''}" data-act="bcal" aria-expanded="${bCalOpen}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="4"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span><small>Datum</small><b>${esc(bDayTxt()[0].toUpperCase()+bDayTxt().slice(1))}</b></span><i class="chev">›</i></button>`;
+  if(!bCalOpen)return line;
+  return line+bCalGrid(has)}
+function bCalGrid(has){const y=bM.getFullYear(),m=bM.getMonth(),n=new Date(y,m+1,0).getDate(),lead=(new Date(y,m,1).getDay()+6)%7,td=today();
   let g=['ma','di','wo','do','vr','za','zo'].map(d=>`<span class="dow">${d}</span>`).join('')+'<span></span>'.repeat(lead);
   for(let d=1;d<=n;d++){const k=y+'-'+pad(m+1)+'-'+pad(d);g+=`<button class="cd${has.has(k)?' has':''}${k===td?' now':''}${k===bDay?' pick':''}${k>td?' fut':''}" data-act="bday" data-d="${k}" ${k>td?'disabled':''} aria-label="${dayLong(k)}${has.has(k)?', ingevuld':''}">${d}</button>`}
   return `<div class="calh"><button class="icon" data-act="bmove" data-n="-1" aria-label="Vorige maand">‹</button><h3>${bM.toLocaleDateString('nl-BE',{month:'long',year:'numeric'})}</h3><button class="icon" data-act="bmove" data-n="1" aria-label="Volgende maand">›</button></div><div class="calg">${g}</div>`}
@@ -1020,15 +1059,14 @@ function btabDraw(){const el=$('#btab');if(!el)return;
     extra=`<div class="stats"><div class="stat"><div class="num">${a?fmtV(a.toFixed(1),'kg'):'–'}</div><span>gemiddelde deze week</span></div><div class="stat"><div class="num ${a&&b?(a>=b?'up':'dn'):''}">${a&&b?sgn(a-b,1):'–'}</div><span>t.o.v. vorige week</span></div></div>
      <section class="card"><h3>Tempo · ${gn}</h3>${t==null?`<p class="sub" style="margin:4px 0 0">Weeg je minstens 5 keer in 14 dagen, dan zie je hier hoe snel je gewicht verandert.${gr?' Doel: '+sgn(gr[0],2)+' tot '+sgn(gr[1],2)+' kg per week.':''}</p>`
       :`<p class="num" style="font-size:34px;margin:6px 0">${sgn(t,2)} kg/week</p><p class="sub" style="margin:0">${st} Doel: ${sgn(gr[0],2)} tot ${sgn(gr[1],2)} kg per week. Aanpassen bij Meer.</p>`}</section>`}
-  const pts=isW?(()=>{const wk=weekStart(Date.now()),o=[];for(let k=11;k>=0;k--){const a=weekStart(wk-k*6048e5+3*36e5),v=avgW(a,weekStart(a+8*864e5));if(v)o.push({l:new Date(a).toLocaleDateString('nl-BE',{day:'numeric',month:'numeric'}),y:v})}return o})()
-   :srt.slice(-20).map(x=>({l:x.d.slice(8)+'/'+x.d.slice(5,7),y:num(x.cm)}));
-  el.innerHTML=`<section class="card"><h3>${isW?'Gewicht (kg)':'Taille (cm)'}</h3><p class="sub">${isW?"'s Ochtends nuchter wegen geeft de eerlijkste vergelijking":'Meet ter hoogte van je navel, ontspannen uitademen'}. Tik op een dag om een meting in te vullen of aan te passen.</p>
+  const pts=srt.slice(-30).map(x=>({l:+x.d.slice(8)+'/'+ +x.d.slice(5,7),y:num(x[key])}));
+  el.innerHTML=`<section class="card"><h3>${isW?'Gewicht (kg)':'Taille (cm)'}</h3><p class="sub">${isW?"'s Ochtends nuchter wegen geeft de eerlijkste vergelijking":'Meet ter hoogte van je navel, ontspannen uitademen'}. Tik op de datum om een andere dag te kiezen.</p>
     ${bCalHTML(new Set(list.map(x=>x.d)))}
     <p class="lbl" style="margin-top:12px">${isW?'Gewicht':'Taille'} op ${esc(bDayTxt())}${onDay?' (al ingevuld)':''}</p>
     <div class="sbox big"><button class="pm" data-act="bstep" data-d="-1" aria-label="Minder">−</button><input id="bin" inputmode="decimal" value="${esc(isW?wIn:waIn)}" placeholder="${isW?'75':'85'}" aria-label="${isW?'Gewicht in kg':'Taille in cm'}"><button class="pm" data-act="bstep" data-d="1" aria-label="Meer">+</button></div>
     <button class="btn pri full" data-act="bsave" style="margin-top:10px">Opslaan voor ${esc(bDayTxt())}</button></section>
    ${extra}
-   <section class="card"><h3>${isW?'Laatste 12 weken':'Verloop'}</h3><p class="sub">${isW?'Weekgemiddelde':'Je laatste metingen'}</p>${pts.length>1?'<div class="fig"><svg id="c2"></svg></div>':'<p class="note">Nog te weinig gegevens voor een grafiek.</p>'}</section>
+   <section class="card"><h3>Verloop per dag</h3><p class="sub">Elke meting met de datum eronder (laatste 30)</p>${pts.length>1?'<div class="fig"><svg id="c2"></svg></div>':'<p class="note">Nog te weinig gegevens voor een grafiek.</p>'}</section>
    <section class="card"><h3>Alle metingen</h3>${srt.length?srt.slice().reverse().map(x=>`<div class="wl"><span>${new Date(x.d+'T12:00').toLocaleDateString('nl-BE',{weekday:'short',day:'numeric',month:'short',year:'numeric'})}</span><span><b>${esc(fmtV(num(x[key]),'kg'))} ${key}</b> <button class="icon" data-act="bdel" data-d="${esc(x.d)}" aria-label="Meting verwijderen">✕</button></span></div>`).join(''):'<p class="note">Nog geen metingen.</p>'}</section>`;
   if(pts.length>1)chart('c2',pts)}
 /* foto's in IndexedDB (localStorage is te klein) */
@@ -1039,7 +1077,7 @@ const URLS={};
 async function photosDraw(){const el=$('#phc');if(!el)return;let ps=[];try{ps=(await IDB.all())||[]}catch(e){el.innerHTML='<p class="note">Foto\'s bewaren werkt niet in deze browser.</p>';return}
   ps.sort((a,b)=>a.d<b.d?1:-1);const url=p=>URLS[p.id]=URLS[p.id]||URL.createObjectURL(p.b),day=ps.filter(p=>p.d===bDay);
   const byD={};ps.forEach(p=>(byD[p.d]=byD[p.d]||[]).push(p));const ds=Object.keys(byD).sort().reverse();
-  el.innerHTML=`<h3>Foto's</h3><p class="sub">Tik op een dag om de foto's te bekijken of er een toe te voegen. Foto's blijven op dit toestel en zitten niet in de back-up.</p>
+  el.innerHTML=`<h3>Foto's</h3><p class="sub">Tik op de datum om de foto's van een andere dag te bekijken of toe te voegen. Foto's blijven op dit toestel en zitten niet in de back-up.</p>
    ${bCalHTML(new Set(ps.map(p=>p.d)))}
    <p class="lbl" style="margin-top:12px">${esc(bDayTxt()[0].toUpperCase()+bDayTxt().slice(1))}</p>
    <div class="ph">${day.length?day.map(p=>`<button data-act="phview" data-id="${esc(p.id)}" style="background-image:url(${url(p)})" aria-label="Foto van ${esc(dayLong(p.d))}"><span>${esc(dayShort(p.d))}</span></button>`).join(''):'<p class="note" style="grid-column:1/-1;margin:0">Geen foto\'s op deze dag.</p>'}</div>
@@ -1276,7 +1314,13 @@ function importFile(file){const r=new FileReader();
 
 /* ---------- sheets ---------- */
 function openSheet(html){$('#sh').innerHTML=html;$('#ov').hidden=false;$('#sh').scrollTop=0}
-function closeSheet(){$('#ov').hidden=true;sheetCb=null;PK=null}
+function closeSheet(){$('#ov').hidden=true;sheetCb=null;PK=null;const sh=$('#sh');if(sh){sh.style.transform='';sh.style.transition=''}}
+(()=>{const sh=$('#sh');let y0=0,dy=0,drag=false,hand=false;
+  sh.addEventListener('touchstart',e=>{const y=e.touches[0].clientY,top=sh.getBoundingClientRect().top;hand=y-top<44;if(sh.scrollTop>0&&!hand)return;y0=y;dy=0;drag=true;sh.style.transition='none'},{passive:true});
+  sh.addEventListener('touchmove',e=>{if(!drag)return;dy=e.touches[0].clientY-y0;if(dy<=0||(sh.scrollTop>0&&!hand)){sh.style.transform='';return}sh.style.transform=`translateY(${dy}px)`;if(e.cancelable)e.preventDefault()},{passive:false});
+  const end=()=>{if(!drag)return;drag=false;sh.style.transition='transform .28s cubic-bezier(.2,.9,.25,1)';if(dy>90){sh.style.transform='translateY(110%)';setTimeout(closeSheet,240)}else sh.style.transform=''};
+  sh.addEventListener('touchend',end);sh.addEventListener('touchcancel',end);
+  sh.addEventListener('click',e=>{if(e.target===sh&&e.clientY-sh.getBoundingClientRect().top<36)closeSheet()})})();
 function confirmSheet(t,m,ok,cb){sheetCb=cb;openSheet(`<h3>${esc(t)}</h3><p>${esc(m)}</p><div class="cfm"><button class="btn ghost" data-act="close">Terug</button><button class="btn pri" data-act="ok">${esc(ok)}</button></div>`)}
 function pickList(q){q=q.toLowerCase().trim();const cn=customNames();
   const groups=Object.entries(cn.length?{'Eigen oefeningen':cn,...LIB}:LIB).map(([g,l])=>[g,l.filter(n=>n.toLowerCase().includes(q))]).filter(([,l])=>l.length);
@@ -1293,8 +1337,10 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');i
   case 'choose':chooser(b.dataset.day);break;
   case 'go':start({t:b.dataset.t,day:b.dataset.day});break;
   case 'godate':{const d=$('#dpick').value;if(!d){toast('Kies een datum');break}if(d>today()){toast('Kies vandaag of een dag in het verleden');break}start({t:b.dataset.t,day:d});break}
-  case 'calday':calSel=b.dataset.d;renderWorkout();break;
-  case 'calmove':calM=new Date(calM.getFullYear(),calM.getMonth()+(+b.dataset.n),1);renderWorkout();break;
+  case 'calday':calSel=b.dataset.d;R.v==='voortgang'?renderProgress():renderWorkout();break;
+  case 'ptab':pTab=b.dataset.v;renderProgress();break;
+  case 'pcal':{const d=b.dataset.d;pTab='kalender';calSel=d;const dd=new Date(dT(d));calM=new Date(dd.getFullYear(),dd.getMonth(),1);if(R.v==='voortgang'){renderProgress();window.scrollTo(0,0)}else go('#voortgang');break}
+  case 'calmove':calM=new Date(calM.getFullYear(),calM.getMonth()+(+b.dataset.n),1);R.v==='voortgang'?renderProgress():renderWorkout();break;
   case 'asel':aSel=b.dataset.id;renderActive();break;
   /* check-in */
   case 'ck':CK[b.dataset.k]=b.dataset.v;ckDraw();break;
@@ -1371,7 +1417,8 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');i
     const d=bDay||today(),k=isW?'weights':'waists';S.profile[k]=S.profile[k].filter(x=>x.d!==d).concat(isW?{d,kg:v}:{d,cm:v});
     const lt=sortD(S.profile[k]).pop();if(lt&&lt.d===d){if(isW)S.profile.weight=fmtV(v,'kg');else S.profile.waist=fmtV(v,'kg')}
     saveProfile();renderBody();toast((isW?'Gewicht':'Taille')+' opgeslagen voor '+(d===today()?'vandaag':dayShort(d))+': '+fmtV(v,'kg')+(isW?' kg':' cm'));break}
-  case 'bday':bDay=b.dataset.d;wIn='';waIn='';btabDraw();break;
+  case 'bday':bDay=b.dataset.d;bCalOpen=false;wIn='';waIn='';btabDraw();break;
+  case 'bcal':bCalOpen=!bCalOpen;btabDraw();break;
   case 'bmove':bM=new Date(bM.getFullYear(),bM.getMonth()+(+b.dataset.n),1);btabDraw();break;
   case 'bdate':{const d=b.dataset.d;bDay=d;bM=new Date(dT(d));btabDraw();setTimeout(()=>{const c=$('#phc');if(c)c.scrollIntoView({behavior:'smooth'})},30);break}
   case 'bdel':{const k=bTab==='gewicht'?'weights':'waists';S.profile[k]=S.profile[k].filter(x=>x.d!==b.dataset.d);saveProfile();btabDraw();break}
@@ -1463,10 +1510,10 @@ applyTheme();
 if(S.cfg.duo&&S.cfg.duo.day!==today()){S.cfg.duo=null;cache()}
 if(FB.st!=='off'&&((S.cfg.groups||[]).length||S.cfg.duo))FB.init().then(ok=>{if(!ok)return;syncMe();duoListen();duoPush();if(R.v==='actief')renderActive()});
 /* bij openen: is er vandaag een workout, ga dan meteen naar Actief */
-if(!location.hash&&todayWs().length)history.replaceState(null,'','#actief');
+if(!location.hash&&todayWs().some(w=>!w.end))history.replaceState(null,'','#actief');
 view();
 /* automatisch bijwerken: haal de nieuwste versie op (cache omzeild); verschilt APPV, herlaad met ?v=<nieuw> zodat ook de CDN-cache vers is */
-const APPV='2026-12-07e';
+const APPV='2026-12-07f';
 function chkUpd(){if(location.protocol!=='https:'||!navigator.onLine)return;
   fetch(location.pathname+'?u='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const APPV='([^']+)'/);if(!m||m[1]===APPV)return;
     if(sessionStorage.getItem('mygym-upd')===m[1])return;sessionStorage.setItem('mygym-upd',m[1]);cache();location.replace(location.pathname+'?v='+encodeURIComponent(m[1])+location.hash)}).catch(()=>{})}

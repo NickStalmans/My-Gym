@@ -26,7 +26,7 @@ My Gym is een mobiele gym-app (webapp) in de stijl van "GymLog" (een app van een
 - Lokaal testen: `python -m http.server` in de repomap (een `file://`- of `data:`-voorbeeld kan geen hash-navigatie of localStorage aan).
 - Rendering: template strings plus `innerHTML`. Gebruikerstekst gaat altijd door `esc()`.
 - Event delegation: één click-handler met `switch(data-act)`; `data-i` = oefening, `data-j` = set. Invoervelden: `data-s="kg|reps"` (sets), `data-w="name"`, `data-p` (profiel), `#bin` (gewicht/taille), `#plkg` (schijven). Bij typen en −/+ wordt niet opnieuw getekend; `updHead()` werkt samenvatting en voortgang bij.
-- Eigen bottom sheet (`openSheet()` / `closeSheet()` / `confirmSheet()`) voor alle menu's. **Gebruik geen** `alert()`/`confirm()`/`prompt()`.
+- Eigen bottom sheet (`openSheet()` / `closeSheet()` / `confirmSheet()`) voor alle menu's; sluiten door naar beneden te vegen (touch-handlers na `closeSheet`), op de greep te tikken of naast het menu te tikken. **Gebruik geen** `alert()`/`confirm()`/`prompt()`.
 
 ## Opslag
 - **Lokaal:** `localStorage`, sleutel **`setlog-v1`** (bewust niet hernoemd!), met het volledige state-object `S`. Datum laatste back-up: `mygym-backup`.
@@ -80,10 +80,11 @@ Begroeting als titel ("Goeienavond", geen "Klaar om te trainen?") + weekstreak, 
 - **Workout afronden**: samenvatting met sets, volume, oefeningen, duur, nieuwe records en nieuwe badges.
 
 ### Voortgang (`#voortgang`)
-Tegels (trainingen, werksets, oefeningen), cycluskaart, **Weekrapport** (deze vs vorige week), **Badges**, **Mijlpalen**, **Sets per spiergroep** (deze/vorige week, zone 10–20), kracht per oefening (grafiek), volume per week, persoonlijke records.
+Tabs **Overzicht** / **Kalender** (`pTab`). Overzicht: tegels, seizoenkaart, weekrapport, badges, sets per spiergroep, volume per week, records (Mijlpalen en Kracht per oefening zijn weg sinds 2026-12-07). Kalender (`pCalHTML()`): maand met trainingsdagen, gekozen dag met elke workout en zijn oefeningen/sets, en **Historiek** per maand. `data-act="pcal" data-d` opent de kalender op een dag.
+- **Workout afronden** (`finish()`): zet `w.end`, gaat naar Training en toont de samenvatting. Afgeronde workouts tellen niet meer als Bezig; de startpagina toont dan **Vandaag gedaan ✓** (Bekijk in kalender / Aanpassen).
 
 ### Lichaam (`#lichaam`)
-- Gewicht, Taille en Foto's hebben een maandkalender (`bCalHTML()`, `bDay`/`bM`): tik op een dag om een meting of foto voor die datum in te vullen of te bekijken; geen toekomstige dagen. Foto's: foto's van de gekozen dag + lijst **Alle datums**. Het profielformulier ("Je gegevens") staat niet meer hier maar in **Meer → Je gegevens** (`mPage='gegevens'`, `profHTML()`).
+- Gewicht, Taille en Foto's hebben een **datumregel** (`bCalHTML()`); tik erop om de maandkalender open te klappen (`bCalOpen`, `bDay`/`bM`), tik op een dag om een meting of foto voor die datum in te vullen of te bekijken; geen toekomstige dagen. Foto's: foto's van de gekozen dag + lijst **Alle datums**. Het profielformulier ("Je gegevens") staat niet meer hier maar in **Meer → Je gegevens** (`mPage='gegevens'`, `profHTML()`).
 Tabs **Gewicht / Taille / Foto's**. Gewicht: − / + en opslaan voor vandaag, weekgemiddelde en verschil met vorige week, **tempo** (lineaire regressie over 14 dagen, min. 5 metingen) t.o.v. het doel uit Meer, grafiek van 12 weken weekgemiddelden, metingen. Taille idem. Foto's: toevoegen, raster, bekijken en verwijderen. Daaronder BMI/BMR/TDEE en het profielformulier.
 
 ### Groep (`#groep`, `#groep/<CODE>` = uitnodiging)
