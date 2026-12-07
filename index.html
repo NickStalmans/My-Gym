@@ -265,9 +265,24 @@ details[open] .chev{transform:rotate(90deg)}
 .pltx{text-align:center;font-weight:600;margin:0}
 
 /* navigatie en sheets */
-.nav{position:fixed;left:0;right:0;bottom:0;background:var(--navbg);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:env(safe-area-inset-bottom);z-index:5}
-.nav a{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 0 8px;color:var(--mute);text-decoration:none;font-size:12px;font-weight:600;min-height:60px}
-.nav a.on{color:var(--acct)}.nav svg{width:25px;height:25px}
+/* groep en samen trainen */
+.av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff;flex:none;font-size:15px}
+.lb{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.lb .rk{width:22px;font:700 20px "Barlow Condensed";color:var(--mute);text-align:center;flex:none}
+.lb.first .rk{color:var(--warn)}.lb.me .nm b{color:var(--acct)}
+.lb .nm{flex:1;min-width:0}.lb .nm b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lb .nm span{font-size:13px;color:var(--mute)}
+.lb .vl{font:700 26px "Barlow Condensed";flex:none}
+.fd{display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--line);align-items:center}
+.fd p{margin:0;flex:1;min-width:0;font-size:15px;line-height:1.35}.fd small{display:block;color:var(--mute);font-size:13px}
+.cheer{border:1.5px solid var(--line);background:transparent;border-radius:999px;min-height:44px;min-width:56px;padding:0 12px;font-weight:700;cursor:pointer;display:inline-flex;gap:6px;align-items:center;justify-content:center;color:var(--mute);flex:none}
+.cheer.on{background:var(--accs);color:var(--acct);border-color:transparent}
+.code{font:700 48px/1 "Barlow Condensed";letter-spacing:.18em;text-align:center;margin:14px 0;color:var(--acct)}
+.duo{display:flex;align-items:center;gap:10px;background:var(--accs);border-radius:18px;padding:10px 12px;margin:0 0 12px}
+.duo .nm{flex:1;min-width:0;line-height:1.3}.duo b{display:block}.duo span{font-size:13px;color:var(--mute);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cols{display:flex;gap:10px;flex-wrap:wrap}.colb{width:44px;height:44px;border-radius:50%;border:3px solid transparent;cursor:pointer;padding:0}.colb.on{border-color:var(--ink)}
+.nav{position:fixed;left:0;right:0;bottom:0;background:var(--navbg);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(6,1fr);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+.nav a{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 0 8px;color:var(--mute);text-decoration:none;font-size:11px;font-weight:600;min-height:60px}
+.nav a.on{color:var(--acct)}.nav svg{width:24px;height:24px}
 .nav a.live::after{content:"";position:absolute;top:7px;left:calc(50% + 9px);width:10px;height:10px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 2px var(--bg)}
 .ov{position:fixed;inset:0;background:rgba(5,7,10,.7);z-index:10;display:flex;align-items:flex-end;justify-content:center}
 .ov[hidden]{display:none}
@@ -301,6 +316,7 @@ details[open] .chev{transform:rotate(90deg)}
 <section class="view" id="v-actief"></section>
 <section class="view" id="v-voortgang"></section>
 <section class="view" id="v-lichaam"></section>
+<section class="view" id="v-groep"></section>
 <section class="view" id="v-meer"></section>
 </main>
 
@@ -310,6 +326,7 @@ details[open] .chev{transform:rotate(90deg)}
 <a href="#actief" data-v="actief"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l6-3.5z" fill="currentColor"/></svg>Actief</a>
 <a href="#voortgang" data-v="voortgang"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18M5 16l5-5 4 3 6-7"/></svg>Voortgang</a>
 <a href="#lichaam" data-v="lichaam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="6" r="3"/><path d="M5 21v-3a7 7 0 0 1 14 0v3"/></svg>Lichaam</a>
+<a href="#groep" data-v="groep"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3 20v-1a6 6 0 0 1 12 0v1"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.2a5 5 0 0 1 6 4.8v1"/></svg>Groep</a>
 <a href="#meer" data-v="meer"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>Meer</a>
 </nav>
 <div class="ov" id="ov" hidden><div class="sh" id="sh"></div></div>
@@ -392,8 +409,8 @@ async function flush(key){if(busy[key])return;busy[key]=true;
     try{d===null?await ref.delete():await ref.set(d)}catch(e){}}
   busy[key]=false}
 const saveProfile=()=>{cache();put('profile',{p:S.profile},700)};
-const saveWorkout=w=>{cache();put('w-'+w.id,{w},600)};
-const delWorkout=id=>{cache();put('w-'+id,null)};
+const saveWorkout=w=>{cache();put('w-'+w.id,{w},600);syncMe();duoPush()};
+const delWorkout=id=>{cache();put('w-'+id,null);syncMe()};
 const saveTemplates=()=>{cache();put('templates',{t:S.templates},300)};
 const saveCfg=()=>{cache();put('cfg',{c:S.cfg,x:S.custom},500)};
 (async()=>{try{
@@ -568,6 +585,7 @@ const progTxt=w=>{const n=w.ex.reduce((a,e)=>a+e.sets.length,0),d=w.ex.reduce((a
 function loggerHTML(w){if(!(w.id in OPEN))OPEN[w.id]=w.ex.findIndex(e=>!filled(e.sets).length);
   const pr=progTxt(w),ph=phaseOf(w.start);
   return `<div class="wtop"><input class="wname" data-w="name" value="${esc(w.name)}" aria-label="Naam van de workout"><span class="dpill">${esc(wDay(w)===today()?'Vandaag':dayShort(wDay(w)))}</span></div>
+   ${wDay(w)===today()&&FB.st!=='off'?(S.cfg.duo?duoBarHTML():'<button class="btn small ghost full" data-act="duosheet" style="margin-bottom:10px">Samen trainen met een vriend</button>'):''}
    ${ph||w.light?`<p class="phl">${ph?'Week '+ph.wk+' van 8 · '+ph.n:''}${w.light?(ph?' · ':'')+'Lichtere dag':''}</p>`:''}
    <div class="prog" aria-hidden="true"><i id="progb" style="width:${pr.n?pr.d/pr.n*100:0}%"></i></div>
    <p class="prev" id="progt">${pr.t}</p>
@@ -633,6 +651,7 @@ function chooser(day){openSheet(`<h3>Welke workout?</h3><p class="sub">Voor ${da
 function finish(w){if(!w)return;restStop();w.end=Date.now();saveWorkout(w);OPEN[w.id]=-1;
   const recs=w.ex.map(e=>{const m=maxKg(e.sets),b=bestBefore(e.name,w);return b>0&&m>b?{n:e.name,kg:m,d:m-b}:null}).filter(Boolean);
   const nb=newBadges(),dur=wDay(w)===today()?Math.round((w.end-w.start)/6e4):0,ns=nSets(w);
+  if(ns&&!w.posted&&(S.cfg.groups||[]).length){w.posted=true;saveWorkout(w);postFeed(`rondde ${w.name} af: ${ns} sets · ${fmtN(vol(w))} kg${recs.length?' · '+recs.length+(recs.length===1?' nieuw record':' nieuwe records'):''}${nb.length?' · badge "'+nb[0].t+'"':''}`)}
   rerender();
   openSheet(`<h3>${ns?'Goed gedaan!':'Workout afgerond'}</h3><p class="sub">${esc(w.name)} · ${esc(dayLong(wDay(w)))}</p>
    <div class="stats"><div class="stat hot"><div class="num">${ns}</div><span>sets</span></div><div class="stat"><div class="num">${fmtN(vol(w))}</div><span>kg volume</span></div>
@@ -954,6 +973,138 @@ function wake(){const want=S.cfg.wake&&R.v==='actief'&&todayWs().length&&documen
   else if(!want&&WL){WL.release().catch(()=>{});WL=null}}
 document.addEventListener('visibilitychange',wake);
 
+/* ---------- online: Firebase (groepen en samen trainen) ----------
+   FB_CONFIG = de webconfiguratie van Nicks Firebase-project. Lokaal testen zonder Firebase: http://localhost:8765/?mock */
+const FB_CONFIG=null;
+const FBV='10.12.2',MAINURL='https://raw.githack.com/NickStalmans/My-Gym/main/index.html';
+const MOCK=location.hostname==='localhost'&&location.search.includes('mock');
+const loadJS=src=>new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('Kon Firebase niet laden. Controleer je internet.'));document.head.appendChild(s)});
+function realDB(db){return{get:async p=>{const s=await db.doc(p).get();return s.exists?s.data():null},set:(p,d,m=true)=>db.doc(p).set(d,{merge:m}),update:(p,d)=>db.doc(p).update(d),del:p=>db.doc(p).delete(),add:(p,d)=>db.collection(p).add(d),
+  listenDoc:(p,cb)=>db.doc(p).onSnapshot(s=>cb(s.exists?s.data():null),()=>{}),
+  listenCol:(p,cb,o,l)=>{let q=db.collection(p);if(o)q=q.orderBy(o,'desc');if(l)q=q.limit(l);return q.onSnapshot(qs=>cb(qs.docs.map(d=>({id:d.id,...d.data()}))),()=>{})}}}
+/* nep-database voor lokaal testen (localStorage, werkt ook tussen tabbladen) */
+function mockDB(){const K='fbmock',L=new Set(),rd=()=>{try{return JSON.parse(localStorage.getItem(K))||{}}catch(e){return{}}},fire=()=>L.forEach(f=>f()),wr=o=>{localStorage.setItem(K,JSON.stringify(o));fire()};
+  addEventListener('storage',e=>{if(e.key===K)fire()});
+  const ap=(old,d)=>{const o={...(old||{})};for(const k in d){const v=d[k];if(v&&v.__u!==undefined)o[k]=[...new Set([...(o[k]||[]),v.__u])];else if(v&&v.__r!==undefined)o[k]=(o[k]||[]).filter(x=>x!==v.__r);
+    else if(v&&typeof v==='object'&&!Array.isArray(v)&&o[k]&&typeof o[k]==='object')o[k]=ap(o[k],v);else o[k]=v}return o};
+  const kids=(o,p)=>Object.keys(o).filter(k=>k.startsWith(p+'/')&&!k.slice(p.length+1).includes('/')).map(k=>({id:k.slice(p.length+1),...o[k]}));
+  return{get:async p=>rd()[p]||null,set:async(p,d,m=true)=>{const o=rd();o[p]=ap(m?o[p]:{},d);wr(o)},update:async(p,d)=>{const o=rd();if(!o[p])throw new Error('bestaat niet');o[p]=ap(o[p],d);wr(o)},
+   del:async p=>{const o=rd();delete o[p];wr(o)},add:async(p,d)=>{const o=rd();o[p+'/'+uid()]=ap({},d);wr(o)},
+   listenDoc:(p,cb)=>{const f=()=>cb(rd()[p]||null);L.add(f);setTimeout(f);return()=>L.delete(f)},
+   listenCol:(p,cb,o,l)=>{const f=()=>{let a=kids(rd(),p);if(o)a.sort((x,y)=>(y[o]||0)-(x[o]||0));if(l)a=a.slice(0,l);cb(a)};L.add(f);setTimeout(f);return()=>L.delete(f)}}}
+const FB={st:FB_CONFIG||MOCK?'idle':'off',uid:null,A:null,subs:{},p:null,err:'',
+  init(){if(this.st==='off')return Promise.resolve(false);if(this.st==='ready')return Promise.resolve(true);if(this.p)return this.p;this.st='loading';
+    return this.p=(async()=>{try{
+      if(MOCK){this.uid=sessionStorage.getItem('mockuid')||uid();sessionStorage.setItem('mockuid',this.uid);this.A=mockDB()}
+      else{for(const m of ['app','auth','firestore'])await loadJS(`https://www.gstatic.com/firebasejs/${FBV}/firebase-${m}-compat.js`);
+        if(!firebase.apps.length)firebase.initializeApp(FB_CONFIG);const au=firebase.auth();
+        let u=await new Promise(r=>{const un=au.onAuthStateChanged(x=>{un();r(x)})});if(!u)u=(await au.signInAnonymously()).user;
+        this.uid=u.uid;this.A=realDB(firebase.firestore())}
+      this.st='ready';return true}catch(e){this.st='error';this.err=String(e&&e.message||e);this.p=null;return false}})()},
+  union:v=>MOCK?{__u:v}:firebase.firestore.FieldValue.arrayUnion(v),rem:v=>MOCK?{__r:v}:firebase.firestore.FieldValue.arrayRemove(v),
+  on(k,un){this.off(k);this.subs[k]=un},off(k){if(this.subs[k]){try{this.subs[k]()}catch(e){}delete this.subs[k]}}};
+const COLS=['#ff5a3c','#ff3d74','#a855f7','#3b82f6','#06b6d4','#22c55e','#eab308','#f97316'];
+const avHTML=(n,c)=>`<span class="av" style="background:${esc(c||COLS[0])}" aria-hidden="true">${esc(String(n||'?').trim().split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase())}</span>`;
+const FIST='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 11V7a2 2 0 0 1 4 0v4M11 10V6a2 2 0 0 1 4 0v5M15 10a2 2 0 0 1 4 0v3a7 7 0 0 1-7 7h-1a6 6 0 0 1-6-6v-2a2 2 0 0 1 4 0"/></svg>';
+const SHARE='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>';
+const meOK=()=>S.cfg.me&&S.cfg.me.name;
+const ago=t=>{const m=Math.round((Date.now()-t)/6e4);return m<1?'net nu':m<60?m+' min geleden':m<1440?Math.round(m/60)+' u geleden':fmtDate(t)};
+let G={code:null,grp:null,members:[],feed:[]},gMet='n',syncT=null,duoT=null,DUO={p:null},ME={n:'',c:COLS[0]};
+
+/* eigen weekcijfers naar elke groep sturen */
+function syncMe(){if(FB.st!=='ready'||!(S.cfg.groups||[]).length||!meOK())return;clearTimeout(syncT);syncT=setTimeout(()=>{
+  const ws=doneWs(),wk=weekStart(Date.now()),out={};
+  [0,1].forEach(k=>{const a=weekStart(wk-k*6048e5+3*36e5),b=weekStart(a+8*864e5),x=ws.filter(w=>w.start>=a&&w.start<b);out[wkKey(a)]={n:x.length,s:x.reduce((s,w)=>s+nSets(w),0),v:Math.round(x.reduce((s,w)=>s+vol(w),0))}});
+  S.cfg.groups.forEach(g=>FB.A.set(`groups/${g.code}/members/${FB.uid}`,{name:S.cfg.me.name,col:S.cfg.me.col,goal:weekTarget(),streak:curStreak(),wk:out,upd:Date.now()}).catch(()=>{}))},1200)}
+async function postFeed(txt){if(!(S.cfg.groups||[]).length||!meOK()||!(await FB.init()))return;
+  S.cfg.groups.forEach(g=>FB.A.add(`groups/${g.code}/feed`,{uid:FB.uid,name:S.cfg.me.name,col:S.cfg.me.col,t:Date.now(),txt,ch:[]}).catch(()=>{}))}
+function gSub(code){if(G.code===code)return;['g','m','f'].forEach(k=>FB.off(k));G={code,grp:null,members:[],feed:[]};
+  FB.on('g',FB.A.listenDoc('groups/'+code,d=>{G.grp=d;groupDraw()}));
+  FB.on('m',FB.A.listenCol(`groups/${code}/members`,ms=>{G.members=ms;groupDraw()}));
+  FB.on('f',FB.A.listenCol(`groups/${code}/feed`,f=>{G.feed=f;groupDraw()},'t',25))}
+function meHTML(edit){if(!ME.n&&meOK())ME={n:S.cfg.me.name,c:S.cfg.me.col};
+  return `<section class="${edit?'':'hero'}"><h${edit?3:2}>${edit?'Naam en kleur':'Train samen'}</h${edit?3:2}><p class="${edit?'sub':''}">${edit?'Zo zien je vrienden je in de groep.':'Daag je vrienden uit: wie traint het vaakst deze week? Geen account of wachtwoord nodig.'}</p>
+   <label class="lbl" for="mename">Hoe heet je?</label><input class="srch" id="mename" value="${esc(ME.n)}" placeholder="bv. Nick" autocomplete="off" maxlength="24">
+   <p class="lbl">Kies je kleur</p><div class="cols">${COLS.map(c=>`<button class="colb${ME.c===c?' on':''}" style="background:${c}" data-act="mecol" data-c="${c}" aria-label="Kleur ${c}"></button>`).join('')}</div>
+   <button class="btn pri big" data-act="meset" style="margin-top:18px">Bewaar</button>${edit?'<button class="btn ghost full" data-act="close" style="margin-top:8px">Annuleren</button>':''}</section>`}
+async function renderGroup(){const el=$('#v-groep');
+  if(FB.st==='off'){el.innerHTML=`<section class="hero"><h2>Groep</h2><p>Hier komen je groepen: een wekelijkse competitie met je vrienden en samen trainen. De app is nog niet gekoppeld aan de online database (Firebase).</p></section>`;return}
+  if(!meOK()){el.innerHTML=meHTML();return}
+  if(FB.st!=='ready'){el.innerHTML='<p class="empty">Verbinden…</p>';const ok=await FB.init();if(R.v!=='groep')return;
+    if(!ok){el.innerHTML=`<section class="card"><h3>Geen verbinding</h3><p class="sub">${esc(FB.err)}</p><button class="btn pri full" data-act="gretry">Opnieuw proberen</button></section>`;return}
+    if(!S.cfg.groups)S.cfg.groups=[];syncMe()}
+  const gs=S.cfg.groups||(S.cfg.groups=[]);
+  if(R.wid&&!gs.some(g=>g.code===R.wid)){const code=R.wid.toUpperCase(),d=await FB.A.get('groups/'+code).catch(()=>null);
+    el.innerHTML=d?`<section class="hero"><span class="tag">Uitnodiging</span><h2>${esc(d.name)}</h2><p>Je bent uitgenodigd voor deze groep (code ${esc(code)}).</p><button class="btn pri big" data-act="gjoinc" data-c="${esc(code)}">Doe mee</button><button class="btn ghost full" data-act="nav" data-h="#groep" style="margin-top:8px">Nee, bedankt</button></section>`
+      :`<section class="card"><h3>Groep niet gevonden</h3><p class="sub">De code ${esc(code)} bestaat niet (meer).</p><button class="btn full" data-act="nav" data-h="#groep">Naar Groep</button></section>`;return}
+  if(!gs.length){['g','m','f'].forEach(k=>FB.off(k));G={code:null,grp:null,members:[],feed:[]};
+    el.innerHTML=`<section class="hero"><div class="hrow"><div><p class="greet">Hoi ${esc(S.cfg.me.name)}</p><h2>Train samen</h2></div>${avHTML(S.cfg.me.name,S.cfg.me.col)}</div><p>Maak een groep en nodig je vrienden uit, of doe mee met de code die je kreeg.</p>
+     <div class="stack"><button class="btn pri big" data-act="gnew">Groep maken</button><button class="btn ghost full" data-act="gjoin">Meedoen met een code</button></div></section>
+     <section class="card"><h3>Samen trainen</h3><p class="sub">Train tegelijk met een vriend en zie elkaars sets live, ook zonder groep.</p><button class="btn full" data-act="duosheet">Samen trainen</button></section>
+     <button class="btn ghost full" data-act="meedit">Naam en kleur wijzigen</button>`;return}
+  if(!gs.some(g=>g.code===S.cfg.gsel))S.cfg.gsel=gs[0].code;
+  gSub(S.cfg.gsel);groupDraw()}
+function groupDraw(){const el=$('#v-groep');if(R.v!=='groep'||!el||!G.code||R.wid)return;
+  const gs=S.cfg.groups,g=gs.find(x=>x.code===G.code)||{name:''},wk=wkKey(Date.now()),pk=wkKey(Date.now()-7*864e5),m=gMet;
+  const val=(x,k,f)=>x.wk&&x.wk[k]?(x.wk[k][f]||0):0;
+  const rows=G.members.slice().sort((a,b)=>val(b,wk,m)-val(a,wk,m)||val(b,wk,'n')-val(a,wk,'n')||String(a.name).localeCompare(b.name));
+  const prev=G.members.slice().sort((a,b)=>val(b,pk,'n')-val(a,pk,'n')||val(b,pk,'s')-val(a,pk,'s'))[0];
+  const left=7-((new Date().getDay()+6)%7),top=rows[0]?val(rows[0],wk,m):0;
+  el.innerHTML=(gs.length>1?`<div class="wsw">${gs.map(x=>`<button class="chip${x.code===G.code?' on':''}" data-act="gsel" data-c="${esc(x.code)}">${esc(x.name)}</button>`).join('')}</div>`:'')
+  +`<section class="hero"><div class="hrow"><div><span class="tag">Groep</span><h2>${esc(G.grp?G.grp.name:g.name)}</h2></div><button class="icon" data-act="ginvite" aria-label="Vrienden uitnodigen">${SHARE}</button></div>
+   <p>${G.members.length} ${G.members.length===1?'lid':'leden'} · code <b>${esc(G.code)}</b></p><button class="btn pri full" data-act="ginvite">Vrienden uitnodigen</button></section>
+   <section class="card"><div class="exh"><h3>Deze week</h3><span class="sub" style="margin:0">nog ${left} ${left===1?'dag':'dagen'}</span></div>
+   <div class="seg" style="margin-top:10px">${[['n','Trainingen'],['s','Sets'],['v','Volume']].map(([k,l])=>`<button class="${m===k?'on':''}" data-act="gmet" data-v="${k}">${l}</button>`).join('')}</div>
+   ${rows.length?rows.map((x,k)=>{const v=val(x,wk,m),me=x.id===FB.uid;return `<div class="lb${me?' me':''}${k===0&&v>0?' first':''}"><span class="rk">${v===top&&v>0?1:k+1}</span>${avHTML(x.name,x.col)}<div class="nm"><b>${esc(x.name)}${me?' (jij)':''}</b><span>${val(x,wk,'n')} van ${x.goal||3} ${(x.goal||3)===1?'training':'trainingen'}${x.streak?' · '+x.streak+' '+(x.streak===1?'week':'weken')+' op rij':''}</span></div><span class="vl">${m==='v'?fmtN(v):v}</span></div>`}).join('')
+    :'<p class="note">Nog geen leden. Nodig je vrienden uit met de knop hierboven.</p>'}
+   ${prev&&val(prev,pk,'n')?`<p class="note">Vorige week won ${esc(prev.name)} met ${val(prev,pk,'n')} ${val(prev,pk,'n')===1?'training':'trainingen'}.</p>`:''}</section>
+   <section class="card"><h3>Samen trainen</h3><p class="sub">Train tegelijk met een vriend en zie elkaars oefening en sets live.</p><button class="btn full" data-act="duosheet">${S.cfg.duo?'Bezig: duo '+esc(S.cfg.duo.code):'Samen trainen'}</button></section>
+   <section class="card"><h3>Activiteit</h3>${G.feed.length?G.feed.map(f=>{const ch=f.ch||[],on=ch.includes(FB.uid),own=f.uid===FB.uid;return `<div class="fd">${avHTML(f.name,f.col)}<p><b>${esc(own?'Jij':f.name)}</b> ${esc(f.txt)}<small>${ago(f.t)}</small></p>
+     <button class="cheer${on?' on':''}" data-act="cheer" data-id="${esc(f.id)}" ${own?'disabled':''} aria-label="${own?'Aanmoedigingen':'Aanmoedigen'}">${FIST}${ch.length||''}</button></div>`}).join(''):'<p class="note" style="margin:0">Nog geen activiteit. Rond een workout af en je groep ziet het hier.</p>'}</section>
+   <div class="stack"><button class="btn ghost full" data-act="gnew">+ Nieuwe groep maken</button><button class="btn ghost full" data-act="gjoin">Meedoen met een code</button><button class="btn ghost full" data-act="meedit">Naam en kleur wijzigen</button><button class="btn ghost danger full" data-act="gleave">Groep verlaten</button></div>`}
+async function gJoin(code){code=String(code||'').trim().toUpperCase();if(code.length!==6){toast('Een groepscode heeft 6 tekens');return}
+  if(!(await FB.init())){toast('Geen verbinding');return}const d=await FB.A.get('groups/'+code).catch(()=>null);if(!d){toast('Geen groep gevonden met code '+code);return}
+  if(!S.cfg.groups.some(g=>g.code===code))S.cfg.groups.push({code,name:d.name});S.cfg.gsel=code;saveCfg();syncMe();clearTimeout(syncT);syncT=null;syncMe();
+  closeSheet();toast('Je zit nu in '+d.name);if(location.hash!=='#groep')location.hash='#groep';else renderGroup()}
+async function gCreate(name){if(!name){toast('Geef je groep een naam');return}if(!(await FB.init())){toast('Geen verbinding');return}
+  const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let code='';for(let k=0;k<6;k++)code+=A[Math.floor(Math.random()*A.length)];
+  await FB.A.set('groups/'+code,{name,by:FB.uid,t:Date.now()},false);S.cfg.groups.push({code,name});S.cfg.gsel=code;saveCfg();syncMe();closeSheet();renderGroup();toast('Groep "'+name+'" gemaakt. Nodig nu je vrienden uit.')}
+async function gInvite(){const g=S.cfg.groups.find(x=>x.code===G.code);if(!g)return;const base=location.hostname==='raw.githack.com'?MAINURL:location.origin+location.pathname;
+  const link=base+'#groep/'+g.code,txt=`Doe mee met mijn groep "${G.grp?G.grp.name:g.name}" in My Gym! Open de link of geef code ${g.code} in bij Groep.`;
+  try{if(navigator.share){await navigator.share({title:'My Gym',text:txt,url:link});return}}catch(e){if(e&&e.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(txt+' '+link);toast('Uitnodiging gekopieerd')}catch(e){openSheet(`<h3>Uitnodigen</h3><p class="sub">Stuur deze code naar je vrienden:</p><p class="code">${esc(g.code)}</p><button class="btn ghost full" data-act="close">Sluiten</button>`)}}
+
+/* samen trainen (duo): elkaars oefening en sets live zien */
+function duoStat(){const tw=todayWs(),w=tw.find(x=>x.id===aSel)||tw[0];if(!w)return{w:'',ex:'Nog geen workout gestart',d:0,n:0};
+  const n=w.ex.reduce((a,e)=>a+e.sets.length,0),d=w.ex.reduce((a,e)=>a+e.sets.filter(s=>s.done).length,0),oi=OPEN[w.id],e=(oi>=0&&w.ex[oi])||w.ex.find(x=>x.sets.some(s=>!s.done));
+  return{w:w.name,ex:e?e.name:'Workout klaar',d,n}}
+function duoPush(left){const c=S.cfg.duo;if(!c||FB.st!=='ready'||!meOK())return;clearTimeout(duoT);
+  const go=()=>FB.A.set('duos/'+c.code,{[c.role]:{uid:FB.uid,name:S.cfg.me.name,col:S.cfg.me.col,...duoStat(),left:!!left,upd:Date.now()}}).catch(()=>{});if(left)go();else duoT=setTimeout(go,500)}
+function duoListen(){const c=S.cfg.duo;if(!c||FB.st!=='ready'){FB.off('duo');return}
+  let first=true;
+  FB.on('duo',FB.A.listenDoc('duos/'+c.code,d=>{const p=d&&d[c.role==='a'?'b':'a']||null,o=DUO.p;
+    if(!first&&p){if(!o&&!p.left)toast(p.name+' doet mee');else if(o&&!p.left&&p.d>o.d)toast(p.name+': set klaar ('+p.d+' van '+p.n+')');else if(o&&!o.left&&p.left)toast(p.name+' is gestopt')}
+    first=false;DUO.p=p;duoDraw()}))}
+function duoBarHTML(){const c=S.cfg.duo;if(!c)return '';const p=DUO.p;
+  return `<div class="duo" id="duobar">${p?avHTML(p.name,p.col):''}<div class="nm">${p?(p.left?`<b>${esc(p.name)} is gestopt</b><span>Tik op Stop om het duo te sluiten</span>`:`<b>Samen met ${esc(p.name)}</b><span>${esc(p.ex)} · ${p.d} van ${p.n} sets</span>`)
+   :`<b>Wachten op je trainingsmaat…</b><span>Laat je maat code ${esc(c.code)} ingeven</span>`}</div><button class="btn small ghost" data-act="duostop">Stop</button></div>`}
+function duoDraw(){const el=$('#duobar');if(el)el.outerHTML=duoBarHTML()}
+function duoSheet(){if(FB.st==='off'){toast('Samen trainen werkt pas als de app gekoppeld is aan Firebase');return}if(!meOK()){toast('Kies eerst je naam bij Groep');go('#groep');return}
+  const c=S.cfg.duo;
+  if(c){openSheet(`<h3>Samen trainen</h3><p class="sub">${DUO.p?'Je traint samen met '+esc(DUO.p.name)+'.':'Laat je trainingsmaat deze code ingeven bij Samen trainen:'}</p><p class="code">${esc(c.code)}</p>
+    <div class="stack"><button class="btn pri full" data-act="duogo">Naar mijn workout</button><button class="btn ghost danger full" data-act="duostop">Duo stoppen</button><button class="btn ghost full" data-act="close">Sluiten</button></div>`);return}
+  openSheet(`<h3>Samen trainen</h3><p class="sub">Start een duo en geef de code aan je trainingsmaat. Jullie zien live elkaars oefening en sets, en krijgen een melding als de ander een set afrondt.</p>
+   <button class="btn pri big" data-act="duonew">Start een duo</button>
+   <label class="lbl" for="duocode">Of doe mee met een code</label><div class="tadd"><input class="srch" id="duocode" inputmode="numeric" maxlength="4" placeholder="4 cijfers" autocomplete="off"><button class="btn pri" data-act="duojoin">Doe mee</button></div>
+   <button class="btn ghost full" data-act="close" style="margin-top:14px">Sluiten</button>`)}
+async function duoStart(code){if(!(await FB.init())){toast('Geen verbinding');return}
+  if(code){if(!/^\d{4}$/.test(code)){toast('Een duocode heeft 4 cijfers');return}const d=await FB.A.get('duos/'+code).catch(()=>null);
+    if(!d||Date.now()-(d.t||0)>12*36e5){toast('Geen duo gevonden met code '+code);return}if(d.b&&d.b.uid&&d.b.uid!==FB.uid&&!d.b.left){toast('Dit duo is al volzet');return}
+    if(d.a&&d.a.uid===FB.uid){toast('Dit is je eigen code');return}S.cfg.duo={code,role:'b',day:today()}}
+  else{const c=String(1000+Math.floor(Math.random()*9000));await FB.A.set('duos/'+c,{t:Date.now()},false);S.cfg.duo={code:c,role:'a',day:today()}}
+  DUO.p=null;saveCfg();duoListen();duoPush();clearTimeout(duoT);duoPush();duoSheet()}
+function duoStop(){const c=S.cfg.duo;if(!c)return;duoPush(true);FB.off('duo');S.cfg.duo=null;DUO.p=null;saveCfg();closeSheet();rerender();if(R.v==='groep')renderGroup();toast('Duo gestopt')}
+
 /* ---------- back-up ---------- */
 async function exportData(){const name='my-gym-backup-'+today()+'.json';
   const txt=JSON.stringify({app:'my-gym',v:2,exported:today(),data:S},null,1);
@@ -1032,8 +1183,8 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');i
   case 'close':closeSheet();break;
   case 'ok':{const cb=sheetCb;closeSheet();cb&&cb();break}
   /* logger */
-  case 'exopen':if(!w)break;OPEN[w.id]=OPEN[w.id]===i?-1:i;rerender();if(OPEN[w.id]===i)scrollToEx(i);break;
-  case 'exnext':if(!w)break;OPEN[w.id]=i+1;rerender();scrollToEx(i+1);break;
+  case 'exopen':if(!w)break;OPEN[w.id]=OPEN[w.id]===i?-1:i;rerender();duoPush();if(OPEN[w.id]===i)scrollToEx(i);break;
+  case 'exnext':if(!w)break;OPEN[w.id]=i+1;rerender();duoPush();scrollToEx(i+1);break;
   case 'finish':finish(w);break;
   case 'step':{if(!e)break;const f=b.dataset.f,s=e.sets[j],d=+b.dataset.d*(f==='kg'?stepOf(e.name):1);let v;
     if(String(s[f]??'')===''){const q=qOf(w,e)[j];v=q&&String(q[f]??'')!==''?num(q[f]):Math.max(0,d)}
@@ -1096,7 +1247,30 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');i
   case 'stepx':{const n=b.dataset.n;openSheet(`<h3>Stapgrootte</h3><p class="sub">${esc(n)}</p><div class="rep">${[1,1.25,2,2.5,5].map(v=>`<button class="chip${stepOf(n)===v?' on':''}" data-act="stepset" data-n="${esc(n)}" data-v="${v}">${fmtV(v,'kg')} kg</button>`).join('')}</div>
     <button class="btn ghost full" data-act="close" style="margin-top:16px">Sluiten</button>`);break}
   case 'stepset':S.cfg.steps[b.dataset.n]=+b.dataset.v;saveCfg();closeSheet();renderMore();break;
-  case 'export':exportData();break}});
+  case 'export':exportData();break;
+  /* groep */
+  case 'mecol':{const n=$('#mename');if(n)ME.n=n.value;ME.c=b.dataset.c;document.querySelectorAll('[data-act=mecol]').forEach(x=>x.classList.toggle('on',x===b));break}
+  case 'meset':{const n=($('#mename').value||'').trim();if(!n){toast('Vul je naam in');break}S.cfg.me={name:n.slice(0,24),col:ME.c};saveCfg();closeSheet();syncMe();duoPush();renderGroup();break}
+  case 'meedit':ME={n:S.cfg.me.name,c:S.cfg.me.col};openSheet(meHTML(true));break;
+  case 'gretry':renderGroup();break;
+  case 'gnew':openSheet(`<h3>Groep maken</h3><label class="lbl" for="gname" style="margin-top:0">Naam van de groep</label><input class="srch" id="gname" placeholder="bv. Gymmaten" maxlength="30" autocomplete="off">
+    <div class="stack" style="margin-top:12px"><button class="btn pri big" data-act="gcreate">Groep maken</button><button class="btn ghost full" data-act="close">Annuleren</button></div>`);break;
+  case 'gcreate':gCreate(($('#gname').value||'').trim());break;
+  case 'gjoin':openSheet(`<h3>Meedoen met een groep</h3><label class="lbl" for="gcode" style="margin-top:0">Groepscode (6 tekens)</label><input class="srch" id="gcode" placeholder="bv. K7QM2X" maxlength="6" autocomplete="off" autocapitalize="characters" style="text-transform:uppercase;letter-spacing:.15em">
+    <div class="stack" style="margin-top:12px"><button class="btn pri big" data-act="gjoinc">Doe mee</button><button class="btn ghost full" data-act="close">Annuleren</button></div>`);break;
+  case 'gjoinc':gJoin(b.dataset.c||($('#gcode')&&$('#gcode').value));break;
+  case 'gsel':S.cfg.gsel=b.dataset.c;saveCfg();renderGroup();break;
+  case 'gmet':gMet=b.dataset.v;groupDraw();break;
+  case 'ginvite':gInvite();break;
+  case 'cheer':{if(!G.code)break;const f=G.feed.find(x=>x.id===b.dataset.id);if(!f)break;const on=(f.ch||[]).includes(FB.uid);FB.A.update(`groups/${G.code}/feed/${f.id}`,{ch:on?FB.rem(FB.uid):FB.union(FB.uid)}).catch(()=>toast('Lukt niet, probeer opnieuw'));break}
+  case 'gleave':{const g=S.cfg.groups.find(x=>x.code===G.code);if(!g)break;confirmSheet('Groep verlaten?','Je verdwijnt uit het klassement van "'+g.name+'". Je eigen trainingen blijven bewaard.','Verlaten',()=>{
+    FB.A.del(`groups/${g.code}/members/${FB.uid}`).catch(()=>{});S.cfg.groups=S.cfg.groups.filter(x=>x.code!==g.code);S.cfg.gsel=null;saveCfg();['g','m','f'].forEach(k=>FB.off(k));G={code:null,grp:null,members:[],feed:[]};renderGroup()});break}
+  /* samen trainen */
+  case 'duosheet':duoSheet();break;
+  case 'duonew':duoStart();break;
+  case 'duojoin':duoStart(($('#duocode').value||'').trim());break;
+  case 'duostop':duoStop();break;
+  case 'duogo':closeSheet();go('#actief');break}});
 document.addEventListener('input',ev=>{const t=ev.target;
   if(t.id==='srch')return pickList(t.value);
   if(t.id==='tex')return tSug();
@@ -1117,19 +1291,23 @@ document.addEventListener('keydown',ev=>{const t=ev.target,id=t.id;if(ev.key==='
   if(id==='srch'&&t.value.trim())addEx(t.value.trim());
   if(id==='tex'){ev.preventDefault();if(!tplAdd())t.blur()}
   if(id==='tname'){ev.preventDefault();tplNext()}
+  if(id==='gcode')gJoin(t.value);if(id==='gname')gCreate(t.value.trim());if(id==='duocode')duoStart(t.value.trim());
   if(t.dataset.s||t.dataset.w||id==='bin'||id==='plkg')t.blur()});
 
 /* ---------- routing: #workout, #workout/<id>, #actief, #actief/<id>, #voortgang, #lichaam, #meer ---------- */
-const VIEWS=['workout','actief','voortgang','lichaam','meer'];
+const VIEWS=['workout','actief','voortgang','lichaam','groep','meer'];
 function parseHash(){const p=location.hash.slice(1).split('/'),v=VIEWS.includes(p[0])?p[0]:'workout';return{v,wid:p[1]?decodeURIComponent(p[1]):null}}
 function view(){R=parseHash();closeSheet();if(R.v==='actief'&&R.wid)aSel=R.wid;
   document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+R.v));document.querySelectorAll('.nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===R.v));
-  if(R.v==='workout')renderWorkout();if(R.v==='actief')renderActive();if(R.v==='voortgang')renderProgress();if(R.v==='lichaam')renderBody();if(R.v==='meer')renderMore();updNav();wake();window.scrollTo(0,0)}
+  if(R.v==='workout')renderWorkout();if(R.v==='actief')renderActive();if(R.v==='voortgang')renderProgress();if(R.v==='lichaam')renderBody();if(R.v==='meer')renderMore();if(R.v==='groep')renderGroup();updNav();wake();window.scrollTo(0,0)}
 function render(full){if(R.v==='actief')renderActive();else if(R.v==='workout')renderWorkout();if(R.v==='lichaam'||full)renderBody();if(R.v==='voortgang')renderProgress();if(R.v==='meer')renderMore();updNav()}
 window.addEventListener('hashchange',view);
 $('#today').textContent=new Date().toLocaleDateString('nl-BE',{weekday:'long',day:'numeric',month:'long'});
 if(S.cfg.badges==null){S.cfg.badges=badges().filter(b=>b.ok).map(b=>b.k);cache()}
 applyTheme();
+/* online: een duo van een vorige dag vervalt; bij groepen of een duo meteen verbinden */
+if(S.cfg.duo&&S.cfg.duo.day!==today()){S.cfg.duo=null;cache()}
+if(FB.st!=='off'&&((S.cfg.groups||[]).length||S.cfg.duo))FB.init().then(ok=>{if(!ok)return;syncMe();duoListen();duoPush();if(R.v==='actief')renderActive()});
 /* bij openen: is er vandaag een workout, ga dan meteen naar Actief */
 if(!location.hash&&todayWs().length)history.replaceState(null,'','#actief');
 view();

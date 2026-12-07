@@ -20,7 +20,7 @@ My Gym is een mobiele gym-app (webapp) in de stijl van "GymLog" (een app van een
 ## Architectuur
 - **Eén bestand:** `index.html` met inline CSS en JavaScript (vanilla, geen framework, geen build-stap). Syntaxcontrole: script uitknippen en `node --check`.
 - Lettertypes via Google Fonts: **Barlow Condensed** (titels/cijfers) en **Barlow** (tekst).
-- Routing via de hash: `#workout` (startpagina Training), `#workout/<id>` (workout van een andere dag invullen), `#actief` / `#actief/<id>` (workout van vandaag), `#voortgang`, `#lichaam`, `#meer`. Navigeren met `go('#...')` of `data-act="nav" data-h="#..."`. Onderaan **5 tabs: Training, Actief, Voortgang, Lichaam, Meer**. Actief krijgt een bolletje (`.live`) als er vandaag een workout is; zonder hash en met een workout vandaag opent de app op `#actief`.
+- Routing via de hash: `#workout` (startpagina Training), `#workout/<id>` (workout van een andere dag invullen), `#actief` / `#actief/<id>` (workout van vandaag), `#voortgang`, `#lichaam`, `#meer`. Navigeren met `go('#...')` of `data-act="nav" data-h="#..."`. Onderaan **6 tabs: Training, Actief, Voortgang, Lichaam, Groep, Meer** (`#groep`). Actief krijgt een bolletje (`.live`) als er vandaag een workout is; zonder hash en met een workout vandaag opent de app op `#actief`.
 - Lokaal testen: `python -m http.server` in de repomap (een `file://`- of `data:`-voorbeeld kan geen hash-navigatie of localStorage aan).
 - Rendering: template strings plus `innerHTML`. Gebruikerstekst gaat altijd door `esc()`.
 - Event delegation: één click-handler met `switch(data-act)`; `data-i` = oefening, `data-j` = set. Invoervelden: `data-s="kg|reps"` (sets), `data-w="name"`, `data-p` (profiel), `#bin` (gewicht/taille), `#plkg` (schijven). Bij typen en −/+ wordt niet opnieuw getekend; `updHead()` werkt samenvatting en voortgang bij.
@@ -82,6 +82,28 @@ Tegels (trainingen, werksets, oefeningen), cycluskaart, **Weekrapport** (deze vs
 ### Lichaam (`#lichaam`)
 Tabs **Gewicht / Taille / Foto's**. Gewicht: − / + en opslaan voor vandaag, weekgemiddelde en verschil met vorige week, **tempo** (lineaire regressie over 14 dagen, min. 5 metingen) t.o.v. het doel uit Meer, grafiek van 12 weken weekgemiddelden, metingen. Taille idem. Foto's: toevoegen, raster, bekijken en verwijderen. Daaronder BMI/BMR/TDEE en het profielformulier.
 
+### Groep (`#groep`, `#groep/<CODE>` = uitnodiging)
+- Werkt via **Firebase** (Firestore + anonieme aanmelding, compat-SDK 10.12.2 dynamisch geladen via `FB.init()`). `FB_CONFIG` bovenaan het online-blok = webconfiguratie van Nicks project; `null` → tab toont "nog niet gekoppeld" en de duoknop is verborgen.
+- **Lokaal testen zonder Firebase:** `http://localhost:8765/?mock` gebruikt `mockDB()` (localStorage `fbmock`, zelfde interface als `realDB()`: get/set/update/del/add/listenDoc/listenCol).
+- Eerst naam + kleur (`S.cfg.me = {name, col}`, avatar met initialen). Dan groep maken (6-tekencode) of meedoen met code/link. `S.cfg.groups = [{code, name}]`, `S.cfg.gsel` = gekozen groep.
+- Klassement **deze week** (Trainingen / Sets / Volume), winnaar van vorige week, uitnodigen (deelmenu met link naar de vaste link + `#groep/CODE`), activiteit (feed bij "Workout afronden", aanmoedigen met een vuist), groep verlaten.
+- `syncMe()` (na elke `saveWorkout`) schrijft `groups/{code}/members/{uid}` = `{name, col, goal, streak, wk: {'YYYY-MM-DD' (maandag): {n, s, v}}, upd}` voor deze en vorige week.
+- **Samen trainen (duo):** 4-cijfercode, `duos/{code}` = `{t, a: stat, b: stat}` met stat `{uid, name, col, w, ex, d, n, left, upd}`. Balk bovenaan de workout van vandaag toont de oefening en sets van je maat live; melding als die een set afrondt. `S.cfg.duo = {code, role, day}` vervalt de volgende dag.
+- Firestore-regels (in de Firebase-console):
+```
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    match /groups/{g} {
+      allow read, create, update: if request.auth != null;
+      match /members/{uid} { allow read: if request.auth != null; allow write: if request.auth.uid == uid; }
+      match /feed/{id} { allow read, create, update: if request.auth != null; allow delete: if request.auth.uid == resource.data.uid; }
+    }
+    match /duos/{c} { allow read, write: if request.auth != null; }
+  }
+}
+```
+
 ### Meer (`#meer`)
 Stijl (licht/donker/auto), schema (op maat, standaard, aanpassen), doel en trainingen per week, cyclus (aan/uit, week kiezen, uitleg fases), doel lichaamsgewicht (opbouwen/behouden/afvallen, min/max %), training (rusttimer, geluid + test, scherm aan via Wake Lock, check-in, rusttijden, stang), eigen oefeningen (met spiergroep), stapgrootte per oefening, **back-up** (export/import JSON, `v:2`, met `cfg` en `custom`), uitleg beginscherm.
 
@@ -99,7 +121,7 @@ Stijl (licht/donker/auto), schema (op maat, standaard, aanpassen), doel en train
 - Rustmelding werkt alleen met de app open (geen pushmeldingen).
 
 ## Ideeën / volgende stappen
-1. **Groep / leaderboard en Samen trainen** (zoals in GymLog): groepen maken, wekelijkse competitie, duo-code om samen te trainen. Vraagt gedeelde online opslag; voorkeur **Firebase** (Nick maakt zelf een gratis project aan en geeft de webconfiguratie).
+1. Groep en Samen trainen zijn gebouwd; wachten op Nicks Firebase-webconfiguratie in `FB_CONFIG`.
 2. **PWA:** `manifest.json`, `apple-touch-icon`, service worker (offline).
 3. Supersets (A1/A2), spierfeedback na de training, focusmodus.
 4. Notities per oefening of workout.
