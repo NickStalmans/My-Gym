@@ -324,10 +324,96 @@ details[open] .chev{transform:rotate(90deg)}
 .cfm{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
 .chk{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:600;margin-bottom:8px}.chk input{width:22px;height:22px;accent-color:var(--acc)}
 .toast{position:fixed;top:calc(12px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:#fff;color:#111;padding:10px 18px;border-radius:999px;font-weight:600;z-index:20;width:max-content;max-width:90vw;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+
+/* ===== Ontwerp: één kleur (oranje), zachte afrondingen en effecten ===== */
+:root{--acc:#ff6a2b;--acc2:#ff8a3d;--grad:linear-gradient(135deg,#ffa54d 0%,#ff6a2b 55%,#f0501a 100%);--accs:rgba(255,106,43,.14);--acct:#ff9a5c;
+  --ok:#ffa66e;--warn:#ffbf8a;--glow:.26;--r:18px;--sh:0 12px 32px -14px rgba(0,0,0,.6);--ease:cubic-bezier(.2,.9,.25,1.12);--ease2:cubic-bezier(.16,1,.3,1)}
+:root[data-theme=light]{--accs:rgba(255,106,43,.11);--acct:#e2541a;--ok:#e8661f;--warn:#f08a3c;--sh:0 12px 30px -16px rgba(40,30,20,.28)}
+body{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
+body.resting{padding-bottom:calc(186px + env(safe-area-inset-bottom))}
+body::before{background:radial-gradient(120% 60% at 50% -15%,rgba(255,110,50,var(--glow)),transparent 60%),radial-gradient(70% 35% at 100% 0%,rgba(255,160,80,.08),transparent 60%),var(--bg)}
+.logo{filter:drop-shadow(0 8px 18px rgba(255,106,43,.45))}
+/* kaarten: ronder, zachte schaduw, subtiele bovenrand */
+.card,.hero,.exc,.stat,.res{border-radius:28px;box-shadow:var(--sh),inset 0 1px 0 rgba(255,255,255,.045)}
+.wrow,.qk{border-radius:24px;box-shadow:var(--sh),inset 0 1px 0 rgba(255,255,255,.04)}
+.hero{position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;width:240px;height:240px;right:-90px;top:-110px;border-radius:50%;background:radial-gradient(circle,rgba(255,120,50,.22),transparent 65%);pointer-events:none;animation:float 9s ease-in-out infinite}
+@keyframes float{50%{transform:translate(-22px,16px) scale(1.08)}}
+.card.rec{background:linear-gradient(160deg,rgba(255,106,43,.13),var(--card) 58%);border-color:rgba(255,106,43,.28)}
+.stat.hot{box-shadow:0 14px 30px -12px rgba(255,106,43,.6)}
+/* knoppen: veerkrachtig indrukken, gloed en glans */
+.btn,.chip,.opt,.icon,.cd,.seg button,.pm,.ck,.xs,.rbtn,.cheer,.wrow,.qk,.ckb,.cw button,.mini .pm,.back,.exhd,.colb{transition:transform .28s var(--ease),background-color .2s,color .2s,box-shadow .25s,border-color .2s}
+.btn:active,.chip:active,.opt:active,.icon:active,.cd:active,.seg button:active,.pm:active,.ck:active,.rbtn:active,.cheer:active,.wrow:active,.ckb:active,.cw button:active,.colb:active{transform:scale(.95)}
+.qk:active{transform:scale(.97)}
+.btn{border-radius:var(--r)}
+.btn.pri,.btn.ckgo{background:var(--grad);color:#fff;box-shadow:0 12px 26px -10px rgba(255,100,40,.75),inset 0 1px 0 rgba(255,255,255,.25)}
+.btn.big{border-radius:22px;min-height:60px;position:relative;overflow:hidden}
+.btn.big.pri::after,.btn.ckgo::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.32) 50%,transparent 65%);transform:translateX(-130%);animation:shine 5s ease-in-out 1.2s infinite;pointer-events:none}
+.btn.ckgo{position:relative;overflow:hidden}
+@keyframes shine{0%,72%{transform:translateX(-130%)}100%{transform:translateX(130%)}}
+.btn.ghost{border-color:var(--line);background:rgba(255,255,255,.015)}
+.btn.add{border-radius:22px}
+.btn.cklt{background:var(--accs);color:var(--acct);border:1.5px solid rgba(255,106,43,.45)}
+.chip{border-radius:999px}
+.chip.on,.opt.on,.cw button.on,.wkd span.on,.cd.pick{background:var(--grad);color:#fff;border-color:transparent;box-shadow:0 8px 18px -8px rgba(255,100,40,.7)}
+.chip.added{border-color:rgba(255,106,43,.5);color:var(--acct);background:var(--accs)}
+.icon{border-radius:16px}
+.seg{border-radius:20px;padding:5px}.seg button{border-radius:15px}
+.seg button.on{background:var(--card);color:var(--acct);box-shadow:0 4px 14px rgba(0,0,0,.28),inset 0 0 0 1px rgba(255,106,43,.25)}
+.opt{border-radius:20px}
+/* blokjes Push/Pull/...: allemaal in dezelfde kleur */
+.qki{background:var(--grad)!important;border-radius:18px;box-shadow:0 10px 20px -8px rgba(255,100,40,.7),inset 0 1px 0 rgba(255,255,255,.3)}
+.qk .chev{transition:transform .28s var(--ease)}.qk:active .chev{transform:translateX(4px)}
+/* check-in: gekozen knop in de accentkleur */
+.ckb{border-radius:16px}
+.ckb.on,.ckb.r.on,.ckb.o.on,.ckb.g.on,.ckb.p.on{background:var(--grad);border-color:transparent;color:#fff;box-shadow:0 8px 18px -8px rgba(255,100,40,.7)}
+/* afgewerkt en voortgang */
+.exc.ok{border-color:rgba(255,106,43,.35)}
+.exc.ok .sum,.setc.done .seth b{color:var(--acct)}
+.setc{border-radius:20px}
+.setc.done{box-shadow:inset 0 0 0 1.5px rgba(255,106,43,.55);background:linear-gradient(160deg,rgba(255,106,43,.08),var(--card2) 60%)}
+.setc.done .ck{background:var(--accs);color:var(--acct)}
+.prog,.mtr{height:10px;border-radius:99px}.prog i,.mtr i{border-radius:99px;transition:width .6s var(--ease2);box-shadow:0 0 12px rgba(255,106,43,.5)}
+.bar i{border-radius:10px}
+.ring svg circle:last-child{transition:stroke-dashoffset .8s var(--ease2);filter:drop-shadow(0 0 4px rgba(255,106,43,.55))}
+.up{color:var(--acct)}.dn{color:var(--mute)}
+.sw.on::before{background:var(--grad)}
+.sw::after{transition:left .3s var(--ease)}
+.cw button.dl{box-shadow:inset 0 -3px 0 var(--acc)}
+.lb.first .rk{color:var(--acct)}
+.dot.f{background:var(--acc);box-shadow:0 0 8px rgba(255,106,43,.6)}.dot.b{background:rgba(255,106,43,.45)}.dot.h{background:transparent;box-shadow:inset 0 0 0 2px rgba(255,106,43,.55)}
+.sbox,.fld .in,.mini,.srch,.selx{border-radius:16px}
+.sbox:focus-within,.fld .in:focus-within{box-shadow:0 0 0 2px rgba(255,106,43,.55);border-color:transparent}
+.cd{border-radius:16px}
+.ph button{border-radius:18px;transition:transform .28s var(--ease)}.ph button:active{transform:scale(.96)}
+.big-img{border-radius:22px}
+/* zwevende navigatie met actieve pil */
+.nav{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));max-width:616px;margin:0 auto;border:1px solid var(--line);border-radius:28px;padding:6px;box-shadow:0 18px 40px -12px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.05);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4)}
+.nav a{border-radius:22px;min-height:56px;padding:7px 0 6px;transition:color .25s,background-color .3s}
+.nav a.on{background:var(--accs);color:var(--acct)}
+.nav svg{transition:transform .35s var(--ease)}.nav a.on svg{transform:translateY(-1px) scale(1.1)}
+.nav a:active svg{transform:scale(.88)}
+.rest{bottom:calc(88px + env(safe-area-inset-bottom));border-radius:26px}
+/* sheets en meldingen */
+.ov{-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);animation:fade .25s ease-out}
+@keyframes fade{from{opacity:0}}
+.sh{border-radius:32px 32px 0 0;animation:up .45s var(--ease2)}
+@keyframes up{from{transform:translateY(100%)}}
+.toast{background:var(--card);color:var(--ink);border:1px solid rgba(255,106,43,.35);box-shadow:0 14px 34px -10px rgba(0,0,0,.6);animation:pop .4s var(--ease);display:flex;align-items:center;gap:8px}
+.toast[hidden]{display:none}
+.toast::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--grad);flex:none;box-shadow:0 0 10px rgba(255,106,43,.8)}
+@keyframes pop{from{opacity:0;transform:translate(-50%,-14px) scale(.9)}}
+/* pagina-overgang: blokken schuiven zacht binnen bij het wisselen van tab */
+.view.enter>*{animation:rise .55s var(--ease2) both}
+.view.enter>*:nth-child(2){animation-delay:.05s}.view.enter>*:nth-child(3){animation-delay:.1s}.view.enter>*:nth-child(4){animation-delay:.15s}
+.view.enter>*:nth-child(5){animation-delay:.2s}.view.enter>*:nth-child(6){animation-delay:.25s}.view.enter>*:nth-child(n+7){animation-delay:.3s}
+.qks>*{animation:rise .5s var(--ease2) both}.qks>*:nth-child(2){animation-delay:.05s}.qks>*:nth-child(3){animation-delay:.1s}.qks>*:nth-child(4){animation-delay:.15s}.qks>*:nth-child(5){animation-delay:.2s}
+@keyframes rise{from{opacity:0;transform:translateY(16px) scale(.98)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 
 <header class="top"><div class="wrap"><div class="brand">
-<svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff7a3d"/><stop offset="1" stop-color="#ff3d74"/></linearGradient></defs>
+<svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffa54d"/><stop offset="1" stop-color="#f0501a"/></linearGradient></defs>
 <rect width="48" height="48" rx="14" fill="url(#lg)"/><g fill="#fff"><rect x="9" y="18" width="5" height="12" rx="2"/><rect x="15" y="13" width="5" height="22" rx="2"/><rect x="28" y="13" width="5" height="22" rx="2"/><rect x="34" y="18" width="5" height="12" rx="2"/><rect x="20" y="22" width="8" height="4" rx="1"/></g></svg>
 <div><h1>MY <i>GYM</i></h1><p id="today"></p></div></div></div></header>
 
@@ -559,7 +645,7 @@ function recHTML(){const r=recovery(),h=r.filter(x=>x.s==='h'),b=r.filter(x=>x.s
   const t=!h.length&&!b.length?'Alle spieren zijn fris':h.length?h.length+(h.length===1?' spiergroep herstelt':' spiergroepen herstellen'):b.length+(b.length===1?' spiergroep is bijna fris':' spiergroepen zijn bijna fris');
   return `<section class="card"><details><summary class="sumrow"><div><span class="tag">Herstel</span><b>${t}</b></div><span class="chev">›</span></summary>
    <div class="mus">${r.map(x=>`<div class="mu"><i class="dot ${x.s}"></i>${x.n}<small>${x.s==='f'?'fris':(x.s==='b'?'bijna':'herstelt')+' · '+Math.max(1,Math.round(72-x.h))+' u'}</small></div>`).join('')}</div>
-   <p class="note">Groen = fris, oranje = bijna, rood = herstelt nog (minder dan 48 uur geleden getraind).</p></details></section>`}
+   <p class="note">Vol bolletje = fris, half = bijna, open = herstelt nog (minder dan 48 uur geleden getraind).</p></details></section>`}
 function homeHTML(){const ph=phaseOf(),wk=weekStart(Date.now()),wk0=dstr(new Date(wk)),days=[0,1,2,3,4,5,6].map(k=>addDays(wk0,k)),dw=doneWs(),has=new Set(dw.map(wDay)),cnt=dw.filter(w=>w.start>=wk).length,tg=weekTarget(),st=curStreak();
   let h=`<section class="hero"><div class="hrow"><div><h2>${greet()}</h2></div>${st?`<span class="streak">${FLAME}${st} ${st===1?'week':'weken'}</span>`:''}</div>
    ${ph?`<button class="cyc" data-act="nav" data-h="#meer"><div class="ring">${ringSVG(ph.wk/ph.L)}<div><b>${ph.wk}</b><small>VAN ${ph.L}</small></div></div><div><b>${ph.n}</b><span>${esc(ph.tip)}</span></div></button>`:'<div style="height:14px"></div>'}
@@ -1364,7 +1450,7 @@ document.addEventListener('keydown',ev=>{const t=ev.target,id=t.id;if(ev.key==='
 /* ---------- routing: #workout, #workout/<id>, #actief, #actief/<id>, #voortgang, #lichaam, #meer ---------- */
 const VIEWS=['workout','actief','voortgang','lichaam','groep','meer'];
 function parseHash(){const p=location.hash.slice(1).split('/'),v=VIEWS.includes(p[0])?p[0]:'workout';return{v,wid:p[1]?decodeURIComponent(p[1]):null}}
-function view(){R=parseHash();closeSheet();if(R.v!=='meer')mPage='';if(R.v==='actief'&&R.wid)aSel=R.wid;
+function view(){R=parseHash();closeSheet();{const el=document.getElementById('v-'+(VIEWS.includes(R.v)?R.v:'workout'));if(el){el.classList.remove('enter');void el.offsetWidth;el.classList.add('enter');clearTimeout(view.t);view.t=setTimeout(()=>el.classList.remove('enter'),900)}}if(R.v!=='meer')mPage='';if(R.v==='actief'&&R.wid)aSel=R.wid;
   document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+R.v));document.querySelectorAll('.nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===R.v));
   if(R.v==='workout')renderWorkout();if(R.v==='actief')renderActive();if(R.v==='voortgang')renderProgress();if(R.v==='lichaam')renderBody();if(R.v==='meer')renderMore();if(R.v==='groep')renderGroup();updNav();wake();window.scrollTo(0,0)}
 function render(full){if(R.v==='actief')renderActive();else if(R.v==='workout')renderWorkout();if(R.v==='lichaam'||full)renderBody();if(R.v==='voortgang')renderProgress();if(R.v==='meer')renderMore();updNav()}
@@ -1380,7 +1466,7 @@ if(FB.st!=='off'&&((S.cfg.groups||[]).length||S.cfg.duo))FB.init().then(ok=>{if(
 if(!location.hash&&todayWs().length)history.replaceState(null,'','#actief');
 view();
 /* automatisch bijwerken: haal de nieuwste versie op (cache omzeild); verschilt APPV, herlaad met ?v=<nieuw> zodat ook de CDN-cache vers is */
-const APPV='2026-12-07d';
+const APPV='2026-12-07e';
 function chkUpd(){if(location.protocol!=='https:'||!navigator.onLine)return;
   fetch(location.pathname+'?u='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const APPV='([^']+)'/);if(!m||m[1]===APPV)return;
     if(sessionStorage.getItem('mygym-upd')===m[1])return;sessionStorage.setItem('mygym-upd',m[1]);cache();location.replace(location.pathname+'?v='+encodeURIComponent(m[1])+location.hash)}).catch(()=>{})}

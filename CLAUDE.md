@@ -112,6 +112,8 @@ service cloud.firestore {
 Stijl (licht/donker/auto), schema (op maat, standaard, aanpassen), doel en trainingen per week, cyclus (aan/uit, week kiezen, uitleg fases), doel lichaamsgewicht (opbouwen/behouden/afvallen, min/max %), training (rusttimer, geluid + test, scherm aan via Wake Lock, check-in, rusttijden, stang), eigen oefeningen (met spiergroep), stapgrootte per oefening, **back-up** (export/import JSON, `v:2`, met `cfg` en `custom`), uitleg beginscherm.
 
 ## Ontwerp
+- **Eén kleur (2026-12-07, wens van Nick):** alles in oranje (`--grad` #ffa54d → #ff6a2b → #f0501a, `--acc` #ff6a2b). Geen roze/blauw/groen/paars meer: blokjes Push/Pull/…, check-in, afgevinkte sets, schakelaars en herstelbolletjes (vol = fris, half = bijna, open = herstelt) gebruiken de accentkleur. Alleen `--bad` (rood) voor verwijderen; ledenkleuren in Groep blijven vrij.
+- **Effecten** (override-blok onderaan de CSS): ronde kaarten (28px) met zachte schaduw, veerkrachtig indrukken (`--ease`), glans over grote hoofdknoppen, zwevende navigatie met actieve pil, sheets die omhoog glijden met blur, toast met pop, blokken die binnenschuiven bij het wisselen van tab (`.view.enter`, gezet in `view()`). `prefers-reduced-motion` zet alles uit.
 - Donker thema standaard (`--bg` #10131a, warme gloed bovenaan) en een **licht thema** via `:root[data-theme=light]` (`applyTheme()`); kleuren altijd via CSS-variabelen (`--card`, `--card2`, `--ink`, `--mute`, `--line`, `--field`, `--pm`, `--hero`, `--acct` accenttekst, `--ok`, `--warn`, `--bad`).
 - `--grad` (oranje → roze) voor actieknoppen; setknoppen discreet grijs. Afronding: knoppen 14–18px, chips 999px, kaarten 22px.
 - Safe areas en `prefers-reduced-motion`. Geen emoji als iconen: inline SVG.
