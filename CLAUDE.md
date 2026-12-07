@@ -28,6 +28,9 @@ My Gym is een mobiele gym-app (webapp) in de stijl van "GymLog" (een app van een
 - Event delegation: één click-handler met `switch(data-act)`; `data-i` = oefening, `data-j` = set. Invoervelden: `data-s="kg|reps"` (sets), `data-w="name"`, `data-p` (profiel), `#bin` (gewicht/taille), `#plkg` (schijven). Bij typen en −/+ wordt niet opnieuw getekend; `updHead()` werkt samenvatting en voortgang bij.
 - Eigen bottom sheet (`openSheet()` / `closeSheet()` / `confirmSheet()`) voor alle menu's; sluiten door naar beneden te vegen (touch-handlers na `closeSheet`), op de greep te tikken of naast het menu te tikken. **Gebruik geen** `alert()`/`confirm()`/`prompt()`.
 
+- **Welkom** (`ONB`, `onbStart()`): bij de eerste keer openen (geen workouts, geen naam/leeftijd, `S.cfg.onb` niet gezet) een schermvullende vragenlijst: naam, geslacht + leeftijd, lengte + gewicht, soort werk + slaap, doel + trainingen per week, en een slotscherm met BMI/verbruik. Daarna `S.cfg.onb=1`. Naam (`S.profile.name`) staat in de begroeting ("Goeienavond, Nick").
+- **App-icoon:** `icon.svg` (bron) → `icon-180.png` (apple-touch-icon) en `icon-512.png`, gerenderd met headless Chrome. Bij een nieuw ontwerp opnieuw renderen.
+
 ## Opslag
 - **Lokaal:** `localStorage`, sleutel **`setlog-v1`** (bewust niet hernoemd!), met het volledige state-object `S`. Datum laatste back-up: `mygym-backup`.
 - **Foto's** (Lichaam) staan in **IndexedDB** (`mygym` / store `photos`, `{id, d, b: Blob}`), verkleind tot max. 1000px JPEG. Ze zitten **niet** in de back-up.
@@ -80,7 +83,7 @@ Begroeting als titel ("Goeienavond", geen "Klaar om te trainen?") + weekstreak, 
 - **Workout afronden**: samenvatting met sets, volume, oefeningen, duur, nieuwe records en nieuwe badges.
 
 ### Voortgang (`#voortgang`)
-Tabs **Overzicht** / **Kalender** (`pTab`). Overzicht: tegels, seizoenkaart, weekrapport, badges, sets per spiergroep, volume per week, records (Mijlpalen en Kracht per oefening zijn weg sinds 2026-12-07). Kalender (`pCalHTML()`): maand met trainingsdagen, gekozen dag met elke workout en zijn oefeningen/sets, en **Historiek** per maand. `data-act="pcal" data-d` opent de kalender op een dag.
+Tabs **Overzicht** / **Kalender** (`pTab`). Overzicht: tegels, seizoenkaart, knop **Weekrapport** (`wkRepSheet()`: datums van deze week, weekbalk, tegels trainingen/sets/volume met verschil t.o.v. vorige week, persoonlijke records van deze week), badges, persoonlijke records. Mijlpalen, Kracht per oefening, Volume per week en Sets per spiergroep zijn weg (2026-12-07). Kalender (`pCalHTML()`): maand met trainingsdagen, gekozen dag toont enkel de workoutnaam (tik → sheet met details via `wDetHTML()` en knop Openen of aanpassen), en **Historiek** per maand. `data-act="pcal" data-d` opent de kalender op een dag.
 - **Workout afronden** (`finish()`): zet `w.end`, gaat naar Training en toont de samenvatting. Afgeronde workouts tellen niet meer als Bezig; de startpagina toont dan **Vandaag gedaan ✓** (Bekijk in kalender / Aanpassen).
 
 ### Lichaam (`#lichaam`)

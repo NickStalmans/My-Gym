@@ -6,6 +6,8 @@
 <meta name="apple-mobile-web-app-title" content="My Gym">
 <meta name="theme-color" content="#10131a">
 <title>My Gym</title>
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-512.png">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* My Gym: donker (of licht) thema met een warme gloed bovenaan,
@@ -428,6 +430,36 @@ body::before{background:radial-gradient(120% 60% at 50% -15%,rgba(255,110,50,var
 .hd small{font:600 10px Barlow,sans-serif;text-transform:uppercase}
 .ht{flex:1;min-width:0}.ht b{display:block}.ht small{display:block;color:var(--mute);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .card.rec.done .tag{color:var(--acct)}
+/* weekrapport */
+.wkr{display:flex;align-items:center;gap:14px;width:100%;text-align:left;border:1px solid rgba(255,106,43,.28);background:linear-gradient(150deg,rgba(255,106,43,.14),var(--card) 60%);border-radius:28px;padding:16px;min-height:80px;cursor:pointer;color:var(--ink);margin-bottom:14px;box-shadow:var(--sh),inset 0 1px 0 rgba(255,255,255,.045);transition:transform .28s var(--ease)}
+.wkr:active{transform:scale(.97)}
+.wki,.pri2{flex:none;width:50px;height:50px;border-radius:18px;background:var(--grad);display:grid;place-items:center;box-shadow:0 10px 20px -8px rgba(255,100,40,.7),inset 0 1px 0 rgba(255,255,255,.3)}
+.wki svg{width:26px;height:26px}.pri2{width:42px;height:42px;border-radius:14px}.pri2 svg{width:22px;height:22px}
+.wkt2{flex:1;min-width:0}.wkt2 b{display:block;font:700 24px/1.1 "Barlow Condensed",sans-serif}.wkt2 small{display:block;color:var(--mute);font-size:14px}
+.rtiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.rt{background:var(--card2);border:1px solid var(--line);border-radius:22px;padding:14px;animation:rise .45s var(--ease2) both}
+.rt:nth-child(2){animation-delay:.06s}.rt:nth-child(3){animation-delay:.12s}
+.rt.wide{grid-column:1/-1}.rt .num{display:block;font-size:40px;line-height:1}.rt .num em{font-style:normal;font-size:20px;color:var(--mute)}
+.rt span{display:block;color:var(--mute);font-size:14px;margin-top:2px}.rt .dl{display:block;font-size:12px;font-weight:700;margin-top:6px;color:var(--mute)}.rt .dl.up{color:var(--acct)}
+.rt.hot{background:var(--grad);border-color:transparent;color:#fff;box-shadow:0 14px 30px -12px rgba(255,106,43,.6)}.rt.hot span,.rt.hot .dl,.rt.hot .dl.up{color:#ffe6d6}
+.prw{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}.prw .prn{flex:1;min-width:0}.prw .prn b{display:block}.prw .prn small{display:block;color:var(--mute);font-size:13px}.prw::first-letter{text-transform:uppercase}
+.prw>.num{font-size:24px;color:var(--acct);white-space:nowrap}
+/* kalender: enkel de workoutnaam */
+.wpk{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;background:var(--card2);border-radius:18px;padding:12px 14px;min-height:56px;margin-bottom:8px;cursor:pointer;color:var(--ink);transition:transform .28s var(--ease)}
+.wpk:active{transform:scale(.97)}.wpk b{flex:1;font:700 22px/1.1 "Barlow Condensed",sans-serif}
+.wpd{width:12px;height:12px;border-radius:50%;background:var(--grad);box-shadow:0 0 10px rgba(255,106,43,.6);flex:none}
+/* welkom */
+body.noscroll{overflow:hidden}
+.onb{position:fixed;inset:0;z-index:30;overflow-y:auto;background:radial-gradient(120% 60% at 50% -10%,rgba(255,110,50,.30),transparent 60%),var(--bg);padding:calc(28px + env(safe-area-inset-top)) 18px calc(28px + env(safe-area-inset-bottom));animation:fade .35s ease-out}
+.onb[hidden]{display:none}
+.onbc{max-width:520px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;justify-content:center;animation:rise .5s var(--ease2) both}
+.onbc.center{text-align:center;align-items:stretch}
+.onbc h2{font-size:38px;margin:6px 0 8px}.onbc h2 i{font-style:normal;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.onbc>p{color:var(--mute);font-size:17px;margin:0 0 24px}
+.onbl{width:112px;height:112px;border-radius:28px;margin:0 auto 18px;box-shadow:0 24px 50px -16px rgba(255,100,40,.75);animation:float 6s ease-in-out infinite}
+.onbp span{display:block;font-size:13px;font-weight:700;color:var(--acct);letter-spacing:.04em;text-transform:uppercase}
+.onbn{margin-top:28px;grid-template-columns:1fr 2fr}
+.onb .chip{min-height:48px;padding:10px 18px;font-size:16px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 
@@ -455,6 +487,7 @@ body::before{background:radial-gradient(120% 60% at 50% -15%,rgba(255,110,50,var
 </nav>
 <div class="ov" id="ov" hidden><div class="sh" id="sh"></div></div>
 <div class="toast" id="toast" hidden></div>
+<div class="onb" id="onb" hidden></div>
 
 <script>
 {
@@ -666,7 +699,7 @@ function recHTML(){const r=recovery(),h=r.filter(x=>x.s==='h'),b=r.filter(x=>x.s
    <div class="mus">${r.map(x=>`<div class="mu"><i class="dot ${x.s}"></i>${x.n}<small>${x.s==='f'?'fris':(x.s==='b'?'bijna':'herstelt')+' · '+Math.max(1,Math.round(72-x.h))+' u'}</small></div>`).join('')}</div>
    <p class="note">Vol bolletje = fris, half = bijna, open = herstelt nog (minder dan 48 uur geleden getraind).</p></details></section>`}
 function homeHTML(){const ph=phaseOf(),wk=weekStart(Date.now()),wk0=dstr(new Date(wk)),days=[0,1,2,3,4,5,6].map(k=>addDays(wk0,k)),dw=doneWs(),has=new Set(dw.map(wDay)),cnt=dw.filter(w=>w.start>=wk).length,tg=weekTarget(),st=curStreak();
-  let h=`<section class="hero"><div class="hrow"><div><h2>${greet()}</h2></div>${st?`<span class="streak">${FLAME}${st} ${st===1?'week':'weken'}</span>`:''}</div>
+  let h=`<section class="hero"><div class="hrow"><div><h2>${greet()}${S.profile.name?', '+esc(S.profile.name):''}</h2></div>${st?`<span class="streak">${FLAME}${st} ${st===1?'week':'weken'}</span>`:''}</div>
    ${ph?`<button class="cyc" data-act="nav" data-h="#meer"><div class="ring">${ringSVG(ph.wk/ph.L)}<div><b>${ph.wk}</b><small>VAN ${ph.L}</small></div></div><div><b>${ph.n}</b><span>${esc(ph.tip)}</span></div></button>`:'<div style="height:14px"></div>'}
    <div class="wkd">${days.map((d,k)=>`<span class="${has.has(d)?'on':''}${d===today()?' now':''}">${['ma','di','wo','do','vr','za','zo'][k]}</span>`).join('')}</div>
    <p class="wkt">${cnt} van ${tg} trainingen deze week</p></section>`;
@@ -965,6 +998,21 @@ function drawChart(svg){const pts=charts.get(svg);if(!pts)return;const W=svg.cli
   svg.innerHTML=g+`<path d="${line}L${X(pts.length-1)},${H-B}L${X(0)},${H-B}Z" fill="var(--acc)" opacity=".12"/><path d="${line}" fill="none" stroke="var(--acc)" stroke-width="2.5" stroke-linejoin="round"/>`+pts.map((p,i)=>`<circle cx="${X(i)}" cy="${Y(p.y)}" r="4" fill="var(--card)" stroke="var(--acc)" stroke-width="2"/>`).join('')}
 function chart(id,pts){const s=document.getElementById(id);if(!s)return;charts.set(s,pts);ro.observe(s);drawChart(s)}
 function avgW(a,b){const x=S.profile.weights.filter(w=>{const t=dT(w.d);return t>=a&&t<b}).map(w=>num(w.kg));return x.length?avg(x):null}
+const wkRange=wk=>{const a=new Date(wk),b=new Date(wk+6*864e5),o={day:'numeric'};return `${a.toLocaleDateString('nl-BE',{weekday:'short',day:'numeric'})}${a.getMonth()!==b.getMonth()?' '+a.toLocaleDateString('nl-BE',{month:'short'}):''} – ${b.toLocaleDateString('nl-BE',{weekday:'short',day:'numeric',month:'long'})}`};
+function wkRepSheet(){const wk=weekStart(Date.now()),nw=weekStart(wk+8*864e5),pw=weekStart(wk-3*864e5),ws=doneWs();
+  const rp=(a,b)=>{const x=ws.filter(w=>w.start>=a&&w.start<b);return{x,n:x.length,s:x.reduce((s,w)=>s+nSets(w),0),v:x.reduce((s,w)=>s+vol(w),0)}};
+  const A=rp(wk,nw),B=rp(pw,wk),prs=prEvents().filter(p=>p.t>=wk&&p.t<nw);
+  const dlt=(a,b,f=String)=>a-b?`<small class="dl ${a>b?'up':'dn'}">${a>b?'+':'−'}${f(Math.abs(a-b))} t.o.v. vorige week</small>`:'<small class="dl">zelfde als vorige week</small>';
+  const days=[0,1,2,3,4,5,6].map(k=>dstr(new Date(wk+k*864e5+3*36e5))),has=new Set(A.x.map(wDay));
+  openSheet(`<span class="tag">Weekrapport</span><h3 style="margin-bottom:4px">${esc(wkRange(wk))}</h3><p class="sub">Deze week tegenover vorige week</p>
+   <div class="wkd" style="margin-bottom:14px">${days.map((d,k)=>`<span class="${has.has(d)?'on':''}${d===today()?' now':''}">${['ma','di','wo','do','vr','za','zo'][k]}</span>`).join('')}</div>
+   <div class="rtiles"><div class="rt hot"><b class="num">${A.n}</b><span>training${A.n===1?'':'en'}</span>${dlt(A.n,B.n)}</div>
+    <div class="rt"><b class="num">${A.s}</b><span>sets</span>${dlt(A.s,B.s)}</div>
+    <div class="rt wide"><b class="num">${fmtN(A.v)} <em>kg</em></b><span>volume (kg × reps)</span>${dlt(A.v,B.v,fmtN)}</div></div>
+   <p class="lbl">Persoonlijke records deze week</p>
+   ${prs.length?prs.map(p=>`<div class="prw"><span class="pri2"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg></span><span class="prn"><b>${esc(p.n)}</b><small>${esc(dayLong(dstr(new Date(p.t))))}</small></span><b class="num">${fmtV(p.kg,'kg')} kg</b></div>`).join('')
+     :'<p class="note" style="margin-top:0">Nog geen nieuwe records deze week. Probeer bij je volgende training een kilo of rep meer!</p>'}
+   <button class="btn pri big" data-act="close" style="margin-top:16px">Sluiten</button>`)}
 function renderProgress(){const el=$('#v-voortgang');
   const tabs=`<div class="seg">${[['overzicht','Overzicht'],['kalender','Kalender']].map(([k,l])=>`<button class="${pTab===k?'on':''}" data-act="ptab" data-v="${k}">${l}</button>`).join('')}</div>`;
   if(pTab==='kalender'){el.innerHTML=tabs+pCalHTML();return}
@@ -991,38 +1039,58 @@ function renderOverview(el,tabs){const ws=doneWs(),wk=weekStart(Date.now()),pw=w
   const f=hist[0],l=hist[hist.length-1],ch=f&&l?l.best-f.best:0;
   el.innerHTML=tabs+`<div class="stats s3"><div class="stat hot"><div class="num">${ws.length}</div><span>trainingen</span></div><div class="stat"><div class="num">${fmtN(sets)}</div><span>werksets</span></div><div class="stat"><div class="num">${names.length}</div><span>oefeningen</span></div></div>
    ${cyc}
-   <section class="card"><h3>Weekrapport</h3><p class="sub">Deze week tegenover vorige week</p>
-    <div class="pr"><span>Trainingen</span><b>${A.n} ${dl(A.n,B.n)}</b></div><div class="pr"><span>Werksets</span><b>${A.s} ${dl(A.s,B.s)}</b></div>
-    <div class="pr"><span>Volume</span><b>${fmtN(A.v)} kg ${A.v-B.v?`<small class="${A.v>B.v?'up':'dn'}">${A.v>B.v?'+':'−'}${fmtN(Math.abs(A.v-B.v))}</small>`:''}</b></div>
-    <div class="pr"><span>Records</span><b>${A.r}</b></div><div class="pr"><span>Gemiddeld gewicht</span><b>${A.kg?fmtV(A.kg.toFixed(1),'kg')+' kg':'–'} ${A.kg&&B.kg?dl(A.kg,B.kg,1):''}</b></div></section>
+   <button class="wkr" data-act="wkrep"><span class="wki"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="4"/><path d="M3 9h18M8 2.5v3M16 2.5v3M8 14h2M14 14h2M8 17.5h2"/></svg></span><span class="wkt2"><b>Weekrapport</b><small>${esc(wkRange(wk))} · ${A.n} training${A.n===1?'':'en'}</small></span><span class="chev">›</span></button>
    <section class="card"><div class="exh"><h3>Badges</h3><b class="num" style="font-size:24px">${bdOk}/${bd.length}</b></div>
     <div class="bdg" style="margin-top:12px">${bd.slice().sort((a,b)=>b.ok-a.ok).map(b=>`<div class="bd${b.ok?' on':''}"><b>${esc(b.t)}</b><span>${esc(b.d)}</span></div>`).join('')}</div></section>
-   <section class="card"><h3>Sets per spiergroep</h3><div class="seg" style="margin-top:10px"><button class="${mWk?'':'on'}" data-act="mwk" data-v="0">Deze week</button><button class="${mWk?'on':''}" data-act="mwk" data-v="1">Vorige week</button></div>
-    ${Object.keys(MUS).map(k=>`<div class="mb"><span>${MUS[k]}</span><div class="tr"><i class="zone"></i><i style="width:${Math.min(100,ms[k]/25*100)}%"></i></div><b>${String(+ms[k].toFixed(1)).replace('.',',')}</b></div>`).join('')}
-    <p class="note">Grijze zone = 10–20 werksets per week, een gangbare richtlijn voor spiergroei. Hoofdspier telt als 1 set, meewerkende spier als ½.</p></section>
-   ${names.length?`   <section class="card"><h3>Volume per week</h3><p class="sub">Totaal kg × reps, laatste 8 weken</p><div class="bars">${weeks.map(w=>`<div class="bar"><span>${w.l}</span><i class="${w.v?'':'z'}" style="width:${Math.max(2,w.v/maxV*100)}%"></i><b>${fmtN(w.v)}</b></div>`).join('')}</div></section>
-   <section class="card"><h3>Persoonlijke records</h3><p class="sub">Zwaarste set per oefening</p>${prl.map(p=>`<div class="pr"><span>${esc(p.n)}</span><b>${esc(p.b.kg||0)} kg × ${esc(p.b.reps||0)}</b></div>`).join('')}</section>`
+   ${names.length?`   <section class="card"><h3>Persoonlijke records</h3><p class="sub">Zwaarste set per oefening</p>${prl.map(p=>`<div class="pr"><span>${esc(p.n)}</span><b>${esc(p.b.kg||0)} kg × ${esc(p.b.reps||0)}</b></div>`).join('')}</section>`
    :'<p class="empty">Vul je eerste sets in om hier je kracht en records te zien.</p>'}`;
 }
 
 /* kalender met je trainingen: maand, dag met details, historiek per maand */
+const wDetHTML=w=>`<div class="wdet"><div class="exh"><div><b>${esc(w.name)}</b><span>${nSets(w)} sets · ${fmtN(vol(w))} kg${w.end&&w.end-w.start<5*36e5&&w.end-w.start>3e5?' · '+Math.round((w.end-w.start)/6e4)+' min':''}</span></div><button class="icon" data-act="nav" data-h="${wDay(w)===today()?'#actief/':'#workout/'}${esc(w.id)}" aria-label="${esc(w.name)} openen">›</button></div>
+    ${w.ex.filter(e=>filled(e.sets).length).map(e=>`<div class="pr"><span>${esc(e.name)}</span><small>${esc(setsTxt(e.sets))}</small></div>`).join('')}</div>`;
 function pCalHTML(){const y=calM.getFullYear(),m=calM.getMonth(),n=new Date(y,m+1,0).getDate(),lead=(new Date(y,m,1).getDay()+6)%7,td=today(),ws=doneWs();
   const cnt={};ws.forEach(w=>{const d=wDay(w);cnt[d]=(cnt[d]||0)+1});const mk=y+'-'+pad(m+1),inM=ws.filter(w=>wDay(w).startsWith(mk));
   let g=['ma','di','wo','do','vr','za','zo'].map(d=>`<span class="dow">${d}</span>`).join('')+'<span></span>'.repeat(lead);
   for(let d=1;d<=n;d++){const k=mk+'-'+pad(d);g+=`<button class="cd${cnt[k]?' has':''}${k===td?' now':''}${k===calSel?' pick':''}${k>td?' fut':''}" data-act="calday" data-d="${k}" aria-label="${dayLong(k)}${cnt[k]?', '+cnt[k]+' training'+(cnt[k]>1?'en':''):''}">${d}</button>`}
   const day=ws.filter(w=>wDay(w)===calSel);
-  const wDet=w=>`<div class="wdet"><div class="exh"><div><b>${esc(w.name)}</b><span>${nSets(w)} sets · ${fmtN(vol(w))} kg${w.end&&w.end-w.start<5*36e5&&w.end-w.start>3e5?' · '+Math.round((w.end-w.start)/6e4)+' min':''}</span></div><button class="icon" data-act="nav" data-h="${wDay(w)===td?'#actief/':'#workout/'}${esc(w.id)}" aria-label="${esc(w.name)} openen">›</button></div>
-    ${w.ex.filter(e=>filled(e.sets).length).map(e=>`<div class="pr"><span>${esc(e.name)}</span><small>${esc(setsTxt(e.sets))}</small></div>`).join('')}</div>`;
+  const wDet=wDetHTML;
   const months={};ws.forEach(w=>{const k=wDay(w).slice(0,7);(months[k]=months[k]||[]).push(w)});
   return `<div class="stats s3"><div class="stat hot"><div class="num">${inM.length}</div><span>deze maand</span></div><div class="stat"><div class="num">${new Set(inM.map(wDay)).size}</div><span>dagen getraind</span></div><div class="stat"><div class="num">${ws.length}</div><span>totaal</span></div></div>
    <section class="card"><div class="calh"><button class="icon" data-act="calmove" data-n="-1" aria-label="Vorige maand">‹</button><h3>${calM.toLocaleDateString('nl-BE',{month:'long',year:'numeric'})}</h3><button class="icon" data-act="calmove" data-n="1" aria-label="Volgende maand">›</button></div>
     <div class="calg">${g}</div>
-    <div class="day"><h4>${dayLong(calSel)}${calSel===td?' (vandaag)':''}</h4>${day.length?day.map(wDet).join(''):'<p class="note" style="margin:0">Geen training op deze dag.</p>'}</div></section>
+    <div class="day"><h4>${dayLong(calSel)}${calSel===td?' (vandaag)':''}</h4>${day.length?day.map(w=>`<button class="wpk" data-act="wdet" data-id="${esc(w.id)}"><span class="wpd"></span><b>${esc(w.name)}</b><span class="chev">›</span></button>`).join(''):'<p class="note" style="margin:0">Geen training op deze dag.</p>'}</div></section>
    <h2 class="sec">Historiek</h2>${Object.keys(months).sort().reverse().map(k=>`<section class="card"><div class="exh"><h3 class="mcap">${new Date(k+'-15T12:00').toLocaleDateString('nl-BE',{month:'long',year:'numeric'})}</h3><b class="num" style="font-size:22px;color:var(--acct)">${months[k].length}×</b></div>
     ${months[k].map(w=>`<button class="hrow" data-act="pcal" data-d="${wDay(w)}"><span class="hd">${new Date(w.start).getDate()}<small>${new Date(w.start).toLocaleDateString('nl-BE',{weekday:'short'})}</small></span><span class="ht"><b>${esc(w.name)}</b><small>${esc(w.ex.filter(e=>filled(e.sets).length).map(e=>e.name).join(' · '))}</small></span><span class="chev">›</span></button>`).join('')}</section>`).join('')||'<p class="empty">Nog geen trainingen. Rond een workout af en je ziet hem hier.</p>'}`}
 
+/* ---------- welkom: vragenlijst bij de eerste keer openen ---------- */
+const ONB=[{t:'welkom'},
+ {h:'Hoe heet je?',sub:'Zo kan de app je persoonlijk begroeten.',f:[['name','text','Je voornaam','']]},
+ {h:'Wie ben je?',sub:'Nodig om je dagelijks verbruik te berekenen.',c:['sex','Geslacht',[['man','Man'],['vrouw','Vrouw']]],f:[['age','num','Leeftijd','jaar']]},
+ {h:'Je lichaam',sub:'Je kan dit later altijd aanpassen bij Meer.',f:[['height','num','Lengte','cm'],['weight','num','Gewicht','kg']]},
+ {h:'Je dag',sub:'Hoe ziet een gemiddelde dag eruit?',c:['jobType','Soort werk',[['zittend','Zittend'],['gemengd','Gemengd'],['staand','Staand'],['zwaar','Zwaar fysiek']]],f:[['sleepH','num','Slaap per nacht','uur']]},
+ {h:'Je doel',sub:'Hierop stemt de app je sets en reps af.',c:['goal','Wat wil je bereiken?',[['spier','Spiermassa'],['kracht','Kracht'],['vet','Vet verliezen'],['fit','Fit blijven']]],c2:['days','Trainingen per week',[['2','2'],['3','3'],['4','4'],['5','5'],['6','6']]]},
+ {t:'klaar'}];
+let onbK=0;
+function onbStart(){onbK=0;$('#onb').hidden=false;document.body.classList.add('noscroll');onbDraw()}
+function onbDraw(){const st=ONB[onbK],el=$('#onb'),P=S.profile,n=ONB.length-2;
+  const chips=c=>c?`<p class="lbl">${c[1]}</p><div class="rep">${c[2].map(([v,l])=>`<button class="chip${String(P[c[0]]??'')===v?' on':''}" data-act="onbset" data-k="${c[0]}" data-v="${v}">${l}</button>`).join('')}</div>`:'';
+  let h;
+  if(st.t==='welkom')h=`<div class="onbc center"><img class="onbl" src="icon-512.png" alt="" onerror="this.style.display='none'"><h2>Welkom bij <i>My Gym</i></h2><p>Je persoonlijke trainingslogboek. Beantwoord eerst een paar korte vragen, dan stemt de app je schema, gewichten en verbruik af op jou.</p>
+    <button class="btn pri big" data-act="onb" data-v="1">Aan de slag</button><button class="btn ghost full" data-act="onbskip" style="margin-top:10px">Later invullen</button></div>`;
+  else if(st.t==='klaar')h=`<div class="onbc"><span class="tag">Klaar!</span><h2>${P.name?'Top, '+esc(P.name)+'!':'Helemaal klaar!'}</h2><p class="sub">Dit weten we al over je. Aanpassen kan altijd bij Meer → Je gegevens.</p><div class="res" id="res"></div>
+    <button class="btn pri big" data-act="onbdone">Start met trainen</button><button class="btn ghost full" data-act="onb" data-v="-1" style="margin-top:10px">Terug</button></div>`;
+  else h=`<div class="onbc"><div class="onbp"><span>Stap ${onbK} van ${n}</span><div class="prog"><i style="width:${onbK/n*100}%"></i></div></div><h2>${st.h}</h2><p class="sub">${st.sub}</p>
+    ${chips(st.c)}${(st.f||[]).map(([k,t,l,u])=>`<div class="fld" style="margin-top:12px"><label for="o-${k}">${l}</label><div class="in"><input id="o-${k}" data-p="${k}" value="${esc(P[k]??'')}" ${t==='num'?'inputmode="decimal"':'autocomplete="given-name" enterkeyhint="next"'}>${u?`<span class="u">${u}</span>`:''}</div></div>`).join('')}${chips(st.c2)}
+    <div class="btns2 onbn"><button class="btn ghost" data-act="onb" data-v="-1">Terug</button><button class="btn pri" data-act="onb" data-v="1">Volgende</button></div></div>`;
+  el.innerHTML=h;el.scrollTop=0;if(st.t==='klaar')calc()}
+function onbEnd(){S.cfg.onb=1;const P=S.profile;
+  if(num(P.weight)&&!P.weights.length)P.weights.push({d:today(),kg:num(P.weight)});
+  if(P.name&&!S.cfg.me)S.cfg.me={name:P.name.trim().slice(0,20),col:'#ff6a2b'};
+  saveProfile();saveCfg();$('#onb').hidden=true;document.body.classList.remove('noscroll');view()}
+
 /* ---------- lichaam ---------- */
-const FIELDS=[['Je lichaam',[['sex','Geslacht','sel',[['','Kies…'],['man','Man'],['vrouw','Vrouw']]],['age','Leeftijd','num','jaar'],['height','Lengte','num','cm'],['weight','Gewicht','num','kg'],['fat','Vetpercentage (optioneel)','num','%'],['waist','Taille (optioneel)','num','cm']]],
+const FIELDS=[['Je lichaam',[['name','Naam','text','',1],['sex','Geslacht','sel',[['','Kies…'],['man','Man'],['vrouw','Vrouw']]],['age','Leeftijd','num','jaar'],['height','Lengte','num','cm'],['weight','Gewicht','num','kg'],['fat','Vetpercentage (optioneel)','num','%'],['waist','Taille (optioneel)','num','cm']]],
  ['Je dag',[['job','Welk werk doe je?','text','',1],['jobType','Soort werk','sel',[['','Kies…'],['zittend','Zittend (bureau, studie)'],['gemengd','Gemengd (zitten en rondlopen)'],['staand','Staand (winkel, horeca)'],['zwaar','Zwaar fysiek (bouw, magazijn)']]],['workH','Werk / school per dag','num','uur'],['sitH','Zitten per dag','num','uur'],['activeH','Actief / sport per dag','num','uur'],['sleepH','Slaap per nacht','num','uur'],['steps','Stappen per dag','num','']]],
  ['Training',[['days','Trainingsdagen per week','num','dagen'],['goal','Doel','sel',[['','Kies…'],['spier','Spiermassa opbouwen'],['kracht','Sterker worden'],['vet','Vet verliezen'],['fit','Fit en gezond blijven']]],['notes','Blessures of opmerkingen','text','',1]]]];
 function fldHTML([k,l,t,u,full]){const v=esc(S.profile[k]??'');
@@ -1338,6 +1406,11 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');i
   case 'go':start({t:b.dataset.t,day:b.dataset.day});break;
   case 'godate':{const d=$('#dpick').value;if(!d){toast('Kies een datum');break}if(d>today()){toast('Kies vandaag of een dag in het verleden');break}start({t:b.dataset.t,day:d});break}
   case 'calday':calSel=b.dataset.d;R.v==='voortgang'?renderProgress():renderWorkout();break;
+  case 'onb':onbK=Math.max(0,Math.min(ONB.length-1,onbK+(+b.dataset.v)));onbDraw();break;
+  case 'onbset':S.profile[b.dataset.k]=b.dataset.v;saveProfile();onbDraw();break;
+  case 'onbskip':case 'onbdone':onbEnd();break;
+  case 'wkrep':wkRepSheet();break;
+  case 'wdet':{const w=S.workouts.find(x=>x.id===b.dataset.id);if(!w)break;openSheet(`<span class="tag">${esc(dayLong(wDay(w)))}</span>${wDetHTML(w).replace('<div class="wdet">','<div class="wdet" style="background:transparent;padding:0">').replace(/<button class="icon"[^>]*>›<\/button>/,'')}<button class="btn pri big" data-act="nav" data-h="${wDay(w)===today()?'#actief/':'#workout/'}${esc(w.id)}" style="margin-top:12px">Openen of aanpassen</button>`);break}
   case 'ptab':pTab=b.dataset.v;renderProgress();break;
   case 'pcal':{const d=b.dataset.d;pTab='kalender';calSel=d;const dd=new Date(dT(d));calM=new Date(dd.getFullYear(),dd.getMonth(),1);if(R.v==='voortgang'){renderProgress();window.scrollTo(0,0)}else go('#voortgang');break}
   case 'calmove':calM=new Date(calM.getFullYear(),calM.getMonth()+(+b.dataset.n),1);R.v==='voortgang'?renderProgress():renderWorkout();break;
@@ -1512,8 +1585,9 @@ if(FB.st!=='off'&&((S.cfg.groups||[]).length||S.cfg.duo))FB.init().then(ok=>{if(
 /* bij openen: is er vandaag een workout, ga dan meteen naar Actief */
 if(!location.hash&&todayWs().some(w=>!w.end))history.replaceState(null,'','#actief');
 view();
+if(!S.cfg.onb&&!S.workouts.length&&!S.profile.age&&!S.profile.name)onbStart();
 /* automatisch bijwerken: haal de nieuwste versie op (cache omzeild); verschilt APPV, herlaad met ?v=<nieuw> zodat ook de CDN-cache vers is */
-const APPV='2026-12-07f';
+const APPV='2026-12-07h';
 function chkUpd(){if(location.protocol!=='https:'||!navigator.onLine)return;
   fetch(location.pathname+'?u='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const APPV='([^']+)'/);if(!m||m[1]===APPV)return;
     if(sessionStorage.getItem('mygym-upd')===m[1])return;sessionStorage.setItem('mygym-upd',m[1]);cache();location.replace(location.pathname+'?v='+encodeURIComponent(m[1])+location.hash)}).catch(()=>{})}
