@@ -673,7 +673,7 @@ async function flush(key){if(busy[key])return;busy[key]=true;
     try{d===null?await ref.delete():await ref.set(d)}catch(e){}}
   busy[key]=false}
 const saveProfile=()=>{cache();put('profile',{p:S.profile},700)};
-const saveWorkout=w=>{cache();put('w-'+w.id,{w},600);syncMe();duoPush()};
+const saveWorkout=w=>{if(!w.end)w.last=Date.now();cache();put('w-'+w.id,{w},600);syncMe();duoPush()};
 const delWorkout=id=>{cache();put('w-'+id,null);syncMe()};
 const saveTemplates=()=>{cache();put('templates',{t:S.templates},300)};
 const saveCfg=()=>{cache();put('cfg',{c:S.cfg,x:S.custom},500)};
@@ -926,7 +926,7 @@ function setHTML(s,i,j,q,rx,k,e,w){const kgF=isBW(e.name)&&bwNow()?stpHTML(s,i,j
    ${Array.from({length:n},(_,k)=>`<div class="drw"><p class="ssn"><i>${k+1}</i>${k+1}e gewicht${k?`<button class="xs dx" data-act="dropdel" data-i="${i}" data-j="${j}" data-k="${k}" aria-label="${k+1}e gewicht verwijderen">✕</button>`:''}</p>
      <div class="stp2">${stpHTML(s,i,j,k?null:q,'kg','Gewicht (kg)',k)}${stpHTML(s,i,j,null,'reps','Reps tot falen',k)}</div></div>`).join('')}
    <button class="btn small ghost full" data-act="dropmore" data-i="${i}" data-j="${j}" style="margin-top:10px">+ Nog een gewicht lager</button></div>`}
-  return `<div class="setc${s.done?' done':''}${s.drop?' drop':''}"><div class="seth"><div>${s.drop?'<span class="stag">Drop set</span>':''}<b>${s.drop?'Lichter verder':'Set '+k}</b>${s.drop?'<small>meteen, zo veel mogelijk reps</small>':`<small>doel ${rx.lo}–${rx.hi}</small>`}</div><div class="sact">
+  return `<div class="setc${s.done?' done':''}${s.drop?' drop':''}"><div class="seth"><div>${s.drop?'<span class="stag">Drop set</span>':''}<b>${s.drop?'Lichter verder':'Set '+k}</b></div><div class="sact">
    <button class="xs" data-act="delset" data-i="${i}" data-j="${j}" aria-label="Set ${j+1} verwijderen">✕</button>
    <button class="ck" data-act="setok" data-i="${i}" data-j="${j}" aria-label="Set ${j+1} klaar${q?' (lege velden krijgen de voorgestelde waarde)':''}">✓ ${s.done?'Gedaan':'Klaar'}</button></div></div>
    <div class="stp2">${kgF}${stpHTML(s,i,j,q,'reps','Reps')}</div></div>`}
@@ -2187,12 +2187,25 @@ applyTheme();
 /* online: een duo van een vorige dag vervalt; bij groepen of een duo meteen verbinden */
 if(S.cfg.duo&&S.cfg.duo.day!==today()){S.cfg.duo=null;cache()}
 if(FB.st!=='off'&&((S.cfg.groups||[]).length||S.cfg.duo))FB.init().then(ok=>{if(!ok)return;syncMe();pokeListen();duoListen();duoPush();if(R.v==='actief')renderActive()});
-/* bij openen: is er vandaag een workout, ga dan meteen naar Actief */
-if(!location.hash&&todayWs().some(w=>!w.end))history.replaceState(null,'','#actief');
+/* workout waar 30 min niets meer in werd ingevuld: vanzelf afronden en bewaren (ook na app sluiten of een lege batterij).
+   Einde = laatste wijziging (w.last), zodat de duur klopt. */
+const IDLE=30*6e4;
+function autoFinish(){let n=0;const now=Date.now();
+  S.workouts.forEach(w=>{if(w.end||w.start>now||!nSets(w))return;const last=w.last||w.start;if(now-last<IDLE)return;
+    w.end=Math.max(w.start+6e4,w.last||w.start+nSets(w)*2.5*6e4);w.auto=true;n++;
+    if(!w.posted&&(S.cfg.groups||[]).length){w.posted=true;postFeed(`rondde ${w.name} af: ${nSets(w)} sets · ${fmtN(vol(w))} kg`)}
+    cache();put('w-'+w.id,{w},600);syncMe()});
+  if(!n)return false;if(REST)restStop();if(R.v==='actief'&&!curW())history.replaceState(null,'','#workout');if(R.v==='actief'||R.v==='workout')view();
+  setTimeout(()=>toast(n===1?'Je vorige workout is automatisch afgerond en bewaard':n+' workouts automatisch afgerond en bewaard'),400);return true}
+autoFinish();setInterval(autoFinish,6e4);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')autoFinish()});
+/* bij opstarten (nieuwe sessie, ook na afsluiten of herstarten van de gsm) altijd op Training beginnen; uitnodigingslinks voor een groep blijven werken.
+   Een herlaad voor een update houdt de pagina (sessionStorage blijft dan bestaan). */
+{let cold=true;try{cold=!sessionStorage.getItem('mygym-open');sessionStorage.setItem('mygym-open','1')}catch(e){}
+  if(cold&&!/^#groep\/./.test(location.hash))history.replaceState(null,'',location.pathname+location.search+'#workout')}
 view();
 if(!S.cfg.onb&&!S.workouts.length&&!S.profile.age&&!S.profile.name)onbStart();else setTimeout(wkMotiv,700);
 /* automatisch bijwerken: haal de nieuwste versie op (cache omzeild); verschilt APPV, herlaad met ?v=<nieuw> zodat ook de CDN-cache vers is */
-const APPV='2026-12-10k';
+const APPV='2026-12-10m';
 function chkUpd(){if(location.protocol!=='https:'||!navigator.onLine)return;
   fetch(location.pathname+'?u='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const APPV='([^']+)'/);if(!m||m[1]===APPV)return;
     if(sessionStorage.getItem('mygym-upd')===m[1])return;sessionStorage.setItem('mygym-upd',m[1]);cache();location.replace(location.pathname+'?v='+encodeURIComponent(m[1])+location.hash)}).catch(()=>{})}
