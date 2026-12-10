@@ -2072,7 +2072,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');i
   case 'restoff':restStop();break;
   case 'delset':if(e)confirmSheet('Set '+(j+1)+' verwijderen?',e.name,'Verwijderen',()=>{e.sets.splice(j,1);saveWorkout(w);rerender()});break;
   case 'delex':if(e)confirmSheet('Oefening verwijderen?',e.name+' wordt uit deze workout verwijderd.','Verwijderen',()=>{w.ex.splice(i,1);OPEN[w.id]=-1;saveWorkout(w);rerender()});break;
-  case 'delw':if(w)confirmSheet('Workout verwijderen?',w.name+' van '+fmtDate(w.start)+' wordt definitief verwijderd.','Verwijderen',()=>{S.workouts=S.workouts.filter(x=>x!==w);delWorkout(w.id);restStop();updNav();if(R.v==='actief')renderActive();else go('#workout')});break;
+  case 'delw':if(w)confirmSheet('Workout verwijderen?',w.name+' van '+fmtDate(w.start)+' wordt definitief verwijderd.','Verwijderen',()=>{S.workouts=S.workouts.filter(x=>x!==w);delWorkout(w.id);restStop();updNav();if(aSel===w.id)aSel=null;go('#workout');toast('Workout verwijderd')});break;
   /* voortgang */
   case 'mwk':mWk=+b.dataset.v;renderProgress();break;
   /* lichaam */
@@ -2205,7 +2205,7 @@ autoFinish();setInterval(autoFinish,6e4);document.addEventListener('visibilitych
 view();
 if(!S.cfg.onb&&!S.workouts.length&&!S.profile.age&&!S.profile.name)onbStart();else setTimeout(wkMotiv,700);
 /* automatisch bijwerken: haal de nieuwste versie op (cache omzeild); verschilt APPV, herlaad met ?v=<nieuw> zodat ook de CDN-cache vers is */
-const APPV='2026-12-10m';
+const APPV='2026-12-10n';
 function chkUpd(){if(location.protocol!=='https:'||!navigator.onLine)return;
   fetch(location.pathname+'?u='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const APPV='([^']+)'/);if(!m||m[1]===APPV)return;
     if(sessionStorage.getItem('mygym-upd')===m[1])return;sessionStorage.setItem('mygym-upd',m[1]);cache();location.replace(location.pathname+'?v='+encodeURIComponent(m[1])+location.hash)}).catch(()=>{})}
