@@ -28,7 +28,7 @@ html{background:var(--bg)}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(92px + env(safe-area-inset-bottom));min-height:100vh}
 body.resting{padding-bottom:calc(176px + env(safe-area-inset-bottom))}
 body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
-  background:radial-gradient(110% 55% at 50% -12%,rgba(255,106,61,var(--glow)),transparent 62%),radial-gradient(80% 40% at 100% 0%,rgba(255,61,116,.10),transparent 60%),var(--bg)}
+  background:radial-gradient(110% 55% at 50% -12%,rgba(var(--rgb),var(--glow)),transparent 62%),radial-gradient(80% 40% at 100% 0%,rgba(255,61,116,.10),transparent 60%),var(--bg)}
 h1,h2,h3,.num{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;margin:0}
 button,input,select{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
@@ -38,7 +38,7 @@ button,input,select{font:inherit;color:inherit}
 /* kop met logo */
 .top{padding:calc(18px + env(safe-area-inset-top)) 0 6px}
 .brand{display:flex;align-items:center;gap:12px}
-.logo{width:46px;height:46px;flex:none;filter:drop-shadow(0 6px 14px rgba(255,80,80,.35))}
+.logo{width:46px;height:46px;flex:none;filter:drop-shadow(0 6px 14px rgba(var(--rgb),.35))}
 .top h1{font-size:32px;letter-spacing:.06em}
 .top h1 i{font-style:normal;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
 .top p{margin:0;color:var(--mute);font-size:14px}
@@ -48,7 +48,7 @@ button,input,select{font:inherit;color:inherit}
 .view{display:none;padding-top:14px}.view.on{display:block}
 .btn{border:0;border-radius:var(--r);min-height:48px;padding:10px 18px;font-weight:600;cursor:pointer;background:var(--card2);color:var(--ink);transition:transform .1s,filter .15s}
 .btn:active{transform:scale(.98)}
-.btn.pri{background:var(--grad);color:#fff;box-shadow:0 8px 22px rgba(255,70,90,.28)}
+.btn.pri{background:var(--grad);color:#fff;box-shadow:0 8px 22px rgba(var(--rgb),.28)}
 .btn.big{width:100%;min-height:58px;font-size:18px;border-radius:18px}
 .btn.ghost{background:transparent;border:1.5px solid var(--line);box-shadow:none}
 .btn.small{min-height:44px;padding:8px 16px;font-size:15px;border-radius:14px}
@@ -147,7 +147,7 @@ details[open] .chev{transform:rotate(90deg)}
 .cd.has{background:var(--accs);color:var(--acct);font-weight:700}
 .cd.has::after{content:"";position:absolute;left:50%;bottom:5px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--acc)}
 .cd.now{box-shadow:inset 0 0 0 2px var(--mute)}
-.cd.pick{background:var(--grad);color:#fff;box-shadow:0 6px 16px rgba(255,70,90,.3)}.cd.pick::after{background:#fff}
+.cd.pick{background:var(--grad);color:#fff;box-shadow:0 6px 16px rgba(var(--rgb),.3)}.cd.pick::after{background:#fff}
 .day{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
 .day h4{margin:0 0 10px;font-size:16px;font-weight:600}
 
@@ -235,9 +235,17 @@ details[open] .chev{transform:rotate(90deg)}
 .bd.bdt{opacity:1}.bd .bp{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin-top:8px}.bd .mtr{margin-top:4px}
 .bd.rdy{opacity:1;width:100%;text-align:left;font:inherit;color:var(--ink);cursor:pointer;border:1.5px solid var(--acc);background:var(--accs);animation:bdglow 1.8s ease-in-out infinite}
 .bd.rdy em{color:var(--acct)}.bd.rdy .lk{display:inline-flex;align-items:center;gap:5px;margin-top:8px;font-size:13px;font-weight:700;color:var(--acct)}.bd.rdy .lk svg{width:14px;height:14px}
-@keyframes bdglow{0%,100%{box-shadow:0 0 0 0 rgba(255,106,43,0)}50%{box-shadow:0 0 20px 2px rgba(255,106,43,.45)}}
+@keyframes bdglow{0%,100%{box-shadow:0 0 0 0 rgba(var(--rgb),0)}50%{box-shadow:0 0 20px 2px rgba(var(--rgb),.45)}}
 .bd.opening{animation:bdshake .65s ease both}
 @keyframes bdshake{0%,100%{transform:none}15%{transform:rotate(-5deg) scale(1.04)}35%{transform:rotate(5deg) scale(1.07)}55%{transform:rotate(-4deg) scale(1.1)}80%{transform:scale(1.18);filter:brightness(1.7)}}
+.pth{text-align:center;margin:6px 0 14px}.pth .num{display:block;font-size:52px;line-height:1;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}.pth span{color:var(--mute);font-size:14px}
+.lvc{background:var(--card2);border-radius:18px;padding:12px 14px}.lvc .lvt{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin-bottom:8px}.lvc b{display:block;font-size:18px}.lvc span,.lvc small{font-size:13px;color:var(--mute)}
+.thg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.thb{border:1.5px solid var(--line);background:var(--card2);border-radius:18px;padding:10px 6px;min-height:92px;display:grid;justify-items:center;gap:5px;cursor:pointer;color:var(--ink);font:inherit}
+.thb i{width:34px;height:34px;border-radius:50%;display:block}.thb b{font-size:14px}.thb small{font-size:12px;color:var(--mute)}.thb.on{border-color:var(--acc);background:var(--accs)}.thb.on small{color:var(--acct);font-weight:700}
+.pcd{display:flex;align-items:center;gap:12px;background:var(--card2);border-radius:18px;padding:12px 14px;margin-bottom:8px}.pcd>div{flex:1;min-width:0}.pcd b{display:block}.pcd span{display:block;font-size:13px;color:var(--mute);line-height:1.35}.pcd .mtr{margin-top:6px}.pcd .btn{flex:none}
+.rwadd{display:grid;grid-template-columns:1fr 92px 48px;gap:8px}.rwadd input{min-height:48px;font-size:16px;border-radius:14px;border:1px solid var(--line);background:var(--field);color:var(--ink);padding:0 12px;min-width:0}
+.lvp{font-style:normal;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--acct);background:var(--accs);border-radius:999px;padding:2px 7px;margin-left:6px;vertical-align:2px;white-space:nowrap}
 .ptsh{margin-left:auto;align-self:center;display:inline-flex;align-items:center;gap:5px;height:32px;padding:0 12px;border:0;border-radius:999px;background:var(--card2);color:var(--mute);font:700 16px "Barlow Condensed",sans-serif;position:relative;cursor:pointer;transition:transform .3s var(--ease),color .2s}
 .ptsh svg{width:14px!important;height:14px!important;flex:none;color:var(--acct);border-radius:0!important;box-shadow:none!important}.ptsh{flex:none;white-space:nowrap}.ptsh.bump{transform:scale(1.18);color:var(--acct)}
 .ptsh.pdot::after{content:'';position:absolute;top:1px;right:1px;width:9px;height:9px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 2px var(--bg)}
@@ -343,64 +351,64 @@ details[open] .chev{transform:rotate(90deg)}
 .toast{position:fixed;top:calc(12px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:#fff;color:#111;padding:10px 18px;border-radius:999px;font-weight:600;z-index:20;width:max-content;max-width:90vw;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.4)}
 
 /* ===== Ontwerp: één kleur (oranje), zachte afrondingen en effecten ===== */
-:root{--acc:#ff6a2b;--acc2:#ff8a3d;--grad:linear-gradient(135deg,#ffa54d 0%,#ff6a2b 55%,#f0501a 100%);--accs:rgba(255,106,43,.14);--acct:#ff9a5c;
+:root{--g0:#ffa54d;--g1:#ff6a2b;--g2:#f0501a;--rgb:255,106,43;--acc:#ff6a2b;--acc2:#ff8a3d;--grad:linear-gradient(135deg,#ffa54d 0%,#ff6a2b 55%,#f0501a 100%);--accs:rgba(var(--rgb),.14);--acct:#ff9a5c;
   --ok:#ffa66e;--warn:#ffbf8a;--glow:.26;--r:18px;--sh:0 12px 32px -14px rgba(0,0,0,.6);--ease:cubic-bezier(.2,.9,.25,1.12);--ease2:cubic-bezier(.16,1,.3,1)}
-:root[data-theme=light]{--accs:rgba(255,106,43,.11);--acct:#e2541a;--ok:#e8661f;--warn:#f08a3c;--sh:0 12px 30px -16px rgba(40,30,20,.28)}
+:root[data-theme=light]{--accs:rgba(var(--rgb),.11);--acct:#e2541a;--ok:#e8661f;--warn:#f08a3c;--sh:0 12px 30px -16px rgba(40,30,20,.28)}
 body{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
 body.resting{padding-bottom:calc(186px + env(safe-area-inset-bottom))}
-body::before{background:radial-gradient(120% 60% at 50% -15%,rgba(255,110,50,var(--glow)),transparent 60%),radial-gradient(70% 35% at 100% 0%,rgba(255,160,80,.08),transparent 60%),var(--bg)}
-.logo{filter:drop-shadow(0 8px 18px rgba(255,106,43,.45))}
+body::before{background:radial-gradient(120% 60% at 50% -15%,rgba(var(--rgb),var(--glow)),transparent 60%),radial-gradient(70% 35% at 100% 0%,rgba(var(--rgb),.08),transparent 60%),var(--bg)}
+.logo{filter:drop-shadow(0 8px 18px rgba(var(--rgb),.45))}
 /* kaarten: ronder, zachte schaduw, subtiele bovenrand */
 .card,.hero,.exc,.stat,.res{border-radius:28px;box-shadow:var(--sh),inset 0 1px 0 rgba(255,255,255,.045)}
 .wrow,.qk{border-radius:24px;box-shadow:var(--sh),inset 0 1px 0 rgba(255,255,255,.04)}
 .hero{position:relative;overflow:hidden}
-.hero::after{content:"";position:absolute;width:240px;height:240px;right:-90px;top:-110px;border-radius:50%;background:radial-gradient(circle,rgba(255,120,50,.22),transparent 65%);pointer-events:none;animation:float 9s ease-in-out infinite}
+.hero::after{content:"";position:absolute;width:240px;height:240px;right:-90px;top:-110px;border-radius:50%;background:radial-gradient(circle,rgba(var(--rgb),.22),transparent 65%);pointer-events:none;animation:float 9s ease-in-out infinite}
 @keyframes float{50%{transform:translate(-22px,16px) scale(1.08)}}
-.card.rec{background:linear-gradient(160deg,rgba(255,106,43,.13),var(--card) 58%);border-color:rgba(255,106,43,.28)}
-.stat.hot{box-shadow:0 14px 30px -12px rgba(255,106,43,.6)}
+.card.rec{background:linear-gradient(160deg,rgba(var(--rgb),.13),var(--card) 58%);border-color:rgba(var(--rgb),.28)}
+.stat.hot{box-shadow:0 14px 30px -12px rgba(var(--rgb),.6)}
 /* knoppen: veerkrachtig indrukken, gloed en glans */
 .btn,.chip,.opt,.icon,.cd,.seg button,.pm,.ck,.xs,.rbtn,.cheer,.wrow,.qk,.ckb,.cw button,.mini .pm,.back,.exhd,.colb{transition:transform .28s var(--ease),background-color .2s,color .2s,box-shadow .25s,border-color .2s}
 .btn:active,.chip:active,.opt:active,.icon:active,.cd:active,.seg button:active,.pm:active,.ck:active,.rbtn:active,.cheer:active,.wrow:active,.ckb:active,.cw button:active,.colb:active{transform:scale(.95)}
 .qk:active{transform:scale(.97)}
 .btn{border-radius:var(--r)}
-.btn.pri,.btn.ckgo{background:var(--grad);color:#fff;box-shadow:0 12px 26px -10px rgba(255,100,40,.75),inset 0 1px 0 rgba(255,255,255,.25)}
+.btn.pri,.btn.ckgo{background:var(--grad);color:#fff;box-shadow:0 12px 26px -10px rgba(var(--rgb),.75),inset 0 1px 0 rgba(255,255,255,.25)}
 .btn.big{border-radius:22px;min-height:60px;position:relative;overflow:hidden}
 .btn.big.pri::after,.btn.ckgo::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.32) 50%,transparent 65%);transform:translateX(-130%);animation:shine 5s ease-in-out 1.2s infinite;pointer-events:none}
 .btn.ckgo{position:relative;overflow:hidden}
 @keyframes shine{0%,72%{transform:translateX(-130%)}100%{transform:translateX(130%)}}
 .btn.ghost{border-color:var(--line);background:rgba(255,255,255,.015)}
 .btn.add{border-radius:22px}
-.btn.cklt{background:var(--accs);color:var(--acct);border:1.5px solid rgba(255,106,43,.45)}
+.btn.cklt{background:var(--accs);color:var(--acct);border:1.5px solid rgba(var(--rgb),.45)}
 .chip{border-radius:999px}
-.chip.on,.opt.on,.cw button.on,.wkd span.on,.cd.pick{background:var(--grad);color:#fff;border-color:transparent;box-shadow:0 8px 18px -8px rgba(255,100,40,.7)}
-.chip.added{border-color:rgba(255,106,43,.5);color:var(--acct);background:var(--accs)}
+.chip.on,.opt.on,.cw button.on,.wkd span.on,.cd.pick{background:var(--grad);color:#fff;border-color:transparent;box-shadow:0 8px 18px -8px rgba(var(--rgb),.7)}
+.chip.added{border-color:rgba(var(--rgb),.5);color:var(--acct);background:var(--accs)}
 .icon{border-radius:16px}
 .seg{border-radius:20px;padding:5px}.seg button{border-radius:15px}
-.seg button.on{background:var(--card);color:var(--acct);box-shadow:0 4px 14px rgba(0,0,0,.28),inset 0 0 0 1px rgba(255,106,43,.25)}
+.seg button.on{background:var(--card);color:var(--acct);box-shadow:0 4px 14px rgba(0,0,0,.28),inset 0 0 0 1px rgba(var(--rgb),.25)}
 .opt{border-radius:20px}
 /* blokjes Push/Pull/...: allemaal in dezelfde kleur */
-.qki{background:var(--grad)!important;border-radius:18px;box-shadow:0 10px 20px -8px rgba(255,100,40,.7),inset 0 1px 0 rgba(255,255,255,.3)}
+.qki{background:var(--grad)!important;border-radius:18px;box-shadow:0 10px 20px -8px rgba(var(--rgb),.7),inset 0 1px 0 rgba(255,255,255,.3)}
 .qk .chev{transition:transform .28s var(--ease)}.qk:active .chev{transform:translateX(4px)}
 /* check-in: gekozen knop in de accentkleur */
 .ckb{border-radius:16px}
-.ckb.on,.ckb.r.on,.ckb.o.on,.ckb.g.on,.ckb.p.on{background:var(--grad);border-color:transparent;color:#fff;box-shadow:0 8px 18px -8px rgba(255,100,40,.7)}
+.ckb.on,.ckb.r.on,.ckb.o.on,.ckb.g.on,.ckb.p.on{background:var(--grad);border-color:transparent;color:#fff;box-shadow:0 8px 18px -8px rgba(var(--rgb),.7)}
 /* afgewerkt en voortgang */
-.exc.ok{border-color:rgba(255,106,43,.35)}
+.exc.ok{border-color:rgba(var(--rgb),.35)}
 .exc.ok .sum,.setc.done .seth b{color:var(--acct)}
 .setc{border-radius:20px}
-.setc.done{box-shadow:inset 0 0 0 1.5px rgba(255,106,43,.55);background:linear-gradient(160deg,rgba(255,106,43,.08),var(--card2) 60%)}
+.setc.done{box-shadow:inset 0 0 0 1.5px rgba(var(--rgb),.55);background:linear-gradient(160deg,rgba(var(--rgb),.08),var(--card2) 60%)}
 .setc.done .ck{background:var(--accs);color:var(--acct)}
-.prog,.mtr{height:10px;border-radius:99px}.prog i,.mtr i{border-radius:99px;transition:width .6s var(--ease2);box-shadow:0 0 12px rgba(255,106,43,.5)}
+.prog,.mtr{height:10px;border-radius:99px}.prog i,.mtr i{border-radius:99px;transition:width .6s var(--ease2);box-shadow:0 0 12px rgba(var(--rgb),.5)}
 .bar i{border-radius:10px}
-.ring svg circle:last-child{transition:stroke-dashoffset .8s var(--ease2);filter:drop-shadow(0 0 4px rgba(255,106,43,.55))}
+.ring svg circle:last-child{transition:stroke-dashoffset .8s var(--ease2);filter:drop-shadow(0 0 4px rgba(var(--rgb),.55))}
 .up{color:var(--acct)}.dn{color:var(--mute)}
 .sw.on::before{background:var(--grad)}
 .sw::after{transition:left .3s var(--ease)}
 .cw button.dl{box-shadow:inset 0 -3px 0 var(--acc)}
 .lb.first .rk{color:var(--acct)}
-.dot.f{background:var(--acc);box-shadow:0 0 8px rgba(255,106,43,.6)}.dot.b{background:rgba(255,106,43,.45)}.dot.h{background:transparent;box-shadow:inset 0 0 0 2px rgba(255,106,43,.55)}
+.dot.f{background:var(--acc);box-shadow:0 0 8px rgba(var(--rgb),.6)}.dot.b{background:rgba(var(--rgb),.45)}.dot.h{background:transparent;box-shadow:inset 0 0 0 2px rgba(var(--rgb),.55)}
 .sbox,.fld .in,.mini,.srch,.selx{border-radius:16px}
-.sbox:focus-within,.fld .in:focus-within{box-shadow:0 0 0 2px rgba(255,106,43,.55);border-color:transparent}
+.sbox:focus-within,.fld .in:focus-within{box-shadow:0 0 0 2px rgba(var(--rgb),.55);border-color:transparent}
 .cd{border-radius:16px}
 .ph button{border-radius:18px;transition:transform .28s var(--ease)}.ph button:active{transform:scale(.96)}
 .big-img{border-radius:22px}
@@ -416,9 +424,9 @@ body::before{background:radial-gradient(120% 60% at 50% -15%,rgba(255,110,50,var
 @keyframes fade{from{opacity:0}}
 .sh{border-radius:32px 32px 0 0;animation:up .45s var(--ease2)}
 @keyframes up{from{transform:translateY(100%)}}
-.toast{background:var(--card);color:var(--ink);border:1px solid rgba(255,106,43,.35);box-shadow:0 14px 34px -10px rgba(0,0,0,.6);animation:pop .4s var(--ease);display:flex;align-items:center;gap:8px}
+.toast{background:var(--card);color:var(--ink);border:1px solid rgba(var(--rgb),.35);box-shadow:0 14px 34px -10px rgba(0,0,0,.6);animation:pop .4s var(--ease);display:flex;align-items:center;gap:8px}
 .toast[hidden]{display:none}
-.toast::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--grad);flex:none;box-shadow:0 0 10px rgba(255,106,43,.8)}
+.toast::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--grad);flex:none;box-shadow:0 0 10px rgba(var(--rgb),.8)}
 @keyframes pop{from{opacity:0;transform:translate(-50%,-14px) scale(.9)}}
 /* pagina-overgang: blokken schuiven zacht binnen bij het wisselen van tab */
 .view.enter>*{animation:rise .55s var(--ease2) both}
@@ -434,7 +442,7 @@ body::before{background:radial-gradient(120% 60% at 50% -15%,rgba(255,110,50,var
 .dline:active{transform:scale(.97)}
 .dline svg{width:24px;height:24px;color:var(--acct);flex:none}
 .dline span{flex:1;min-width:0}.dline small{display:block;font-size:12px;color:var(--mute);font-weight:600}.dline b{display:block;font-size:17px}
-.dline.open{border-color:rgba(255,106,43,.5)}.dline.open .chev{transform:rotate(90deg)}
+.dline.open{border-color:rgba(var(--rgb),.5)}.dline.open .chev{transform:rotate(90deg)}
 /* kalender in voortgang */
 .wdet{background:var(--card2);border-radius:20px;padding:12px 14px;margin-bottom:10px}
 .wdet .exh b{display:block;font:700 22px/1.1 "Barlow Condensed",sans-serif}.wdet .exh span{display:block;color:var(--mute);font-size:14px}
@@ -446,9 +454,9 @@ body::before{background:radial-gradient(120% 60% at 50% -15%,rgba(255,110,50,var
 .ht{flex:1;min-width:0}.ht b{display:block}.ht small{display:block;color:var(--mute);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .card.rec.done .tag{color:var(--acct)}
 /* weekrapport */
-.wkr{display:flex;align-items:center;gap:14px;width:100%;text-align:left;border:1px solid rgba(255,106,43,.28);background:linear-gradient(150deg,rgba(255,106,43,.14),var(--card) 60%);border-radius:28px;padding:16px;min-height:80px;cursor:pointer;color:var(--ink);margin-bottom:14px;box-shadow:var(--sh),inset 0 1px 0 rgba(255,255,255,.045);transition:transform .28s var(--ease)}
+.wkr{display:flex;align-items:center;gap:14px;width:100%;text-align:left;border:1px solid rgba(var(--rgb),.28);background:linear-gradient(150deg,rgba(var(--rgb),.14),var(--card) 60%);border-radius:28px;padding:16px;min-height:80px;cursor:pointer;color:var(--ink);margin-bottom:14px;box-shadow:var(--sh),inset 0 1px 0 rgba(255,255,255,.045);transition:transform .28s var(--ease)}
 .wkr:active{transform:scale(.97)}
-.wki,.pri2{flex:none;width:50px;height:50px;border-radius:18px;background:var(--grad);display:grid;place-items:center;box-shadow:0 10px 20px -8px rgba(255,100,40,.7),inset 0 1px 0 rgba(255,255,255,.3)}
+.wki,.pri2{flex:none;width:50px;height:50px;border-radius:18px;background:var(--grad);display:grid;place-items:center;box-shadow:0 10px 20px -8px rgba(var(--rgb),.7),inset 0 1px 0 rgba(255,255,255,.3)}
 .wki svg{width:26px;height:26px}.pri2{width:42px;height:42px;border-radius:14px}.pri2 svg{width:22px;height:22px}
 .wkt2{flex:1;min-width:0}.wkt2 b{display:block;font:700 24px/1.1 "Barlow Condensed",sans-serif}.wkt2 small{display:block;color:var(--mute);font-size:14px}
 .rtiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -456,22 +464,22 @@ body::before{background:radial-gradient(120% 60% at 50% -15%,rgba(255,110,50,var
 .rt:nth-child(2){animation-delay:.06s}.rt:nth-child(3){animation-delay:.12s}
 .rt.wide{grid-column:1/-1}.rt .num{display:block;font-size:40px;line-height:1}.rt .num em{font-style:normal;font-size:20px;color:var(--mute)}
 .rt span{display:block;color:var(--mute);font-size:14px;margin-top:2px}.rt .dl{display:block;font-size:12px;font-weight:700;margin-top:6px;color:var(--mute)}.rt .dl.up{color:var(--acct)}
-.rt.hot{background:var(--grad);border-color:transparent;color:#fff;box-shadow:0 14px 30px -12px rgba(255,106,43,.6)}.rt.hot span,.rt.hot .dl,.rt.hot .dl.up{color:#ffe6d6}
+.rt.hot{background:var(--grad);border-color:transparent;color:#fff;box-shadow:0 14px 30px -12px rgba(var(--rgb),.6)}.rt.hot span,.rt.hot .dl,.rt.hot .dl.up{color:#ffe6d6}
 .prw{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}.prw .prn{flex:1;min-width:0}.prw .prn b{display:block}.prw .prn small{display:block;color:var(--mute);font-size:13px}.prw::first-letter{text-transform:uppercase}
 .prw>.num{font-size:24px;color:var(--acct);white-space:nowrap}
 /* kalender: enkel de workoutnaam */
 .wpk{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;background:var(--card2);border-radius:18px;padding:12px 14px;min-height:56px;margin-bottom:8px;cursor:pointer;color:var(--ink);transition:transform .28s var(--ease)}
 .wpk:active{transform:scale(.97)}.wpk b{flex:1;font:700 22px/1.1 "Barlow Condensed",sans-serif}
-.wpd{width:12px;height:12px;border-radius:50%;background:var(--grad);box-shadow:0 0 10px rgba(255,106,43,.6);flex:none}
+.wpd{width:12px;height:12px;border-radius:50%;background:var(--grad);box-shadow:0 0 10px rgba(var(--rgb),.6);flex:none}
 /* welkom */
 body.noscroll{overflow:hidden}
-.onb{position:fixed;inset:0;z-index:30;overflow-y:auto;background:radial-gradient(120% 60% at 50% -10%,rgba(255,110,50,.30),transparent 60%),var(--bg);padding:calc(28px + env(safe-area-inset-top)) 18px calc(28px + env(safe-area-inset-bottom));animation:fade .35s ease-out}
+.onb{position:fixed;inset:0;z-index:30;overflow-y:auto;background:radial-gradient(120% 60% at 50% -10%,rgba(var(--rgb),.30),transparent 60%),var(--bg);padding:calc(28px + env(safe-area-inset-top)) 18px calc(28px + env(safe-area-inset-bottom));animation:fade .35s ease-out}
 .onb[hidden]{display:none}
 .onbc{max-width:520px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;justify-content:center;animation:rise .5s var(--ease2) both}
 .onbc.center{text-align:center;align-items:stretch}
 .onbc h2{font-size:38px;margin:6px 0 8px}.onbc h2 i{font-style:normal;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
 .onbc>p{color:var(--mute);font-size:17px;margin:0 0 24px}
-.onbl{width:112px;height:112px;border-radius:28px;margin:0 auto 18px;box-shadow:0 24px 50px -16px rgba(255,100,40,.75);animation:float 6s ease-in-out infinite}
+.onbl{width:112px;height:112px;border-radius:28px;margin:0 auto 18px;box-shadow:0 24px 50px -16px rgba(var(--rgb),.75);animation:float 6s ease-in-out infinite}
 .onbp span{display:block;font-size:13px;font-weight:700;color:var(--acct);letter-spacing:.04em;text-transform:uppercase}
 .onbn{margin-top:28px;grid-template-columns:1fr 2fr}
 .onb .chip{min-height:48px;padding:10px 18px;font-size:16px}
@@ -484,7 +492,7 @@ body.noscroll{overflow:hidden}
 .nres{background:var(--accs);border-radius:18px;padding:12px 14px;margin-top:10px}.nres b{display:block;font:700 26px/1.1 "Barlow Condensed",sans-serif;color:var(--acct)}.nres span{display:block;font-size:14px}
 .nres.warn{background:rgba(255,160,40,.16);box-shadow:inset 0 0 0 1.5px rgba(255,150,40,.75)}.nres.warn b{color:#ffa53a}
 .warnt{color:#ffa53a!important;font-weight:600}
-.nkcal{margin-top:14px;padding:14px;border-radius:20px;background:var(--grad);color:#fff;box-shadow:0 14px 30px -12px rgba(255,106,43,.6)}
+.nkcal{margin-top:14px;padding:14px;border-radius:20px;background:var(--grad);color:#fff;box-shadow:0 14px 30px -12px rgba(var(--rgb),.6)}
 .nkcal span,.nkcal small{display:block;font-size:13px;color:#fff3ea}.nkcal .num{font-size:40px;display:block}.nkcal em{font-style:normal;font-size:20px}
 .macs{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px;margin-top:10px}.macs div{background:var(--card2);border-radius:16px;padding:10px 4px;text-align:center}.macs b{display:block;font:700 22px "Barlow Condensed",sans-serif}.macs span{font-size:12px;color:var(--mute)}
 /* voedingsdagboek */
@@ -492,7 +500,7 @@ body.noscroll{overflow:hidden}
 a.btn.full{display:flex;align-items:center;justify-content:center;width:100%;text-decoration:none;box-sizing:border-box}
 .fday .icon{width:44px;height:44px;border-radius:14px;border:0;background:var(--card);color:var(--ink);font-size:24px}.fday .icon:disabled{opacity:.3}
 .fsum{display:grid;gap:12px}
-.fring{position:relative;width:150px;height:150px;margin:0 auto}.fring svg{width:150px;height:150px}.fring svg circle:last-child{transition:stroke-dashoffset .8s var(--ease2);filter:drop-shadow(0 0 5px rgba(255,106,43,.55))}
+.fring{position:relative;width:150px;height:150px;margin:0 auto}.fring svg{width:150px;height:150px}.fring svg circle:last-child{transition:stroke-dashoffset .8s var(--ease2);filter:drop-shadow(0 0 5px rgba(var(--rgb),.55))}
 .fring div{position:absolute;inset:0;display:grid;place-content:center;text-align:center}.fring .num{font-size:36px}.fring small{font-size:12px;color:var(--mute);font-weight:600}
 .fnums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center}.fnums span{display:block;font-size:12px;color:var(--mute)}.fnums b{font:700 19px "Barlow Condensed",sans-serif}
 .mbh{display:flex;justify-content:space-between;font-size:14px;margin-bottom:5px}.mbh span{color:var(--mute)}
@@ -530,9 +538,9 @@ a.btn.full{display:flex;align-items:center;justify-content:center;width:100%;tex
 /* viering */
 .cel{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:24px;background:rgba(8,10,14,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 .cel[hidden]{display:none}
-.celc{position:relative;width:100%;max-width:380px;background:var(--card);border-radius:30px;padding:28px 20px 20px;text-align:center;box-shadow:0 30px 80px -20px rgba(255,106,43,.55),inset 0 1px 0 rgba(255,255,255,.06)}
+.celc{position:relative;width:100%;max-width:380px;background:var(--card);border-radius:30px;padding:28px 20px 20px;text-align:center;box-shadow:0 30px 80px -20px rgba(var(--rgb),.55),inset 0 1px 0 rgba(255,255,255,.06)}
 .cel.on .celc{animation:celin .6s var(--ease) both}
-.celi{width:88px;height:88px;margin:-70px auto 12px;border-radius:28px;background:var(--grad);display:grid;place-items:center;box-shadow:0 16px 40px -8px rgba(255,106,43,.8)}
+.celi{width:88px;height:88px;margin:-70px auto 12px;border-radius:28px;background:var(--grad);display:grid;place-items:center;box-shadow:0 16px 40px -8px rgba(var(--rgb),.8)}
 .celi svg{width:50px;height:50px}.cel.on .celi{animation:celpop .8s .15s var(--ease) both,celglow 1.6s .9s ease-in-out infinite}
 .celc h3{margin:6px 0 2px;font-size:26px}.celb{display:block;font-size:52px;line-height:1.05;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;margin:4px 0}
 .celc .sub{margin:6px 0 16px}
@@ -542,7 +550,7 @@ a.btn.full{display:flex;align-items:center;justify-content:center;width:100%;tex
 @keyframes cff{0%{opacity:1;transform:translate(0,0) rotate(0)}70%{opacity:1}100%{opacity:0;transform:translate(var(--x),calc(var(--y) + 420px)) rotate(var(--r))}}
 @keyframes celin{from{opacity:0;transform:translateY(40px) scale(.85)}}
 @keyframes celpop{0%{transform:scale(0) rotate(-30deg)}60%{transform:scale(1.18) rotate(8deg)}100%{transform:scale(1) rotate(0)}}
-@keyframes celglow{50%{box-shadow:0 16px 60px -4px rgba(255,140,60,1)}}
+@keyframes celglow{50%{box-shadow:0 16px 60px -4px rgba(var(--rgb),1)}}
 @media (prefers-reduced-motion:reduce){.cf{display:none}}
 /* datum in check-in */
 .ckd{margin-bottom:14px}.ckcal{margin:-4px 0 14px;background:var(--card2);border-radius:20px;padding:8px 8px 10px;animation:rise .3s var(--ease2)}
@@ -556,7 +564,7 @@ a.btn.full{display:flex;align-items:center;justify-content:center;width:100%;tex
 .plat{background:var(--card2);border-left:4px solid var(--acc);border-radius:14px;padding:10px 12px;margin:0 0 10px}.plat b{display:block;color:var(--acct)}.plat span{font-size:14px;color:var(--mute)}
 .e1r{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--card2);border-radius:16px;padding:12px 14px;margin-top:12px}.e1r b{display:block}.e1r span{font-size:13px;color:var(--mute)}.e1r .num{font-size:28px;color:var(--acct);white-space:nowrap}
 /* gemeten verbruik */
-.adapt{display:grid;gap:10px;background:var(--accs);border-radius:18px;padding:12px 14px;margin-top:12px}.adapt b{display:block}.adapt span{font-size:14px;color:var(--mute)}.adapt.on{box-shadow:inset 0 0 0 1.5px rgba(255,106,43,.5)}
+.adapt{display:grid;gap:10px;background:var(--accs);border-radius:18px;padding:12px 14px;margin-top:12px}.adapt b{display:block}.adapt span{font-size:14px;color:var(--mute)}.adapt.on{box-shadow:inset 0 0 0 1.5px rgba(var(--rgb),.5)}
 /* water en maaltijden */
 .wglas{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.wglas i{width:22px;height:30px;border-radius:4px 4px 8px 8px;border:2px solid var(--line);background:transparent;transition:background .3s}.wglas i.on{background:var(--grad);border-color:transparent}
 .water .mealh .num{font-size:20px;color:var(--mute)}.water .btn:disabled{opacity:.4}
@@ -577,9 +585,9 @@ a.btn.full{display:flex;align-items:center;justify-content:center;width:100%;tex
 </style></head><body>
 
 <header class="top"><div class="wrap"><div class="brand">
-<svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffa54d"/><stop offset="1" stop-color="#f0501a"/></linearGradient></defs>
+<svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--g0)"/><stop offset="1" style="stop-color:var(--g2)"/></linearGradient></defs>
 <rect width="48" height="48" rx="14" fill="url(#lg)"/><g fill="#fff"><rect x="9" y="18" width="5" height="12" rx="2"/><rect x="15" y="13" width="5" height="22" rx="2"/><rect x="28" y="13" width="5" height="22" rx="2"/><rect x="34" y="18" width="5" height="12" rx="2"/><rect x="20" y="22" width="8" height="4" rx="1"/></g></svg>
-<div><h1>MY <i>GYM</i></h1><p id="today"></p></div><button class="ptsh" id="ptsh" data-act="bdgo" hidden aria-label="Je punten en badges"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z"/></svg><b id="ptsn">0</b></button></div></div></header>
+<div><h1>MY <i>GYM</i></h1><p id="today"></p></div><button class="ptsh" id="ptsh" data-act="ptsopen" hidden aria-label="Je punten, level en beloningen"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z"/></svg><b id="ptsn">0</b></button></div></div></header>
 
 <main class="wrap">
 <section class="view" id="v-workout"></section>
@@ -732,9 +740,9 @@ const todayWs=()=>S.workouts.filter(w=>wDay(w)===today());
 const curW=()=>S.workouts.find(w=>w.id===(R.v==='actief'?aSel:R.wid));
 function go(h){if(location.hash===h)view();else location.hash=h}
 const weekTarget=()=>Math.min(7,Math.max(1,Math.round(num(S.profile.days))||S.templates.length||3));
-function curStreak(){const ws=doneWs(),wk=weekStart(Date.now()),keys=new Set(ws.map(w=>wkKey(w.start)));let n=0;
+function curStreak(){const ws=doneWs(),wk=weekStart(Date.now()),keys=new Set(ws.map(w=>wkKey(w.start)).concat(S.cfg.passW||[]));let n=0;
   for(let k=0;k<520;k++){const key=addDays(dstr(new Date(wk)),-7*k);if(keys.has(key))n++;else if(k>0)break}return n}
-function maxStreak(){const ks=[...new Set(doneWs().map(w=>wkKey(w.start)))].sort();let best=0,c=0,prev=null;ks.forEach(k=>{c=prev&&addDays(prev,7)===k?c+1:1;best=Math.max(best,c);prev=k});return best}
+function maxStreak(){const ks=[...new Set(doneWs().map(w=>wkKey(w.start)).concat(S.cfg.passW||[]))].sort();let best=0,c=0,prev=null;ks.forEach(k=>{c=prev&&addDays(prev,7)===k?c+1:1;best=Math.max(best,c);prev=k});return best}
 
 /* ---------- cyclus van 8 weken ---------- */
 const PH=[null,
@@ -847,11 +855,45 @@ const readyBadges=()=>bdAll().filter(b=>b.ok&&!(S.cfg.bdg||{})[b.k]);
 function newBadges(){const r=readyBadges(),old=S.cfg.badges||[],nw=r.filter(b=>!old.includes(b.k));if(nw.length){S.cfg.badges=[...old,...nw.map(b=>b.k)];saveCfg()}return nw}
 const MEDAL='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="14" r="6"/><path d="M9 3l3 5 3-5M12 11.5l.9 1.8 2 .3-1.4 1.4.3 2-1.8-.9-1.8.9.3-2-1.4-1.4 2-.3z"/></svg>';
 const LOCK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 7.5-2"/></svg>';
-function updPts(){const el=$('#ptsh');if(!el)return;const p=S.cfg.pts||0,r=readyBadges().length;el.hidden=!p&&!r;$('#ptsn').textContent=fmtN(p);el.classList.toggle('pdot',r>0)}
+/* ---------- punten besteden: thema's, rustpas en eigen beloningen; levels uit alle ooit verdiende punten (cfg.ptsTot) ---------- */
+const THEMES={oranje:{n:'Oranje',p:0,c:['#ffa54d','#ff6a2b','#f0501a'],rgb:'255,106,43',t:'#ff9a5c',tl:'#e2541a'},
+  blauw:{n:'Blauw',p:200,c:['#7cc4ff','#3b8bff','#2160e0'],rgb:'59,139,255',t:'#86b8ff',tl:'#1d4ed8'},
+  groen:{n:'Groen',p:200,c:['#86efac','#22c55e','#15963f'],rgb:'34,197,94',t:'#6ee7a0',tl:'#15803d'},
+  paars:{n:'Paars',p:300,c:['#dcb0ff','#a855f7','#7e22ce'],rgb:'168,85,247',t:'#c9a0ff',tl:'#7e22ce'},
+  roze:{n:'Roze',p:300,c:['#ffa3cb','#ff3d8b','#db1a6e'],rgb:'255,61,139',t:'#ff8fbd',tl:'#be185d'},
+  goud:{n:'Goud',p:600,c:['#ffe9a3','#f5c542','#d49b0c'],rgb:'245,197,66',t:'#ffd769',tl:'#a16207'}};
+const accT=()=>THEMES[S.cfg.acc]||THEMES.oranje;
+function applyAccent(){const T=accT(),r=document.documentElement.style,lt=document.documentElement.dataset.theme==='light';
+  r.setProperty('--g0',T.c[0]);r.setProperty('--g1',T.c[1]);r.setProperty('--g2',T.c[2]);r.setProperty('--rgb',T.rgb);r.setProperty('--acc',T.c[1]);r.setProperty('--acc2',T.c[0]);
+  r.setProperty('--grad',`linear-gradient(135deg,${T.c[0]} 0%,${T.c[1]} 55%,${T.c[2]} 100%)`);r.setProperty('--accs',`rgba(${T.rgb},${lt?.11:.14})`);r.setProperty('--acct',lt?T.tl:T.t);r.setProperty('--ok',lt?T.tl:T.t)}
+const LV=[[0,'Beginner'],[100,'Op dreef'],[300,'Fanatiek'],[700,'Sterk'],[1500,'Beest'],[3000,'Legende']];
+function lvOf(p){let i=0;LV.forEach((x,k)=>{if(p>=x[0])i=k});const nx=LV[i+1];return{i,n:LV[i][1],min:LV[i][0],nx:nx?nx[0]:null,nxn:nx?nx[1]:null}}
+const PASS=150;
+/* rustpas: een gemiste week (ziekte, vakantie) telt mee voor je reeks; wordt vanzelf gebruikt als dat je reeks redt */
+function passCheck(){const c=S.cfg;if(!(c.pass>0))return;const keys=new Set(doneWs().map(w=>wkKey(w.start)).concat(c.passW||[])),wk=dstr(new Date(weekStart(Date.now()))),key=k=>addDays(wk,-7*k);
+  let m=0;for(let k=1;k<=6;k++)if(keys.has(key(k))){m=k;break}if(m<=1||m-1>c.pass)return;
+  for(let k=1;k<m;k++){c.passW=[...(c.passW||[]),key(k)];c.pass--}saveCfg();const u=m-1;setTimeout(()=>toast(u===1?'Je rustpas heeft je reeks gered':u+' rustpassen hebben je reeks gered'),1200)}
+function ptsSheet(keep){const c=S.cfg,bal=c.pts||0,tot=c.ptsTot||0,L=lvOf(tot),rd=readyBadges().length,rw=c.rw||[],sc=keep?$('#sh').scrollTop:0;
+  const lvTxt=LV.map(x=>x[1]+' '+fmtN(x[0])).join(' · ');
+  openSheet(`<span class="tag">Jouw punten</span><div class="pth"><b class="num">${fmtN(bal)}</b><span>punten om te besteden</span></div>
+   <div class="lvc"><div class="lvt"><div><span>Level ${L.i+1}</span><b>${L.n}</b></div><small>${L.nx?'nog '+fmtN(L.nx-tot)+' tot '+L.nxn:'Hoogste level!'}</small></div><div class="mtr"><i style="width:${L.nx?Math.min(100,(tot-L.min)/(L.nx-L.min)*100):100}%"></i></div>
+    <p class="note" style="margin:8px 0 0">Je level hangt af van alle punten die je ooit verdiende (${fmtN(tot)}). Uitgeven verlaagt je level niet. Je vrienden zien het in de groep.</p></div>
+   <button class="btn full" data-act="bdgo" style="margin-top:10px">${rd?rd+' badge'+(rd===1?'':'s')+' om te ontgrendelen':'Badges en doelen bekijken'}</button>
+   <p class="lbl">Thema kiezen</p><div class="thg">${Object.entries(THEMES).map(([k,T])=>{const own=!T.p||(c.themes||[]).includes(k),on=(c.acc||'oranje')===k;
+     return `<button class="thb${on?' on':''}" data-act="thpick" data-k="${k}"><i style="background:linear-gradient(135deg,${T.c[0]},${T.c[1]} 55%,${T.c[2]})"></i><b>${T.n}</b><small>${on?'Actief':own?'Kies':fmtN(T.p)+' punten'}</small></button>`}).join('')}</div>
+   <p class="lbl">Rustpas</p><div class="pcd"><div><b>Rustpas${c.pass?' · '+c.pass+' in bezit':''}</b><span>Mis je een week door ziekte of vakantie? Een rustpas wordt vanzelf gebruikt en houdt je reeks in stand.</span></div><button class="btn small pri" data-act="passbuy" ${bal<PASS||(c.pass||0)>=3?'disabled':''}>${(c.pass||0)>=3?'Max. 3':fmtN(PASS)+' pt'}</button></div>
+   <p class="lbl">Eigen beloningen</p>${rw.filter(x=>!x.got).map(x=>`<div class="pcd"><div><b>${esc(x.n)}</b><span>${fmtN(Math.min(bal,x.p))} / ${fmtN(x.p)} punten</span><div class="mtr"><i style="width:${Math.min(100,bal/x.p*100)}%"></i></div></div>
+     <button class="btn small${bal>=x.p?' pri':''}" data-act="rwget" data-id="${esc(x.id)}" ${bal>=x.p?'':'disabled'}>Inwisselen</button><button class="xs" data-act="rwdel" data-id="${esc(x.id)}" aria-label="${esc(x.n)} verwijderen">✕</button></div>`).join('')}
+   <div class="rwadd"><input id="rwn" placeholder="bv. Nieuwe sportschoenen" maxlength="40" autocomplete="off"><input id="rwp" inputmode="numeric" placeholder="punten"><button class="btn pri" data-act="rwadd" aria-label="Beloning toevoegen">+</button></div>
+   <p class="note">Beloon jezelf met iets echts. Spaar ervoor en wissel het in als je genoeg punten hebt.</p>
+   ${rw.some(x=>x.got)?`<p class="lbl">Ingewisseld</p>${rw.filter(x=>x.got).map(x=>`<div class="pcd"><div><b>${esc(x.n)}</b><span>${fmtN(x.p)} punten · ${esc(fmtDate(x.got))}</span></div></div>`).join('')}`:''}
+   <p class="note">Levels: ${lvTxt}</p>`);if(sc)$('#sh').scrollTop=sc}
+function spend(p){S.cfg.pts=Math.max(0,(S.cfg.pts||0)-p);saveCfg();updPts()}
+function updPts(){const el=$('#ptsh');if(!el)return;const p=S.cfg.pts||0,r=readyBadges().length;el.hidden=!p&&!r&&!S.cfg.ptsTot;$('#ptsn').textContent=fmtN(p);el.classList.toggle('pdot',r>0)}
 function ptsAnim(add){const n=$('#ptsn'),el=$('#ptsh');if(!n)return;el.hidden=false;const to=S.cfg.pts||0,from=Math.max(0,to-add),t0=performance.now();el.classList.add('bump');
   const f=now=>{const k=Math.min(1,(now-t0)/1200);n.textContent=fmtN(Math.round(from+(to-from)*(1-Math.pow(1-k,3))));if(k<1)requestAnimationFrame(f);else{setTimeout(()=>el.classList.remove('bump'),250);updPts()}};requestAnimationFrame(f)}
 function bdUnlock(k,btn){const b=bdAll().find(x=>x.k===k&&x.ok);if(!b||(S.cfg.bdg||{})[k])return;if(btn)btn.classList.add('opening');try{navigator.vibrate&&navigator.vibrate([20,40,20,40,60])}catch(e){}
-  setTimeout(()=>{S.cfg.bdg=S.cfg.bdg||{};S.cfg.bdg[k]={t:Date.now(),p:b.p,n:b.t,d:b.d};S.cfg.pts=(S.cfg.pts||0)+b.p;
+  setTimeout(()=>{S.cfg.bdg=S.cfg.bdg||{};S.cfg.bdg[k]={t:Date.now(),p:b.p,n:b.t,d:b.d};S.cfg.pts=(S.cfg.pts||0)+b.p;S.cfg.ptsTot=(S.cfg.ptsTot||0)+b.p;syncMe();
     if(b.cat==='kracht'&&S.cfg.bt){const nm=k.split('|')[1];if(nm)delete S.cfg.bt[nm]}saveCfg();
     celClose.cb=()=>ptsAnim(b.p);celebrate({t:'Badge ontgrendeld',n:b.t,big:'+'+b.p+' punten',sub:b.d,ic:MEDAL,btn:'Top!'});if(R.v==='voortgang')renderProgress()},650)}
 function bdHTML(){const all=bdAll(),got=S.cfg.bdg||{},rd=all.filter(b=>b.ok&&!got[b.k]);
@@ -932,7 +974,7 @@ const lastHTML=()=>`<h2 class="sec">Laatste workouts</h2>${S.workouts.length?S.w
 /* ---------- viering: record, vorige week verslagen, nieuwe week ---------- */
 const TROPHY='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4.5a2.5 2.5 0 0 0 2.5 4M17 6h2.5a2.5 2.5 0 0 1-2.5 4"/><path d="M12 14v3M8.5 20h7l-.8-3H9.3z"/></svg>';
 function celebrate(o){let el=$('#cel');if(!el){el=document.createElement('div');el.id='cel';el.className='cel';document.body.appendChild(el)}
-  const cf=Array.from({length:44},(_,k)=>`<i style="--x:${(Math.random()*2-1)*170}px;--y:${-120-Math.random()*260}px;--r:${Math.round(Math.random()*720-360)}deg;--d:${(.9+Math.random()*.9).toFixed(2)}s;--c:${['#ffa54d','#ff6a2b','#f0501a','#ffd29a','#fff'][k%5]};left:50%;top:42%"></i>`).join('');
+  const cf=Array.from({length:44},(_,k)=>`<i style="--x:${(Math.random()*2-1)*170}px;--y:${-120-Math.random()*260}px;--r:${Math.round(Math.random()*720-360)}deg;--d:${(.9+Math.random()*.9).toFixed(2)}s;--c:${[...accT().c,'#ffffff','#ffffff'][k%5]};left:50%;top:42%"></i>`).join('');
   el.innerHTML=`<div class="celc" role="dialog" aria-label="${esc(o.t)}"><div class="cf" aria-hidden="true">${cf}</div><div class="celi">${o.ic||TROPHY}</div><span class="tag">${esc(o.t)}</span>${o.n?`<h3>${esc(o.n)}</h3>`:''}${o.big?`<b class="num celb">${esc(o.big)}</b>`:''}${o.sub?`<p class="sub">${esc(o.sub)}</p>`:''}${o.html||''}<button class="btn pri big full" data-act="celx">${esc(o.btn||'Top, ga zo door!')}</button></div>`;
   el.hidden=false;el.classList.remove('on');void el.offsetWidth;el.classList.add('on');try{navigator.vibrate&&navigator.vibrate([40,60,120])}catch(e){}
   clearTimeout(celebrate.t);if(!o.stay)celebrate.t=setTimeout(celClose,4500)}
@@ -1426,7 +1468,7 @@ function foodTip(t,tot,d){const left=t.kcal-tot.k,tr=Math.round(trainKcal(d)),wk
   else tip=left>300?`Je moet nog ± ${fmtN(Math.round(left))} kcal eten om te groeien. Tip: magere kwark met havermout en banaan (± 500 kcal, 35 g eiwit).`:'Mooi, je zit aan je calorieën om op te bouwen. Hou cardio licht, bv. rustig wandelen.';
   return `<section class="card ftip"><span class="tag">Beweging & tip</span><b>${tr?'Training: ± '+fmtN(tr)+' kcal verbrand':'Nog geen training op deze dag'}</b><p class="sub" style="margin:6px 0 0">${tip}</p></section>`}
 function renderFood(){const el=$('#v-voeding');if(!el)return;if(!fDay)fDay=today();const t=nutT(),tot=fTot(fDay),td=today();
-  const ring=(v,max)=>{const r=58,C=2*Math.PI*r,p=max?Math.min(1,v/max):0;return `<svg viewBox="0 0 136 136"><defs><linearGradient id="fgr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffa54d"/><stop offset=".5" stop-color="#ff6a2b"/><stop offset="1" stop-color="#f0501a"/></linearGradient></defs><circle cx="68" cy="68" r="${r}" fill="none" stroke="var(--line)" stroke-width="12"/><circle cx="68" cy="68" r="${r}" fill="none" stroke="url(#fgr)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-p)}" transform="rotate(-90 68 68)"/></svg>`};
+  const ring=(v,max)=>{const r=58,C=2*Math.PI*r,p=max?Math.min(1,v/max):0;return `<svg viewBox="0 0 136 136"><defs><linearGradient id="fgr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--g0)"/><stop offset=".5" style="stop-color:var(--g1)"/><stop offset="1" style="stop-color:var(--g2)"/></linearGradient></defs><circle cx="68" cy="68" r="${r}" fill="none" stroke="var(--line)" stroke-width="12"/><circle cx="68" cy="68" r="${r}" fill="none" stroke="url(#fgr)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-p)}" transform="rotate(-90 68 68)"/></svg>`};
   const bar=(l,v,m)=>`<div class="mbar"><div class="mbh"><span>${l}</span><b>${Math.round(v)}${m?' / '+m:''} g</b></div><div class="mtr"><i style="width:${m?Math.min(100,v/m*100):0}%"></i></div></div>`;
   const left=t?t.kcal-tot.k:0;
   el.innerHTML=`<div class="fday"><button class="icon" data-act="fday" data-n="-1" aria-label="Vorige dag">‹</button><div><small>${fDay===td?'Vandaag':'&nbsp;'}</small><b>${esc(dayLong(fDay))}</b></div><button class="icon" data-act="fday" data-n="1" ${fDay>=td?'disabled':''} aria-label="Volgende dag">›</button></div>
@@ -1633,7 +1675,7 @@ function cxDraw(){openSheet(`<h3>Eigen oefening</h3><label class="lbl" for="cxn"
    <p class="lbl">Soort</p><div class="seg"><button class="${CX.c?'on':''}" data-act="cxc" data-v="1">Zwaar (meerdere gewrichten)</button><button class="${CX.c?'':'on'}" data-act="cxc" data-v="0">Licht (isolatie)</button></div>
    <div class="stack"><button class="btn pri big" data-act="cxsave">Opslaan</button><button class="btn ghost full" data-act="close">Annuleren</button></div>`)}
 function applyTheme(){const t=S.cfg.theme==='auto'?(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'):S.cfg.theme==='light'?'light':'dark';
-  document.documentElement.dataset.theme=t;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='light'?'#f3f4f7':'#10131a'}
+  document.documentElement.dataset.theme=t;applyAccent();const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='light'?'#f3f4f7':'#10131a'}
 matchMedia('(prefers-color-scheme: light)').addEventListener?.('change',applyTheme);
 /* scherm aan houden tijdens een training (Wake Lock) */
 function wake(){const want=S.cfg.wake&&R.v==='actief'&&todayWs().length&&document.visibilityState==='visible';
@@ -1683,7 +1725,7 @@ let G={code:null,grp:null,members:[],feed:[]},gMet='n',syncT=null,duoT=null,DUO=
 function syncMe(){if(FB.st!=='ready'||!(S.cfg.groups||[]).length||!meOK())return;clearTimeout(syncT);syncT=setTimeout(()=>{
   const ws=doneWs(),wk=weekStart(Date.now()),out={};
   [0,1].forEach(k=>{const a=weekStart(wk-k*6048e5+3*36e5),b=weekStart(a+8*864e5),x=ws.filter(w=>w.start>=a&&w.start<b);out[wkKey(a)]={n:x.length,s:x.reduce((s,w)=>s+nSets(w),0),u:Math.round(x.reduce((s,w)=>s+wMins(w),0)),v:Math.round(x.reduce((s,w)=>s+vol(w),0))}});
-  S.cfg.groups.forEach(g=>FB.A.set(`groups/${g.code}/members/${FB.uid}`,{name:S.cfg.me.name,col:S.cfg.me.col,goal:weekTarget(),streak:curStreak(),wk:out,upd:Date.now()}).catch(()=>{}))},1200)}
+  S.cfg.groups.forEach(g=>FB.A.set(`groups/${g.code}/members/${FB.uid}`,{name:S.cfg.me.name,col:S.cfg.me.col,goal:weekTarget(),streak:curStreak(),pts:S.cfg.ptsTot||0,wk:out,upd:Date.now()}).catch(()=>{}))},1200)}
 async function postFeed(txt){if(!(S.cfg.groups||[]).length||!meOK()||!(await FB.init()))return;
   S.cfg.groups.forEach(g=>FB.A.add(`groups/${g.code}/feed`,{uid:FB.uid,name:S.cfg.me.name,col:S.cfg.me.col,t:Date.now(),txt,ch:[]}).catch(()=>{}))}
 /* porren: een vriend een seintje geven om te gaan sporten. Gaat via de feed (veld to), dus geen extra Firestore-regel nodig.
@@ -1736,7 +1778,7 @@ async function renderGroup(){const el=$('#v-groep');
   gSub(S.cfg.gsel);groupDraw()}
 function groupDraw(){const el=$('#v-groep');if(R.v!=='groep'||!el||!G.code||R.wid)return;
   const gs=S.cfg.groups,g=gs.find(x=>x.code===G.code)||{name:''},wk=wkKey(Date.now()),pk=wkKey(Date.now()-7*864e5),m=gMet;
-  const val=(x,k,f)=>x.wk&&x.wk[k]?(x.wk[k][f]||0):0;
+  const val=(x,k,f)=>f==='p'?(x.pts||0):x.wk&&x.wk[k]?(x.wk[k][f]||0):0;
   const rows=G.members.slice().sort((a,b)=>val(b,wk,m)-val(a,wk,m)||val(b,wk,'n')-val(a,wk,'n')||String(a.name).localeCompare(b.name));
   const prev=G.members.slice().sort((a,b)=>val(b,pk,'n')-val(a,pk,'n')||val(b,pk,'s')-val(a,pk,'s'))[0];
   const left=7-((new Date().getDay()+6)%7),top=rows[0]?val(rows[0],wk,m):0;
@@ -1744,8 +1786,8 @@ function groupDraw(){const el=$('#v-groep');if(R.v!=='groep'||!el||!G.code||R.wi
   +`<section class="hero"><div class="hrow"><div><span class="tag">Groep</span><h2>${esc(G.grp?G.grp.name:g.name)}</h2></div><button class="icon" data-act="ginvite" aria-label="Vrienden uitnodigen">${SHARE}</button></div>
    <p>${G.members.length} ${G.members.length===1?'lid':'leden'} · code <b>${esc(G.code)}</b></p><button class="btn pri full" data-act="ginvite">Vrienden uitnodigen</button></section>
    <section class="card"><div class="exh"><h3>Deze week</h3><span class="sub" style="margin:0">nog ${left} ${left===1?'dag':'dagen'}</span></div>
-   <div class="seg" style="margin-top:10px">${[['n','Trainingen'],['u','Uren'],['v','Volume']].map(([k,l])=>`<button class="${m===k?'on':''}" data-act="gmet" data-v="${k}">${l}</button>`).join('')}</div>
-   ${rows.length?rows.map((x,k)=>{const v=val(x,wk,m),me=x.id===FB.uid;return `<div class="lb${me?' me':''}${k===0&&v>0?' first':''}"><span class="rk">${v===top&&v>0?1:k+1}</span>${avHTML(x.name,x.col)}<div class="nm"><b>${esc(x.name)}${me?' (jij)':''}</b><span>${val(x,wk,'n')} van ${x.goal||3} ${(x.goal||3)===1?'training':'trainingen'}${x.streak?' · '+x.streak+' '+(x.streak===1?'week':'weken')+' op rij':''}</span></div>${me?'':`<button class="poke" data-act="poke" data-id="${esc(x.id)}" ${pokeOK(x.id)?'':'disabled'} aria-label="${esc(x.name)} porren">${pokeOK(x.id)?'Por':'Gepord'}</button>`}<span class="vl">${m==='v'?fmtN(v):m==='u'?fmtU(v):v}</span></div>`}).join('')
+   <div class="seg" style="margin-top:10px">${[['n','Trainingen'],['u','Uren'],['v','Volume'],['p','Punten']].map(([k,l])=>`<button class="${m===k?'on':''}" data-act="gmet" data-v="${k}">${l}</button>`).join('')}</div>
+   ${rows.length?rows.map((x,k)=>{const v=val(x,wk,m),me=x.id===FB.uid;return `<div class="lb${me?' me':''}${k===0&&v>0?' first':''}"><span class="rk">${v===top&&v>0?1:k+1}</span>${avHTML(x.name,x.col)}<div class="nm"><b>${esc(x.name)}${me?' (jij)':''}<i class="lvp">${lvOf(x.pts||0).n}</i></b><span>${val(x,wk,'n')} van ${x.goal||3} ${(x.goal||3)===1?'training':'trainingen'}${x.streak?' · '+x.streak+' '+(x.streak===1?'week':'weken')+' op rij':''}</span></div>${me?'':`<button class="poke" data-act="poke" data-id="${esc(x.id)}" ${pokeOK(x.id)?'':'disabled'} aria-label="${esc(x.name)} porren">${pokeOK(x.id)?'Por':'Gepord'}</button>`}<span class="vl">${m==='v'||m==='p'?fmtN(v):m==='u'?fmtU(v):v}</span></div>`}).join('')
     :'<p class="note">Nog geen leden. Nodig je vrienden uit met de knop hierboven.</p>'}
    ${rows.length>1?'<p class="note">Tik op <b>Por</b> om een vriend een seintje te geven om te gaan sporten.</p>':''}${prev&&val(prev,pk,'n')?`<p class="note">Vorige week won ${esc(prev.name)} met ${val(prev,pk,'n')} ${val(prev,pk,'n')===1?'training':'trainingen'}.</p>`:''}</section>
    ${chalHTML(wk,val)}
@@ -2201,6 +2243,19 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');i
   case 'ginvite':gInvite();break;
   case 'poke':poke(b.dataset.id);break;
   case 'bdopen':bdUnlock(b.dataset.k,b);break;
+  case 'ptsopen':ptsSheet();break;
+  case 'thpick':{const k=b.dataset.k,T=THEMES[k];if(!T)break;const own=!T.p||(S.cfg.themes||[]).includes(k);
+    if(own){S.cfg.acc=k;saveCfg();applyAccent();ptsSheet(true);break}
+    if((S.cfg.pts||0)<T.p){toast('Nog '+fmtN(T.p-(S.cfg.pts||0))+' punten sparen voor '+T.n);break}
+    confirmSheet('Thema '+T.n+' kopen?','Kost '+fmtN(T.p)+' punten. Je houdt het thema voor altijd en kan altijd terug naar een ander.','Kopen',()=>{spend(T.p);S.cfg.themes=[...(S.cfg.themes||[]),k];S.cfg.acc=k;saveCfg();applyAccent();
+      celebrate({t:'Thema ontgrendeld',n:T.n,big:'-'+fmtN(T.p)+' punten',sub:'De hele app heeft nu een nieuwe kleur.',ic:MEDAL,btn:'Mooi!'});celClose.cb=()=>ptsSheet()});break}
+  case 'passbuy':{if((S.cfg.pts||0)<PASS)break;confirmSheet('Rustpas kopen?','Kost '+PASS+' punten. Mis je later een week, dan blijft je reeks gewoon doorlopen.','Kopen',()=>{spend(PASS);S.cfg.pass=(S.cfg.pass||0)+1;saveCfg();toast('Rustpas gekocht. Je reeks is beschermd.');ptsSheet()});break}
+  case 'rwadd':{const n=($('#rwn').value||'').trim(),p=Math.round(num($('#rwp').value));if(!n){toast('Geef je beloning een naam');break}if(!(p>0)){toast('Hoeveel punten kost het?');break}
+    S.cfg.rw=[...(S.cfg.rw||[]),{id:uid(),n,p}];saveCfg();ptsSheet(true);toast('Beloning toegevoegd');break}
+  case 'rwdel':{S.cfg.rw=(S.cfg.rw||[]).filter(x=>x.id!==b.dataset.id);saveCfg();ptsSheet(true);break}
+  case 'rwget':{const x=(S.cfg.rw||[]).find(y=>y.id===b.dataset.id);if(!x||(S.cfg.pts||0)<x.p)break;
+    confirmSheet(x.n+' inwisselen?',fmtN(x.p)+' punten gaan van je saldo af. Je level blijft hetzelfde.','Inwisselen',()=>{spend(x.p);x.got=Date.now();saveCfg();
+      celebrate({t:'Beloning verdiend!',n:x.n,big:'-'+fmtN(x.p)+' punten',sub:'Geniet ervan, je hebt er hard voor gewerkt.',btn:'Genieten!'})});break}
   case 'bdgo':closeSheet();pTab='overzicht';go('#voortgang');setTimeout(()=>{const c=$('#bdcard');if(c)c.scrollIntoView({behavior:'smooth',block:'start'})},120);break;
   case 'pokego':closeSheet();go('#workout');break;
   case 'cheer':{if(!G.code)break;const f=G.feed.find(x=>x.id===b.dataset.id);if(!f)break;const on=(f.ch||[]).includes(FB.uid);FB.A.update(`groups/${G.code}/feed/${f.id}`,{ch:on?FB.rem(FB.uid):FB.union(FB.uid)}).catch(()=>toast('Lukt niet, probeer opnieuw'));break}
@@ -2257,6 +2312,8 @@ window.addEventListener('hashchange',view);
 $('#today').textContent=new Date().toLocaleDateString('nl-BE',{weekday:'long',day:'numeric',month:'long'});
 if(S.templates.some(t=>/^full ?body/i.test(t.name))){S.templates=S.templates.filter(t=>!/^full ?body/i.test(t.name));saveTemplates()}
 if(S.cfg.badges==null){S.cfg.badges=[];cache()}
+if(S.cfg.ptsTot==null&&S.cfg.pts){S.cfg.ptsTot=S.cfg.pts;cache()}
+passCheck();
 applyTheme();
 /* online: een duo van een vorige dag vervalt; bij groepen of een duo meteen verbinden */
 if(S.cfg.duo&&S.cfg.duo.day!==today()){S.cfg.duo=null;cache()}
@@ -2279,7 +2336,7 @@ autoFinish();setInterval(autoFinish,6e4);document.addEventListener('visibilitych
 view();
 if(!S.cfg.onb&&!S.workouts.length&&!S.profile.age&&!S.profile.name)onbStart();else setTimeout(wkMotiv,700);
 /* automatisch bijwerken: haal de nieuwste versie op (cache omzeild); verschilt APPV, herlaad met ?v=<nieuw> zodat ook de CDN-cache vers is */
-const APPV='2026-12-10p';
+const APPV='2026-12-10r';
 function chkUpd(){if(location.protocol!=='https:'||!navigator.onLine)return;
   fetch(location.pathname+'?u='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const APPV='([^']+)'/);if(!m||m[1]===APPV)return;
     if(sessionStorage.getItem('mygym-upd')===m[1])return;sessionStorage.setItem('mygym-upd',m[1]);cache();location.replace(location.pathname+'?v='+encodeURIComponent(m[1])+location.hash)}).catch(()=>{})}
