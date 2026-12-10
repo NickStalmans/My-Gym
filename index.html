@@ -935,11 +935,8 @@ function exCardHTML(w,e,i,open){const t=setsTxt(e.sets),nx=w.ex[i+1];
   if(!open)return `<section class="exc${t?' ok':''}" id="ex-${i}">${head}</section>`;
   const p=prevOf(w,e),rx=rxOf(e.name,w),sg=suggOf(w,e),qs=qOf(w,e);let k=0;
   return `<section class="exc open${t?' ok':''}" id="ex-${i}">${head}<div class="exb">
-   <p class="rx">${rx.sets} × ${rx.lo}–${rx.hi} reps · ${rx.rir} · rust ${fmtS(rx.rest)}</p>
    ${p?(t?'<p class="prev">Vorige keer ('+esc(fmtDate(p.h.w.start))+'): '+esc(setsTxt(p.ps))+'</p>':''):'<p class="prev">Eerste keer: kies een gewicht waarmee je ongeveer '+rx.hi+' reps haalt.</p>'}
    ${sg?`<div class="sugg">Vandaag: ${esc(sg.t)}</div>`:''}
-   ${isBW(e.name)&&bwNow()?`<p class="prev">Je doet dit met je eigen gewicht: <b>${fmtV(bwNow(),'kg')} kg</b> (je laatste weging). Hang je er gewicht aan? Vul het in bij Extra.</p>`:isAS(e.name)?'<p class="prev">Hulpgewicht: hoe minder kg, hoe minder hulp en hoe sterker je bent.</p>':''}
-   ${!w.ex.some(x=>x.sets.some(y=>y.done))?'<p class="prev">Vul gewicht en reps in: de set wordt vanzelf opgeslagen en je rusttimer start. Aanpassen kan altijd door op het getal te tikken.</p>':''}
    ${plateau(w,e)?`<div class="plat"><b>Al 3 keer geen vooruitgang</b><span>Dat is normaal en gaat over. Probeer deze keer ± 10% lichter met 2–3 reps meer, of tik op Wissel voor een variant. Volgende keer ga je weer zwaarder.</span></div>`:''}
    <div class="tools"><button class="chip sm" data-act="tip" data-i="${i}">Uitleg</button><button class="chip sm" data-act="swapsh" data-i="${i}">Wissel</button><button class="chip sm" data-act="plates" data-i="${i}">Schijven</button><button class="chip sm" data-act="later" data-i="${i}">Bezet? Later doen</button></div>
    ${qs.some((q,j)=>q&&!hasVal(e.sets[j]))?`<button class="btn small full" data-act="fillall" data-i="${i}" style="margin-bottom:10px">Alle sets invullen zoals ${p?'vorige keer':'voorgesteld'}</button>`:''}
@@ -2195,7 +2192,7 @@ if(!location.hash&&todayWs().some(w=>!w.end))history.replaceState(null,'','#acti
 view();
 if(!S.cfg.onb&&!S.workouts.length&&!S.profile.age&&!S.profile.name)onbStart();else setTimeout(wkMotiv,700);
 /* automatisch bijwerken: haal de nieuwste versie op (cache omzeild); verschilt APPV, herlaad met ?v=<nieuw> zodat ook de CDN-cache vers is */
-const APPV='2026-12-10j';
+const APPV='2026-12-10k';
 function chkUpd(){if(location.protocol!=='https:'||!navigator.onLine)return;
   fetch(location.pathname+'?u='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const APPV='([^']+)'/);if(!m||m[1]===APPV)return;
     if(sessionStorage.getItem('mygym-upd')===m[1])return;sessionStorage.setItem('mygym-upd',m[1]);cache();location.replace(location.pathname+'?v='+encodeURIComponent(m[1])+location.hash)}).catch(()=>{})}
