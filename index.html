@@ -883,7 +883,7 @@ function exCardHTML(w,e,i,open){const t=setsTxt(e.sets),nx=w.ex[i+1];
    <p class="rx">${rx.sets} × ${rx.lo}–${rx.hi} reps · ${rx.rir} · rust ${fmtS(rx.rest)}</p>
    ${p?(t?'<p class="prev">Vorige keer ('+esc(fmtDate(p.h.w.start))+'): '+esc(setsTxt(p.ps))+'</p>':''):'<p class="prev">Eerste keer: kies een gewicht waarmee je ongeveer '+rx.hi+' reps haalt.</p>'}
    ${sg?`<div class="sugg">Vandaag: ${esc(sg.t)}</div>`:''}
-   <div class="tools"><button class="chip sm" data-act="swapsh" data-i="${i}">Wissel</button><button class="chip sm" data-act="warm" data-i="${i}">Opwarmen</button><button class="chip sm" data-act="plates" data-i="${i}">Schijven</button><button class="chip sm" data-act="later" data-i="${i}">Bezet? Later doen</button></div>
+   <div class="tools"><button class="chip sm" data-act="swapsh" data-i="${i}">Wissel</button><button class="chip sm" data-act="plates" data-i="${i}">Schijven</button><button class="chip sm" data-act="later" data-i="${i}">Bezet? Later doen</button></div>
    ${qs.some((q,j)=>q&&!hasVal(e.sets[j]))?`<button class="btn small full" data-act="fillall" data-i="${i}" style="margin-bottom:10px">Alle sets invullen zoals ${p?'vorige keer':'voorgesteld'}</button>`:''}
    ${e.sets.map((s,j)=>setHTML(s,i,j,qs[j],rx,s.drop||s.warm?k:++k,e,w)).join('')}
    <p class="addl">Set toevoegen</p><div class="addrow"><button class="adb" data-act="addset" data-i="${i}"><b>+ Set</b><small>gewone set</small></button><button class="adb" data-act="dropset" data-i="${i}"><b>+ Drop set</b><small>lichter, geen rust</small></button><button class="adb" data-act="ssadd" data-i="${i}"><b>+ Superset</b><small>met 2e oefening</small></button></div>
@@ -1866,7 +1866,7 @@ if(!location.hash&&todayWs().some(w=>!w.end))history.replaceState(null,'','#acti
 view();
 if(!S.cfg.onb&&!S.workouts.length&&!S.profile.age&&!S.profile.name)onbStart();else setTimeout(wkMotiv,700);
 /* automatisch bijwerken: haal de nieuwste versie op (cache omzeild); verschilt APPV, herlaad met ?v=<nieuw> zodat ook de CDN-cache vers is */
-const APPV='2026-12-10c';
+const APPV='2026-12-10d';
 function chkUpd(){if(location.protocol!=='https:'||!navigator.onLine)return;
   fetch(location.pathname+'?u='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const APPV='([^']+)'/);if(!m||m[1]===APPV)return;
     if(sessionStorage.getItem('mygym-upd')===m[1])return;sessionStorage.setItem('mygym-upd',m[1]);cache();location.replace(location.pathname+'?v='+encodeURIComponent(m[1])+location.hash)}).catch(()=>{})}
