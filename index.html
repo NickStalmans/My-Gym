@@ -1255,6 +1255,7 @@ function nutT(){const n=S.cfg.nut||{},e=energy();if(!e.bmr)return null;if(n.tdee
   const pr=Math.round(w*(goal==='beh'?1.6:2)),fat=Math.round(kcal*.27/9),carb=Math.max(0,Math.round((kcal-pr*4-fat*9)/4));
   return{goal,w,tg,rate,diff,dir,ok,weeks,pct,lim,warn,kcal,low,pr,fat,carb,tdee:Math.round(e.tdee)}}
 function nutSync(){const n=S.cfg.nut,t=nutT();if(!n||!t)return;S.cfg.goalW=n.goal==='af'?'afvallen':n.goal==='beh'?'behouden':'opbouwen';if(n.goal==='beh')return;const pc=Math.round(t.pct*100)/100;S.cfg.wMin=Math.max(.05,Math.round(pc*.8*100)/100);S.cfg.wMax=Math.max(S.cfg.wMin,Math.round(pc*1.2*100)/100)}
+function nutRe(){const o=$('#onb');if(o&&!o.hidden)onbDraw();else renderMore()}
 function nutMini(act,val,unit,key){return `<div class="mini"><button class="pm" data-act="${act}" data-d="-1" aria-label="Minder">−</button><label class="nval"><input data-nut="${key}" inputmode="decimal" enterkeyhint="done" value="${val}" aria-label="${unit}"><span>${unit}</span></label><button class="pm" data-act="${act}" data-d="1" aria-label="Meer">+</button></div>`}
 function nutHTML(){const t=nutT();
   if(!t)return `<section class="card"><h3>Je doel</h3><p class="sub">Vul eerst je leeftijd, lengte en gewicht in bij Je gegevens. Daarmee berekent de app hoeveel je mag eten.</p><button class="btn pri full" data-act="mpage" data-v="gegevens">Gegevens invullen</button></section>`;
@@ -1353,22 +1354,33 @@ const ONB=[{t:'welkom'},
  {h:'Wie ben je?',sub:'Nodig om je dagelijks verbruik te berekenen.',c:['sex','Geslacht',[['man','Man'],['vrouw','Vrouw']]],f:[['age','num','Leeftijd','jaar']]},
  {h:'Je lichaam',sub:'Je kan dit later altijd aanpassen bij Meer.',f:[['height','num','Lengte','cm'],['weight','num','Gewicht','kg']]},
  {h:'Je dag',sub:'Hoe ziet een gemiddelde dag eruit?',c:['jobType','Soort werk',[['zittend','Zittend'],['gemengd','Gemengd'],['staand','Staand'],['zwaar','Zwaar fysiek']]],f:[['sleepH','num','Slaap per nacht','uur']]},
- {h:'Je doel',sub:'Hierop stemt de app je sets en reps af.',c:['goal','Wat wil je bereiken?',[['spier','Spiermassa'],['kracht','Kracht'],['vet','Vet verliezen'],['fit','Fit blijven']]],c2:['days','Trainingen per week',[['2','2'],['3','3'],['4','4'],['5','5'],['6','6']]]},
+ {t:'doel',h:'Je doel',sub:'Hierop stemt de app je training én je voeding af.',c2:['days','Trainingen per week',[['2','2'],['3','3'],['4','4'],['5','5'],['6','6']]]},
+ {t:'streef',h:'Je streefgewicht',sub:'Kies waar je naartoe wil. De app rekent uit hoe lang het duurt en hoeveel je per dag mag eten.'},
  {t:'klaar'}];
+/* streefgewicht-stap alleen tonen bij afvallen/bijkomen/spieren en als het verbruik berekend kan worden */
+const onbSkip=k=>{const st=ONB[k];if(!st||st.t!=='streef')return false;const n=S.cfg.nut||{};return !n.goal||n.goal==='beh'||!nutT()};
+function onbStreef(){const t=nutT(),kg=v=>String(Math.round(v*10)/10).replace('.',',');
+  const end=t.weeks?new Date(Date.now()+t.weeks*6048e5).toLocaleDateString('nl-BE',{day:'numeric',month:'long',year:'numeric'}):'';
+  return `<div class="nrow"><div><b>Streefgewicht</b><span>Nu ${kg(t.w)} kg</span></div>${nutMini('ntg',kg(t.tg),'kg','target')}</div>
+   ${t.ok&&t.diff?`<div class="nrow"><div><b>Duur</b><span>Korter = sneller, maar zwaarder</span></div>${nutMini('nweeks',t.weeks,'weken','weeks')}</div>`:''}
+   ${!t.ok?`<p class="note warnt">Je streefgewicht moet ${t.goal==='af'?'lager':'hoger'} zijn dan je huidige gewicht.</p>`:t.diff?`<div class="nres${t.warn?' warn':''}"><b>± ${t.weeks} weken</b><span>${t.warn?'Let op: dit tempo is te snel. ':''}Klaar rond ${esc(end)} bij ${kg(t.rate)} kg per week.</span></div>`:''}
+   ${t.warn?`<p class="note warnt">${t.goal==='af'?'Meer dan 1% van je lichaamsgewicht per week afvallen kost spiermassa en is niet gezond. Kies een langere periode.':'Sneller bijkomen dan ± '+String(t.lim).replace('.',',')+'% per week wordt vooral vet in plaats van spier.'}</p>`:''}
+   <div class="nkcal"><span>Eet per dag</span><b class="num">${fmtN(t.kcal)} <em>kcal</em></b><small>${t.pr} g eiwit · ${t.carb} g koolhydraten · ${t.fat} g vet</small></div>
+   ${t.low?'<p class="note warnt">Dit komt onder het gezonde minimum; het staat daarom op '+fmtN(t.kcal)+' kcal. Kies een langere periode.</p>':''}`}
 let onbK=0;
 function onbStart(){onbK=0;$('#onb').hidden=false;document.body.classList.add('noscroll');onbDraw()}
-function onbDraw(){const st=ONB[onbK],el=$('#onb'),P=S.profile,n=ONB.length-2;
+function onbDraw(){const st=ONB[onbK],el=$('#onb'),P=S.profile,sk=(S.cfg.nut||{}).goal==='beh',n=ONB.length-2-(sk?1:0);
   const chips=c=>c?`<p class="lbl">${c[1]}</p><div class="rep">${c[2].map(([v,l])=>`<button class="chip${String(P[c[0]]??'')===v?' on':''}" data-act="onbset" data-k="${c[0]}" data-v="${v}">${l}</button>`).join('')}</div>`:'';
   let h;
   if(st.t==='welkom')h=`<div class="onbc center"><img class="onbl" src="icon-512.png" alt="" onerror="this.style.display='none'"><h2>Welkom bij <i>My Gym</i></h2><p>Je persoonlijke trainingslogboek. Beantwoord eerst een paar korte vragen, dan stemt de app je schema, gewichten en verbruik af op jou.</p>
     <button class="btn pri big" data-act="onb" data-v="1">Aan de slag</button><button class="btn ghost full" data-act="onbskip" style="margin-top:10px">Later invullen</button></div>`;
-  else if(st.t==='klaar')h=`<div class="onbc"><span class="tag">Klaar!</span><h2>${P.name?'Top, '+esc(P.name)+'!':'Helemaal klaar!'}</h2><p class="sub">Dit weten we al over je. Aanpassen kan altijd bij Meer → Je gegevens.</p><div class="res" id="res"></div>
+  else if(st.t==='klaar')h=`<div class="onbc"><span class="tag">Klaar!</span><h2>${P.name?'Top, '+esc(P.name)+'!':'Helemaal klaar!'}</h2><p class="sub">Dit weten we al over je. Aanpassen kan altijd bij Meer.</p><div class="res" id="res"></div>${(()=>{const t=nutT();return t?`<div class="nkcal"><span>${esc(NG[t.goal])}${t.dir&&t.ok&&t.weeks?' naar '+String(Math.round(t.tg*10)/10).replace('.',',')+' kg in ± '+t.weeks+' weken':''} · eet per dag</span><b class="num">${fmtN(t.kcal)} <em>kcal</em></b><small>${t.pr} g eiwit · ${t.carb} g koolhydraten · ${t.fat} g vet</small></div><div style="height:16px"></div>`:''})()}
     <button class="btn pri big" data-act="onbdone">Start met trainen</button><button class="btn ghost full" data-act="onb" data-v="-1" style="margin-top:10px">Terug</button></div>`;
   else h=`<div class="onbc"><div class="onbp"><span>Stap ${onbK} van ${n}</span><div class="prog"><i style="width:${onbK/n*100}%"></i></div></div><h2>${st.h}</h2><p class="sub">${st.sub}</p>
-    ${chips(st.c)}${(st.f||[]).map(([k,t,l,u])=>`<div class="fld" style="margin-top:12px"><label for="o-${k}">${l}</label><div class="in"><input id="o-${k}" data-p="${k}" value="${esc(P[k]??'')}" ${t==='num'?'inputmode="decimal"':'autocomplete="given-name" enterkeyhint="next"'}>${u?`<span class="u">${u}</span>`:''}</div></div>`).join('')}${chips(st.c2)}
+    ${st.t==='doel'?`<p class="lbl">Wat wil je bereiken?</p><div class="rep">${Object.entries(NG).map(([k,l])=>`<button class="chip${(S.cfg.nut||{}).goal===k?' on':''}" data-act="ngoal" data-v="${k}">${l}</button>`).join('')}</div><div style="height:10px"></div>`:''}${st.t==='streef'?onbStreef():''}${chips(st.c)}${(st.f||[]).map(([k,t,l,u])=>`<div class="fld" style="margin-top:12px"><label for="o-${k}">${l}</label><div class="in"><input id="o-${k}" data-p="${k}" value="${esc(P[k]??'')}" ${t==='num'?'inputmode="decimal"':'autocomplete="given-name" enterkeyhint="next"'}>${u?`<span class="u">${u}</span>`:''}</div></div>`).join('')}${chips(st.c2)}
     <div class="btns2 onbn"><button class="btn ghost" data-act="onb" data-v="-1">Terug</button><button class="btn pri" data-act="onb" data-v="1">Volgende</button></div></div>`;
   el.innerHTML=h;el.scrollTop=0;if(st.t==='klaar')calc()}
-function onbEnd(){S.cfg.onb=1;const P=S.profile;if(P.goal)goalFromTrain(P.goal);
+function onbEnd(){S.cfg.onb=1;const P=S.profile;if(P.goal&&!(S.cfg.nut||{}).goal)goalFromTrain(P.goal);nutSync();
   if(num(P.weight)&&!P.weights.length)P.weights.push({d:today(),kg:num(P.weight)});
   if(P.name&&!S.cfg.me)S.cfg.me={name:P.name.trim().slice(0,20),col:'#ff6a2b'};
   saveProfile();saveCfg();$('#onb').hidden=true;document.body.classList.remove('noscroll');view()}
@@ -1449,7 +1461,7 @@ function calc(){const p=S.profile,lw=sortD(p.weights).pop(),w=num(p.weight)||(lw
   const lbm=w&&num(p.fat)?w*(1-num(p.fat)/100):0;
   el.innerHTML=`<div><span>BMI</span><b class="num">${bmi?bmi.toFixed(1):'–'}</b> <small>${cat}</small></div>
    <div><span>${lbm?'Vetvrije massa':'Eiwit per dag'}</span><b class="num">${lbm?lbm.toFixed(1):w?Math.round(w*1.6)+'–'+Math.round(w*2.2):'–'}</b> <small>${lbm?'kg':'g'}</small></div>
-   <p>${bmr?'Hoeveel je verbruikt en mag eten zie je bij Meer → Je doel.':'Vul geslacht, leeftijd, lengte en gewicht in voor je berekeningen.'}</p>`}
+   ${$('#onb')&&!$('#onb').hidden&&nutT()?'':`<p>${bmr?'Hoeveel je verbruikt en mag eten zie je bij Meer → Je doel.':'Vul geslacht, leeftijd, lengte en gewicht in voor je berekeningen.'}</p>`}`}
 
 /* ---------- meer: instellingen ---------- */
 const tgl=(k,t,d)=>`<div class="tg"><div><b>${t}</b><span>${d}</span></div><button class="sw${S.cfg[k]?' on':''}" role="switch" aria-checked="${!!S.cfg[k]}" aria-label="${t}" data-act="tog" data-k="${k}"></button></div>`;
@@ -1847,17 +1859,17 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');i
   case 'go':start({t:b.dataset.t,day:b.dataset.day});break;
   case 'godate':{const d=$('#dpick').value;if(!d){toast('Kies een datum');break}if(d>today()){toast('Kies vandaag of een dag in het verleden');break}start({t:b.dataset.t,day:d});break}
   case 'calday':calSel=b.dataset.d;R.v==='voortgang'?renderProgress():renderWorkout();break;
-  case 'onb':onbK=Math.max(0,Math.min(ONB.length-1,onbK+(+b.dataset.v)));onbDraw();break;
+  case 'onb':{const d=+b.dataset.v;onbK=Math.max(0,Math.min(ONB.length-1,onbK+d));if(onbSkip(onbK))onbK+=d;onbDraw();break}
   case 'onbset':S.profile[b.dataset.k]=b.dataset.v;saveProfile();onbDraw();break;
   case 'onbskip':case 'onbdone':onbEnd();break;
   case 'wkrep':wkRepSheet();break;
   case 'prg':prgSheet();break;
   case 'prgw':prgSheet(b.dataset.w);break;
   case 'prge':prgSheet(b.dataset.w,b.dataset.e);break;
-  case 'ngoal':{const n=S.cfg.nut=S.cfg.nut||{},w=energy().w;n.goal=b.dataset.v;trainFromGoal(n.goal);if(n.goal==='af'){n.target=Math.round((w-5)*2)/2;n.rate=.5}else if(n.goal!=='beh'){n.target=Math.round((w+(n.goal==='spier'?4:5))*2)/2;n.rate=n.goal==='spier'?.25:.4}nutSync();saveCfg();renderMore();break}
-  case 'ntg':{const n=S.cfg.nut=S.cfg.nut||{},t=nutT();n.target=Math.max(30,Math.round((t.tg+(+b.dataset.d)*.5)*2)/2);nutSync();saveCfg();renderMore();break}
-  case 'nrate':{const n=S.cfg.nut=S.cfg.nut||{},t=nutT();n.rate=Math.min(1.5,Math.max(.1,Math.round((t.rate+(+b.dataset.d)*.1)*10)/10));nutSync();saveCfg();renderMore();break}
-  case 'nweeks':{const n=S.cfg.nut=S.cfg.nut||{},t=nutT(),wk=Math.max(1,t.weeks+(+b.dataset.d));n.rate=Math.min(3,Math.max(.05,Math.round(t.diff/wk*100)/100));nutSync();saveCfg();renderMore();break}
+  case 'ngoal':{const n=S.cfg.nut=S.cfg.nut||{},w=energy().w;n.goal=b.dataset.v;trainFromGoal(n.goal);if(n.goal==='af'){n.target=Math.round((w-5)*2)/2;n.rate=.5}else if(n.goal!=='beh'){n.target=Math.round((w+(n.goal==='spier'?4:5))*2)/2;n.rate=n.goal==='spier'?.25:.4}nutSync();saveCfg();nutRe();break}
+  case 'ntg':{const n=S.cfg.nut=S.cfg.nut||{},t=nutT();n.target=Math.max(30,Math.round((t.tg+(+b.dataset.d)*.5)*2)/2);nutSync();saveCfg();nutRe();break}
+  case 'nrate':{const n=S.cfg.nut=S.cfg.nut||{},t=nutT();n.rate=Math.min(1.5,Math.max(.1,Math.round((t.rate+(+b.dataset.d)*.1)*10)/10));nutSync();saveCfg();nutRe();break}
+  case 'nweeks':{const n=S.cfg.nut=S.cfg.nut||{},t=nutT(),wk=Math.max(1,t.weeks+(+b.dataset.d));n.rate=Math.min(3,Math.max(.05,Math.round(t.diff/wk*100)/100));nutSync();saveCfg();nutRe();break}
   case 'fday':{const d=addDays(fDay||today(),+b.dataset.n);if(d<=today()){fDay=d;renderFood()}break}
   case 'fadd':fMeal=b.dataset.m;fQ='';fOnline=[];fSheet();setTimeout(()=>{const q=$('#fq');if(q)q.focus()},300);break;
   case 'fpick':{const c=window._fc||{},src=b.dataset.src,arr=src==='rec'?c.rec:src==='loc'?c.loc:c.on,x=arr&&arr[+b.dataset.i];if(x)fAmt(x);break}
@@ -2049,11 +2061,11 @@ document.addEventListener('change',ev=>{const t=ev.target;if(t.id==='psel'){pSel
   if(t.id==='swtpl')swAlso=t.checked;
   if(t.id==='phA'||t.id==='phB')phCmp($('#phA').value,$('#phB').value);
   if(t.id==='remt'){const r=S.cfg.rem=S.cfg.rem||{days:[1,2,3,4,5],time:'18:00'};r.time=t.value||'18:00';saveCfg()}
-  if(t.dataset.nut){const v=num(String(t.value).replace(',','.')),n=S.cfg.nut=S.cfg.nut||{},nt=nutT();if(!(v>0)||!nt){renderMore();return}
+  if(t.dataset.nut){const v=num(String(t.value).replace(',','.')),n=S.cfg.nut=S.cfg.nut||{},nt=nutT();if(!(v>0)||!nt){nutRe();return}
     if(t.dataset.nut==='target')n.target=Math.min(250,Math.max(30,Math.round(v*10)/10));
     if(t.dataset.nut==='rate')n.rate=Math.min(1.5,Math.max(.05,Math.round(v*100)/100));
     if(t.dataset.nut==='weeks'&&nt.diff)n.rate=Math.min(3,Math.max(.05,Math.round(nt.diff/Math.max(1,Math.round(v))*100)/100));
-    nutSync();saveCfg();renderMore()}
+    nutSync();saveCfg();nutRe()}
   if(t.id==='phf'){const f=t.files&&t.files[0];t.value='';if(f)addPhoto(f)}
   if(t.id==='impf'){const f=t.files&&t.files[0];t.value='';if(f)importFile(f)}});
 document.addEventListener('keydown',ev=>{const t=ev.target,id=t.id;if(ev.key==='Escape')closeSheet();if(ev.key!=='Enter')return;
@@ -2083,7 +2095,7 @@ if(!location.hash&&todayWs().some(w=>!w.end))history.replaceState(null,'','#acti
 view();
 if(!S.cfg.onb&&!S.workouts.length&&!S.profile.age&&!S.profile.name)onbStart();else setTimeout(wkMotiv,700);
 /* automatisch bijwerken: haal de nieuwste versie op (cache omzeild); verschilt APPV, herlaad met ?v=<nieuw> zodat ook de CDN-cache vers is */
-const APPV='2026-12-10f';
+const APPV='2026-12-10g';
 function chkUpd(){if(location.protocol!=='https:'||!navigator.onLine)return;
   fetch(location.pathname+'?u='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const APPV='([^']+)'/);if(!m||m[1]===APPV)return;
     if(sessionStorage.getItem('mygym-upd')===m[1])return;sessionStorage.setItem('mygym-upd',m[1]);cache();location.replace(location.pathname+'?v='+encodeURIComponent(m[1])+location.hash)}).catch(()=>{})}
