@@ -295,6 +295,9 @@ details[open] .chev{transform:rotate(90deg)}
 .lb.first .rk{color:var(--warn)}.lb.me .nm b{color:var(--acct)}
 .lb .nm{flex:1;min-width:0}.lb .nm b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lb .nm span{font-size:13px;color:var(--mute)}
 .lb .vl{font:700 26px "Barlow Condensed";flex:none}
+.poke{border:1.5px solid var(--acc);background:transparent;color:var(--acct);border-radius:999px;min-height:44px;padding:0 14px;font:700 15px Barlow,sans-serif;cursor:pointer;flex:none;display:inline-flex;align-items:center;gap:6px}
+.poke:disabled{border-color:var(--line);color:var(--mute);cursor:default}
+.pkh{display:flex;align-items:center;gap:12px;margin-bottom:6px}.pkh .av{width:52px;height:52px;font-size:20px}
 .fd{display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--line);align-items:center}
 .fd p{margin:0;flex:1;min-width:0;font-size:15px;line-height:1.35}.fd small{display:block;color:var(--mute);font-size:13px}
 .cheer{border:1.5px solid var(--line);background:transparent;border-radius:999px;min-height:44px;min-width:56px;padding:0 12px;font-weight:700;cursor:pointer;display:inline-flex;gap:6px;align-items:center;justify-content:center;color:var(--mute);flex:none}
@@ -1558,6 +1561,27 @@ function syncMe(){if(FB.st!=='ready'||!(S.cfg.groups||[]).length||!meOK())return
   S.cfg.groups.forEach(g=>FB.A.set(`groups/${g.code}/members/${FB.uid}`,{name:S.cfg.me.name,col:S.cfg.me.col,goal:weekTarget(),streak:curStreak(),wk:out,upd:Date.now()}).catch(()=>{}))},1200)}
 async function postFeed(txt){if(!(S.cfg.groups||[]).length||!meOK()||!(await FB.init()))return;
   S.cfg.groups.forEach(g=>FB.A.add(`groups/${g.code}/feed`,{uid:FB.uid,name:S.cfg.me.name,col:S.cfg.me.col,t:Date.now(),txt,ch:[]}).catch(()=>{}))}
+/* porren: een vriend een seintje geven om te gaan sporten. Gaat via de feed (veld to), dus geen extra Firestore-regel nodig.
+   De vriend ziet een melding zodra die de app opent (of meteen als de app open staat). */
+const POKE_GAP=3*36e5,POKEL={},POKEQ={};
+const pokeOK=id=>{const t=(S.cfg.pokes||{})[id];return !t||Date.now()-t>POKE_GAP};
+async function poke(id){const x=G.members.find(m=>m.id===id);if(!x||!G.code||id===FB.uid)return;if(!pokeOK(id)){toast('Je hebt '+x.name+' net al gepord');return}
+  try{await FB.A.add(`groups/${G.code}/feed`,{uid:FB.uid,name:S.cfg.me.name,col:S.cfg.me.col,t:Date.now(),to:id,toName:x.name,txt:'',ch:[]});
+    (S.cfg.pokes=S.cfg.pokes||{})[id]=Date.now();saveCfg();toast(x.name+' krijgt een seintje om te gaan sporten');try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}groupDraw()}
+  catch(e){toast('Lukt niet, probeer opnieuw')}}
+function pokeListen(){if(FB.st!=='ready'||!meOK())return;(S.cfg.groups||[]).forEach(g=>{if(POKEL[g.code])return;POKEL[g.code]=1;
+  FB.on('pk'+g.code,FB.A.listenCol(`groups/${g.code}/feed`,f=>{const from=Math.max(S.cfg.pokeSeen||0,Date.now()-3*864e5);
+    const n=f.filter(x=>x.to===FB.uid&&x.uid!==FB.uid&&x.t>from);if(n.length)pokeShow(n)},'t',25))})}
+function pokeShow(list){list.forEach(x=>POKEQ[x.id]=x);const all=Object.values(POKEQ).sort((a,b)=>b.t-a.t);if(!all.length)return;
+  S.cfg.pokeSeen=Math.max(S.cfg.pokeSeen||0,...all.map(x=>x.t));saveCfg();
+  const names=[...new Set(all.map(x=>x.name))],nm=names.length>2?names.slice(0,-1).join(', ')+' en '+names.at(-1):names.join(' en ');
+  for(const k in POKEQ)delete POKEQ[k];try{navigator.vibrate&&navigator.vibrate([60,80,60])}catch(e){}
+  const busy=todayWs().some(w=>!w.end&&filled(w.ex.flatMap(e=>e.sets)).length);
+  if(busy||!$('#ov').hidden){toast(nm+' '+(names.length>1?'porren':'port')+' je: tijd om te sporten!');return}
+  const wd=doneWs().filter(w=>w.start>=weekStart(Date.now())).length,tg=weekTarget();
+  openSheet(`<div class="pkh">${avHTML(all[0].name,all[0].col)}<div><span class="tag">Seintje</span><h3 style="margin:2px 0 0">${esc(nm)} ${names.length>1?'porren':'port'} je!</h3></div></div>
+   <p class="sub">Tijd om te sporten. ${wd>=tg?`Je hebt je weekdoel al gehaald (${wd} van ${tg}), maar een extra training kan altijd.`:`Je zit deze week op ${wd} van ${tg} ${tg===1?'training':'trainingen'}.`}</p>
+   <div class="stack"><button class="btn pri big" data-act="pokego">Start een training</button><button class="btn ghost full" data-act="close">Straks</button></div>`)}
 function gSub(code){if(G.code===code)return;['g','m','f'].forEach(k=>FB.off(k));G={code,grp:null,members:[],feed:[]};
   FB.on('g',FB.A.listenDoc('groups/'+code,d=>{G.grp=d;groupDraw()}));
   FB.on('m',FB.A.listenCol(`groups/${code}/members`,ms=>{G.members=ms;groupDraw()}));
@@ -1573,6 +1597,7 @@ async function renderGroup(){const el=$('#v-groep');
   if(FB.st!=='ready'){el.innerHTML='<p class="empty">Verbinden…</p>';const ok=await FB.init();if(R.v!=='groep')return;
     if(!ok){el.innerHTML=`<section class="card"><h3>Geen verbinding</h3><p class="sub">${esc(FB.err)}</p><button class="btn pri full" data-act="gretry">Opnieuw proberen</button></section>`;return}
     if(!S.cfg.groups)S.cfg.groups=[];syncMe()}
+  pokeListen();
   const gs=S.cfg.groups||(S.cfg.groups=[]);
   if(R.wid&&!gs.some(g=>g.code===R.wid)){const code=R.wid.toUpperCase(),d=await FB.A.get('groups/'+code).catch(()=>null);
     el.innerHTML=d?`<section class="hero"><span class="tag">Uitnodiging</span><h2>${esc(d.name)}</h2><p>Je bent uitgenodigd voor deze groep (code ${esc(code)}).</p><button class="btn pri big" data-act="gjoinc" data-c="${esc(code)}">Doe mee</button><button class="btn ghost full" data-act="nav" data-h="#groep" style="margin-top:8px">Nee, bedankt</button></section>`
@@ -1595,12 +1620,12 @@ function groupDraw(){const el=$('#v-groep');if(R.v!=='groep'||!el||!G.code||R.wi
    <p>${G.members.length} ${G.members.length===1?'lid':'leden'} · code <b>${esc(G.code)}</b></p><button class="btn pri full" data-act="ginvite">Vrienden uitnodigen</button></section>
    <section class="card"><div class="exh"><h3>Deze week</h3><span class="sub" style="margin:0">nog ${left} ${left===1?'dag':'dagen'}</span></div>
    <div class="seg" style="margin-top:10px">${[['n','Trainingen'],['s','Sets'],['v','Volume']].map(([k,l])=>`<button class="${m===k?'on':''}" data-act="gmet" data-v="${k}">${l}</button>`).join('')}</div>
-   ${rows.length?rows.map((x,k)=>{const v=val(x,wk,m),me=x.id===FB.uid;return `<div class="lb${me?' me':''}${k===0&&v>0?' first':''}"><span class="rk">${v===top&&v>0?1:k+1}</span>${avHTML(x.name,x.col)}<div class="nm"><b>${esc(x.name)}${me?' (jij)':''}</b><span>${val(x,wk,'n')} van ${x.goal||3} ${(x.goal||3)===1?'training':'trainingen'}${x.streak?' · '+x.streak+' '+(x.streak===1?'week':'weken')+' op rij':''}</span></div><span class="vl">${m==='v'?fmtN(v):v}</span></div>`}).join('')
+   ${rows.length?rows.map((x,k)=>{const v=val(x,wk,m),me=x.id===FB.uid;return `<div class="lb${me?' me':''}${k===0&&v>0?' first':''}"><span class="rk">${v===top&&v>0?1:k+1}</span>${avHTML(x.name,x.col)}<div class="nm"><b>${esc(x.name)}${me?' (jij)':''}</b><span>${val(x,wk,'n')} van ${x.goal||3} ${(x.goal||3)===1?'training':'trainingen'}${x.streak?' · '+x.streak+' '+(x.streak===1?'week':'weken')+' op rij':''}</span></div>${me?'':`<button class="poke" data-act="poke" data-id="${esc(x.id)}" ${pokeOK(x.id)?'':'disabled'} aria-label="${esc(x.name)} porren">${pokeOK(x.id)?'Por':'Gepord'}</button>`}<span class="vl">${m==='v'?fmtN(v):v}</span></div>`}).join('')
     :'<p class="note">Nog geen leden. Nodig je vrienden uit met de knop hierboven.</p>'}
-   ${prev&&val(prev,pk,'n')?`<p class="note">Vorige week won ${esc(prev.name)} met ${val(prev,pk,'n')} ${val(prev,pk,'n')===1?'training':'trainingen'}.</p>`:''}</section>
+   ${rows.length>1?'<p class="note">Tik op <b>Por</b> om een vriend een seintje te geven om te gaan sporten.</p>':''}${prev&&val(prev,pk,'n')?`<p class="note">Vorige week won ${esc(prev.name)} met ${val(prev,pk,'n')} ${val(prev,pk,'n')===1?'training':'trainingen'}.</p>`:''}</section>
    ${chalHTML(wk,val)}
    <section class="card"><h3>Samen trainen</h3><p class="sub">Train tegelijk met een vriend en zie elkaars oefening en sets live.</p><button class="btn full" data-act="duosheet">${S.cfg.duo?'Bezig: duo '+esc(S.cfg.duo.code):'Samen trainen'}</button></section>
-   <section class="card"><h3>Activiteit</h3>${G.feed.length?G.feed.map(f=>{const ch=f.ch||[],on=ch.includes(FB.uid),own=f.uid===FB.uid;return `<div class="fd">${avHTML(f.name,f.col)}<p><b>${esc(own?'Jij':f.name)}</b> ${esc(f.txt)}<small>${ago(f.t)}</small></p>
+   <section class="card"><h3>Activiteit</h3>${G.feed.length?G.feed.map(f=>{const ch=f.ch||[],on=ch.includes(FB.uid),own=f.uid===FB.uid;return `<div class="fd">${avHTML(f.name,f.col)}<p><b>${esc(own?'Jij':f.name)}</b> ${esc(f.to?(f.to===FB.uid?'port jou':'port '+(f.toName||'iemand'))+': tijd om te sporten!':f.txt)}<small>${ago(f.t)}</small></p>
      <button class="cheer${on?' on':''}" data-act="cheer" data-id="${esc(f.id)}" ${own?'disabled':''} aria-label="${own?'Aanmoedigingen':'Aanmoedigen'}">${FIST}${ch.length||''}</button></div>`}).join(''):'<p class="note" style="margin:0">Nog geen activiteit. Rond een workout af en je groep ziet het hier.</p>'}</section>
    <div class="stack"><button class="btn ghost full" data-act="gnew">+ Nieuwe groep maken</button><button class="btn ghost full" data-act="gjoin">Meedoen met een code</button><button class="btn ghost full" data-act="meedit">Naam en kleur wijzigen</button><button class="btn ghost danger full" data-act="gleave">Groep verlaten</button></div>`}
 async function gJoin(code){code=String(code||'').trim().toUpperCase();if(code.length!==6){toast('Een groepscode heeft 6 tekens');return}
@@ -2034,6 +2059,8 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');i
   case 'gsel':S.cfg.gsel=b.dataset.c;saveCfg();renderGroup();break;
   case 'gmet':gMet=b.dataset.v;groupDraw();break;
   case 'ginvite':gInvite();break;
+  case 'poke':poke(b.dataset.id);break;
+  case 'pokego':closeSheet();go('#workout');break;
   case 'cheer':{if(!G.code)break;const f=G.feed.find(x=>x.id===b.dataset.id);if(!f)break;const on=(f.ch||[]).includes(FB.uid);FB.A.update(`groups/${G.code}/feed/${f.id}`,{ch:on?FB.rem(FB.uid):FB.union(FB.uid)}).catch(()=>toast('Lukt niet, probeer opnieuw'));break}
   case 'gleave':{const g=S.cfg.groups.find(x=>x.code===G.code);if(!g)break;confirmSheet('Groep verlaten?','Je verdwijnt uit het klassement van "'+g.name+'". Je eigen trainingen blijven bewaard.','Verlaten',()=>{
     FB.A.del(`groups/${g.code}/members/${FB.uid}`).catch(()=>{});S.cfg.groups=S.cfg.groups.filter(x=>x.code!==g.code);S.cfg.gsel=null;saveCfg();['g','m','f'].forEach(k=>FB.off(k));G={code:null,grp:null,members:[],feed:[]};renderGroup()});break}
@@ -2089,13 +2116,13 @@ if(S.cfg.badges==null){S.cfg.badges=badges().filter(b=>b.ok).map(b=>b.k);cache()
 applyTheme();
 /* online: een duo van een vorige dag vervalt; bij groepen of een duo meteen verbinden */
 if(S.cfg.duo&&S.cfg.duo.day!==today()){S.cfg.duo=null;cache()}
-if(FB.st!=='off'&&((S.cfg.groups||[]).length||S.cfg.duo))FB.init().then(ok=>{if(!ok)return;syncMe();duoListen();duoPush();if(R.v==='actief')renderActive()});
+if(FB.st!=='off'&&((S.cfg.groups||[]).length||S.cfg.duo))FB.init().then(ok=>{if(!ok)return;syncMe();pokeListen();duoListen();duoPush();if(R.v==='actief')renderActive()});
 /* bij openen: is er vandaag een workout, ga dan meteen naar Actief */
 if(!location.hash&&todayWs().some(w=>!w.end))history.replaceState(null,'','#actief');
 view();
 if(!S.cfg.onb&&!S.workouts.length&&!S.profile.age&&!S.profile.name)onbStart();else setTimeout(wkMotiv,700);
 /* automatisch bijwerken: haal de nieuwste versie op (cache omzeild); verschilt APPV, herlaad met ?v=<nieuw> zodat ook de CDN-cache vers is */
-const APPV='2026-12-10g';
+const APPV='2026-12-10h';
 function chkUpd(){if(location.protocol!=='https:'||!navigator.onLine)return;
   fetch(location.pathname+'?u='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const APPV='([^']+)'/);if(!m||m[1]===APPV)return;
     if(sessionStorage.getItem('mygym-upd')===m[1])return;sessionStorage.setItem('mygym-upd',m[1]);cache();location.replace(location.pathname+'?v='+encodeURIComponent(m[1])+location.hash)}).catch(()=>{})}
