@@ -909,6 +909,7 @@ function exCardHTML(w,e,i,open){const t=setsTxt(e.sets),nx=w.ex[i+1];
    <p class="rx">${rx.sets} × ${rx.lo}–${rx.hi} reps · ${rx.rir} · rust ${fmtS(rx.rest)}</p>
    ${p?(t?'<p class="prev">Vorige keer ('+esc(fmtDate(p.h.w.start))+'): '+esc(setsTxt(p.ps))+'</p>':''):'<p class="prev">Eerste keer: kies een gewicht waarmee je ongeveer '+rx.hi+' reps haalt.</p>'}
    ${sg?`<div class="sugg">Vandaag: ${esc(sg.t)}</div>`:''}
+   ${!w.ex.some(x=>x.sets.some(y=>y.done))?'<p class="prev">Vul gewicht en reps in: de set wordt vanzelf opgeslagen en je rusttimer start. Aanpassen kan altijd door op het getal te tikken.</p>':''}
    ${plateau(w,e)?`<div class="plat"><b>Al 3 keer geen vooruitgang</b><span>Dat is normaal en gaat over. Probeer deze keer ± 10% lichter met 2–3 reps meer, of tik op Wissel voor een variant. Volgende keer ga je weer zwaarder.</span></div>`:''}
    <div class="tools"><button class="chip sm" data-act="tip" data-i="${i}">Uitleg</button><button class="chip sm" data-act="swapsh" data-i="${i}">Wissel</button><button class="chip sm" data-act="plates" data-i="${i}">Schijven</button><button class="chip sm" data-act="later" data-i="${i}">Bezet? Later doen</button></div>
    ${qs.some((q,j)=>q&&!hasVal(e.sets[j]))?`<button class="btn small full" data-act="fillall" data-i="${i}" style="margin-bottom:10px">Alle sets invullen zoals ${p?'vorige keer':'voorgesteld'}</button>`:''}
@@ -931,6 +932,27 @@ function loggerHTML(w){if(!(w.id in OPEN))OPEN[w.id]=w.ex.findIndex(e=>!filled(e
 /* kop en voortgang bijwerken zonder alles opnieuw te tekenen (houdt het toetsenbord open) */
 function updHead(w,i){const e=w.ex[i],s=$('#sum-'+i),c=$('#ex-'+i);if(s)s.textContent=sumOf(w,e);if(c)c.classList.toggle('ok',!!setsTxt(e.sets));
   const pr=progTxt(w),b=$('#progb'),t=$('#progt');if(b)b.style.width=(pr.n?pr.d/pr.n*100:0)+'%';if(t)t.textContent=pr.t}
+/* set afronden: opslaan, record checken, rusttimer starten, eventueel naar de volgende oefening.
+   auto = vanzelf na het invullen van gewicht en reps (geen ✓ Klaar nodig). */
+function setDone(w,i,j,auto){const e=w.ex[i],s=e&&e.sets[j];if(!s)return;clearTimeout(autoT);
+  s.done=true;saveWorkout(w);
+  if(!prCheck(w,e,j))wkBeatChk();
+  if(S.cfg.rest){const rx=rxOf(e.name,w);restStart(s.drop||s.warm?60:rx.rest,nextLabel(w,i,j))}else if(auto)toast('Set opgeslagen');
+  const a=document.activeElement,typing=a&&a.dataset&&a.dataset.s;
+  if(typing){/* niet hertekenen, anders sluit het toetsenbord */const c=a.ownerDocument.querySelector(`input[data-i="${i}"][data-j="${j}"]`),sc=c&&c.closest('.setc');
+    if(sc){sc.classList.add('done');const b=sc.querySelector('.ck');if(b)b.textContent='✓ Gedaan'}updHead(w,i);return}
+  if(e.sets.every(x=>x.done)){let n=w.ex.findIndex((x,k)=>k>i&&x.sets.some(y=>!y.done));if(n<0)n=w.ex.findIndex(x=>x.sets.some(y=>!y.done));OPEN[w.id]=n;rerender();if(n>=0)scrollToEx(n)}else rerender()}
+let autoT=null;
+function autoSched(i,j,ms){clearTimeout(autoT);autoT=setTimeout(()=>autoDone(i,j),ms)}
+function autoDone(i,j){const w=curW();if(!w)return;const e=w.ex[i],s=e&&e.sets[j];if(!s||s.done)return;
+  const a=document.activeElement;if(a&&a.dataset&&a.dataset.s&&+a.dataset.i===i&&+a.dataset.j===j)return;/* nog aan het typen in deze set */
+  const has=f=>String(s[f]??'').trim()!=='';if(!has('kg')&&!has('reps'))return;
+  /* één veld ingevuld? het andere krijgt de grijze waarde (vorige keer / advies) */
+  const q=qOf(w,e)[j];if(q){if(!has('kg')&&q.kg)s.kg=q.kg;if(!has('reps')&&q.reps)s.reps=q.reps}
+  if(s.ss){const r=ssRec(w,s.ss);if(r){if(!has('kg2'))s.kg2=r.kg;if(!has('reps2'))s.reps2=r.reps}}
+  if(!has('kg')||!has('reps')||(s.ss&&(!has('kg2')||!has('reps2'))))return;
+  document.querySelectorAll(`input[data-i="${i}"][data-j="${j}"]`).forEach(x=>{x.value=s[x.dataset.s]??''});
+  setDone(w,i,j,true)}
 function scrollToEx(i){setTimeout(()=>{const c=$('#ex-'+i);if(c)c.scrollIntoView({behavior:'smooth',block:'start'})},30)}
 
 function renderWorkout(){const el=$('#v-workout'),w=R.wid&&curW();
@@ -1294,7 +1316,10 @@ let fDay=null,fMeal='ontbijt',fSel=null,fOnline=[],fQ='',fT=null,QR=null;
 const fItems=d=>S.food[d]||(S.food[d]=[]);
 const fTot=d=>(S.food[d]||[]).reduce((a,x)=>{const m=x.g/100;a.k+=x.k*m;a.p+=x.p*m;a.c+=x.c*m;a.f+=x.f*m;return a},{k:0,p:0,c:0,f:0});
 const kcalMin=k=>Math.round(k*(energy().w||75)/75);
-function trainKcal(d){return doneWs().filter(w=>wDay(w)===d).reduce((a,w)=>{const m=w.end&&w.end-w.start<4*36e5?(w.end-w.start)/6e4:nSets(w)*2.5;return a+m*kcalMin(5)},0)}
+/* duur van een workout in minuten: start → afronden, anders geschat (2,5 min per set) */
+const wMins=w=>w.end&&w.end>w.start&&w.end-w.start<4*36e5?(w.end-w.start)/6e4:nSets(w)*2.5;
+const fmtU=m=>!m?'0':m<60?Math.round(m)+' min':String(Math.round(m/6)/10).replace('.',',')+' u';
+function trainKcal(d){return doneWs().filter(w=>wDay(w)===d).reduce((a,w)=>a+wMins(w)*kcalMin(5),0)}
 function foodTip(t,tot,d){const left=t.kcal-tot.k,tr=Math.round(trainKcal(d)),wk=kcalMin(5),fi=kcalMin(8);let tip;
   if(t.goal==='af'||t.goal==='beh'){if(left<-50){const o=-left;tip=`Je zit ${fmtN(Math.round(o))} kcal boven je doel. Cardio-tip: ± ${Math.round(o/wk)} min stevig wandelen of ${Math.round(o/fi)} min fietsen om dit goed te maken.`}
     else tip=t.goal==='af'?`Goed bezig! Wil je sneller naar je doel? 30 min stevig wandelen verbrandt ± ${fmtN(30*wk)} kcal.`:'Je zit binnen je doel. Zo blijft je gewicht stabiel.'}
@@ -1557,7 +1582,7 @@ let G={code:null,grp:null,members:[],feed:[]},gMet='n',syncT=null,duoT=null,DUO=
 /* eigen weekcijfers naar elke groep sturen */
 function syncMe(){if(FB.st!=='ready'||!(S.cfg.groups||[]).length||!meOK())return;clearTimeout(syncT);syncT=setTimeout(()=>{
   const ws=doneWs(),wk=weekStart(Date.now()),out={};
-  [0,1].forEach(k=>{const a=weekStart(wk-k*6048e5+3*36e5),b=weekStart(a+8*864e5),x=ws.filter(w=>w.start>=a&&w.start<b);out[wkKey(a)]={n:x.length,s:x.reduce((s,w)=>s+nSets(w),0),v:Math.round(x.reduce((s,w)=>s+vol(w),0))}});
+  [0,1].forEach(k=>{const a=weekStart(wk-k*6048e5+3*36e5),b=weekStart(a+8*864e5),x=ws.filter(w=>w.start>=a&&w.start<b);out[wkKey(a)]={n:x.length,s:x.reduce((s,w)=>s+nSets(w),0),u:Math.round(x.reduce((s,w)=>s+wMins(w),0)),v:Math.round(x.reduce((s,w)=>s+vol(w),0))}});
   S.cfg.groups.forEach(g=>FB.A.set(`groups/${g.code}/members/${FB.uid}`,{name:S.cfg.me.name,col:S.cfg.me.col,goal:weekTarget(),streak:curStreak(),wk:out,upd:Date.now()}).catch(()=>{}))},1200)}
 async function postFeed(txt){if(!(S.cfg.groups||[]).length||!meOK()||!(await FB.init()))return;
   S.cfg.groups.forEach(g=>FB.A.add(`groups/${g.code}/feed`,{uid:FB.uid,name:S.cfg.me.name,col:S.cfg.me.col,t:Date.now(),txt,ch:[]}).catch(()=>{}))}
@@ -1619,8 +1644,8 @@ function groupDraw(){const el=$('#v-groep');if(R.v!=='groep'||!el||!G.code||R.wi
   +`<section class="hero"><div class="hrow"><div><span class="tag">Groep</span><h2>${esc(G.grp?G.grp.name:g.name)}</h2></div><button class="icon" data-act="ginvite" aria-label="Vrienden uitnodigen">${SHARE}</button></div>
    <p>${G.members.length} ${G.members.length===1?'lid':'leden'} · code <b>${esc(G.code)}</b></p><button class="btn pri full" data-act="ginvite">Vrienden uitnodigen</button></section>
    <section class="card"><div class="exh"><h3>Deze week</h3><span class="sub" style="margin:0">nog ${left} ${left===1?'dag':'dagen'}</span></div>
-   <div class="seg" style="margin-top:10px">${[['n','Trainingen'],['s','Sets'],['v','Volume']].map(([k,l])=>`<button class="${m===k?'on':''}" data-act="gmet" data-v="${k}">${l}</button>`).join('')}</div>
-   ${rows.length?rows.map((x,k)=>{const v=val(x,wk,m),me=x.id===FB.uid;return `<div class="lb${me?' me':''}${k===0&&v>0?' first':''}"><span class="rk">${v===top&&v>0?1:k+1}</span>${avHTML(x.name,x.col)}<div class="nm"><b>${esc(x.name)}${me?' (jij)':''}</b><span>${val(x,wk,'n')} van ${x.goal||3} ${(x.goal||3)===1?'training':'trainingen'}${x.streak?' · '+x.streak+' '+(x.streak===1?'week':'weken')+' op rij':''}</span></div>${me?'':`<button class="poke" data-act="poke" data-id="${esc(x.id)}" ${pokeOK(x.id)?'':'disabled'} aria-label="${esc(x.name)} porren">${pokeOK(x.id)?'Por':'Gepord'}</button>`}<span class="vl">${m==='v'?fmtN(v):v}</span></div>`}).join('')
+   <div class="seg" style="margin-top:10px">${[['n','Trainingen'],['u','Uren'],['v','Volume']].map(([k,l])=>`<button class="${m===k?'on':''}" data-act="gmet" data-v="${k}">${l}</button>`).join('')}</div>
+   ${rows.length?rows.map((x,k)=>{const v=val(x,wk,m),me=x.id===FB.uid;return `<div class="lb${me?' me':''}${k===0&&v>0?' first':''}"><span class="rk">${v===top&&v>0?1:k+1}</span>${avHTML(x.name,x.col)}<div class="nm"><b>${esc(x.name)}${me?' (jij)':''}</b><span>${val(x,wk,'n')} van ${x.goal||3} ${(x.goal||3)===1?'training':'trainingen'}${x.streak?' · '+x.streak+' '+(x.streak===1?'week':'weken')+' op rij':''}</span></div>${me?'':`<button class="poke" data-act="poke" data-id="${esc(x.id)}" ${pokeOK(x.id)?'':'disabled'} aria-label="${esc(x.name)} porren">${pokeOK(x.id)?'Por':'Gepord'}</button>`}<span class="vl">${m==='v'?fmtN(v):m==='u'?fmtU(v):v}</span></div>`}).join('')
     :'<p class="note">Nog geen leden. Nodig je vrienden uit met de knop hierboven.</p>'}
    ${rows.length>1?'<p class="note">Tik op <b>Por</b> om een vriend een seintje te geven om te gaan sporten.</p>':''}${prev&&val(prev,pk,'n')?`<p class="note">Vorige week won ${esc(prev.name)} met ${val(prev,pk,'n')} ${val(prev,pk,'n')===1?'training':'trainingen'}.</p>`:''}</section>
    ${chalHTML(wk,val)}
@@ -1955,18 +1980,14 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');i
   case 'step':{if(!e)break;const f=b.dataset.f,s=e.sets[j],isK=f.startsWith('kg'),d=+b.dataset.d*(isK?stepOf(f==='kg2'?s.ss:e.name):1);let v;
     if(String(s[f]??'')===''){let q=qOf(w,e)[j];if(f==='kg2'||f==='reps2'){const r=ssRec(w,s.ss);q=r?{kg2:r.kg,reps2:r.reps}:null}v=q&&String(q[f]??'')!==''?num(q[f]):Math.max(0,d)}
     else v=Math.max(0,num(s[f])+d);
-    s[f]=fmtV(v,isK?'kg':'reps');const inp=document.querySelector(`input[data-s="${f}"][data-i="${i}"][data-j="${j}"]`);if(inp)inp.value=s[f];saveWorkout(w);updHead(w,i);break}
+    s[f]=fmtV(v,isK?'kg':'reps');const inp=document.querySelector(`input[data-s="${f}"][data-i="${i}"][data-j="${j}"]`);if(inp)inp.value=s[f];saveWorkout(w);updHead(w,i);if(!s.done)autoSched(i,j,2500);break}
   case 'setok':{if(!e)break;const s=e.sets[j];
     if(s.done){s.done=false;saveWorkout(w);rerender();break}
     const q=qOf(w,e)[j];if(q){if(String(s.kg??'')==='')s.kg=q.kg||'';if(String(s.reps??'')==='')s.reps=q.reps||''}
     if(s.ss){const r=ssRec(w,s.ss);if(r){if(String(s.kg2??'')==='')s.kg2=r.kg;if(String(s.reps2??'')==='')s.reps2=r.reps}}
     if(!hasVal(s)){toast('Vul eerst gewicht en reps in');break}
-    s.done=true;saveWorkout(w);
-    if(!prCheck(w,e,j))wkBeatChk();
-    if(S.cfg.rest){const rx=rxOf(e.name,w);restStart(s.drop||s.warm?60:rx.rest,nextLabel(w,i,j))}
-    if(e.sets.every(x=>x.done)){let n=w.ex.findIndex((x,k)=>k>i&&x.sets.some(y=>!y.done));if(n<0)n=w.ex.findIndex(x=>x.sets.some(y=>!y.done));OPEN[w.id]=n;rerender();if(n>=0)scrollToEx(n)}else rerender();
-    break}
-  case 'fillall':{if(!e)break;const qs=qOf(w,e);e.sets.forEach((s,j2)=>{const q=qs[j2];if(q&&!hasVal(s)){s.kg=q.kg||'';s.reps=q.reps||''}});saveWorkout(w);rerender();toast('Sets ingevuld. Tik op ✓ Klaar na elke set.');break}
+    setDone(w,i,j);break}
+  case 'fillall':{if(!e)break;const qs=qOf(w,e);e.sets.forEach((s,j2)=>{const q=qs[j2];if(q&&!hasVal(s)){s.kg=q.kg||'';s.reps=q.reps||''}});saveWorkout(w);rerender();toast('Sets ingevuld. Tik op ✓ Klaar na elke set, of pas gewicht of reps aan.');break}
   case 'addset':{if(!e)break;const l=e.sets.filter(s=>!s.drop&&!s.warm).pop()||{};e.sets.push({kg:l.kg??'',reps:l.reps??''});saveWorkout(w);rerender();break}
   case 'dropset':{if(!e)break;e.sets.push({kg:'',reps:'',drop:true});const r=dropRec(w,e,e.sets.length-1);if(r)e.sets[e.sets.length-1].kg=fmtV(r.kg,'kg');saveWorkout(w);rerender();toast(r?'Drop set: '+fmtV(r.kg,'kg')+' kg, zo veel mogelijk reps':'Drop set: ± 20% lichter, zo veel mogelijk reps');break}
   case 'ssadd':if(e)ssSheet(i);break;
@@ -2083,6 +2104,7 @@ document.addEventListener('input',ev=>{const t=ev.target;
   if(t.dataset.w==='name'){w.name=t.value;saveWorkout(w);return}
   if(t.dataset.s){const i=+t.dataset.i,s=w.ex[i]&&w.ex[i].sets[+t.dataset.j];if(!s)return;s[t.dataset.s]=t.value.replace(/[^\d.,]/g,'');saveWorkout(w);updHead(w,i)}});
 /* bij tikken in een getalveld de oude waarde selecteren, zodat je meteen kan overtypen */
+document.addEventListener('focusout',ev=>{const t=ev.target;if(t.dataset&&t.dataset.s&&t.dataset.i!=null)autoSched(+t.dataset.i,+t.dataset.j,700)});
 document.addEventListener('focusin',ev=>{const t=ev.target;if(t.dataset&&(t.dataset.s||t.id==='bin'||t.id==='plkg'))setTimeout(()=>{try{t.select();t.setSelectionRange(0,t.value.length)}catch(e){}},0)});
 document.addEventListener('change',ev=>{const t=ev.target;if(t.id==='psel'){pSel=t.value;renderProgress()}
   if(t.id==='swtpl')swAlso=t.checked;
@@ -2122,7 +2144,7 @@ if(!location.hash&&todayWs().some(w=>!w.end))history.replaceState(null,'','#acti
 view();
 if(!S.cfg.onb&&!S.workouts.length&&!S.profile.age&&!S.profile.name)onbStart();else setTimeout(wkMotiv,700);
 /* automatisch bijwerken: haal de nieuwste versie op (cache omzeild); verschilt APPV, herlaad met ?v=<nieuw> zodat ook de CDN-cache vers is */
-const APPV='2026-12-10h';
+const APPV='2026-12-10i';
 function chkUpd(){if(location.protocol!=='https:'||!navigator.onLine)return;
   fetch(location.pathname+'?u='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const APPV='([^']+)'/);if(!m||m[1]===APPV)return;
     if(sessionStorage.getItem('mygym-upd')===m[1])return;sessionStorage.setItem('mygym-upd',m[1]);cache();location.replace(location.pathname+'?v='+encodeURIComponent(m[1])+location.hash)}).catch(()=>{})}
