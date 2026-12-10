@@ -295,6 +295,7 @@ details[open] .chev{transform:rotate(90deg)}
 .lb.first .rk{color:var(--warn)}.lb.me .nm b{color:var(--acct)}
 .lb .nm{flex:1;min-width:0}.lb .nm b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lb .nm span{font-size:13px;color:var(--mute)}
 .lb .vl{font:700 26px "Barlow Condensed";flex:none}
+.drw+.drw{border-top:1px dashed var(--line);margin-top:8px;padding-top:4px}.ssn .dx{margin-left:auto;min-width:36px;min-height:36px}
 .poke{border:1.5px solid var(--acc);background:transparent;color:var(--acct);border-radius:999px;min-height:44px;padding:0 14px;font:700 15px Barlow,sans-serif;cursor:pointer;flex:none;display:inline-flex;align-items:center;gap:6px}
 .poke:disabled{border-color:var(--line);color:var(--mute);cursor:default}
 .pkh{display:flex;align-items:center;gap:12px;margin-bottom:6px}.pkh .av{width:52px;height:52px;font-size:20px}
@@ -620,11 +621,12 @@ const FLAME='<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"
 
 /* ---------- oefeningen: spiergroepen, soort en stapgrootte ---------- */
 const MUS={bo:'Borst',ru:'Rug',sc:'Schouders',bi:'Biceps',tr:'Triceps',qu:'Quadriceps',ha:'Hamstrings',gl:'Billen',ku:'Kuiten',bu:'Buik'};
-/* [naam, groep, hoofdspier, meewerkende spieren, c = zwaar (meerdere gewrichten) | i = isolatie, stap in kg] */
+/* [naam, groep, hoofdspier, meewerkende spieren, c = zwaar (meerdere gewrichten) | i = isolatie, stap in kg,
+    bw = met eigen gewicht (gewicht = je laatste weging + extra) | as = met hulp (machine: minder kg = zwaarder = beter)] */
 const EXL=[
 ['Bankdrukken','Borst','bo','tr sc','c',2.5],['Schuin bankdrukken','Borst','bo','sc tr','c',2.5],['Dumbbell press','Borst','bo','tr sc','c',2],['Schuine dumbbell press','Borst','bo','sc tr','c',2],
-['Machine chest press','Borst','bo','tr','c',2.5],['Chest fly (kabel)','Borst','bo','','i',2.5],['Dumbbell fly','Borst','bo','','i',2],['Pec deck','Borst','bo','','i',2.5],['Dips','Borst','bo','tr sc','c',2.5],['Push-ups','Borst','bo','tr sc','c',2.5],
-['Deadlift','Rug','ru','ha gl','c',5],['Lat pulldown','Rug','ru','bi','c',2.5],['Pull-ups','Rug','ru','bi','c',2.5],['Chin-ups','Rug','ru','bi','c',2.5],['Barbell row','Rug','ru','bi','c',2.5],['Dumbbell row','Rug','ru','bi','c',2],
+['Machine chest press','Borst','bo','tr','c',2.5],['Chest fly (kabel)','Borst','bo','','i',2.5],['Dumbbell fly','Borst','bo','','i',2],['Pec deck','Borst','bo','','i',2.5],['Dips','Borst','bo','tr sc','c',2.5,'bw'],['Push-ups','Borst','bo','tr sc','c',2.5],
+['Deadlift','Rug','ru','ha gl','c',5],['Lat pulldown','Rug','ru','bi','c',2.5],['Pull-ups','Rug','ru','bi','c',2.5,'bw'],['Chin-ups','Rug','ru','bi','c',2.5,'bw'],['Hulp pull-ups','Rug','ru','bi','c',2.5,'as'],['Barbell row','Rug','ru','bi','c',2.5],['Dumbbell row','Rug','ru','bi','c',2],
 ['Seated cable row','Rug','ru','bi','c',2.5],['T-bar row','Rug','ru','bi','c',2.5],['Machine row','Rug','ru','bi','c',2.5],['Straight-arm pulldown','Rug','ru','','i',2.5],['Dumbbell pullover','Rug','ru','bo','i',2],['Back extension','Rug','ru','gl ha','i',2.5],['Shrugs','Rug','ru','','i',2],
 ['Squat','Benen','qu','gl','c',2.5],['Front squat','Benen','qu','gl','c',2.5],['Hack squat','Benen','qu','gl','c',5],['Leg press','Benen','qu','gl','c',5],['Goblet squat','Benen','qu','gl','c',2],['Lunges','Benen','qu','gl','c',2],['Bulgarian split squat','Benen','qu','gl','c',2],
 ['Romanian deadlift','Benen','ha','gl ru','c',2.5],['Hip thrust','Benen','gl','ha','c',2.5],['Glute bridge','Benen','gl','ha','c',2.5],['Leg extension','Benen','qu','','i',2.5],['Leg curl','Benen','ha','','i',2.5],
@@ -635,7 +637,7 @@ const EXL=[
 ['Triceps pushdown','Armen','tr','','i',2.5],['Skull crushers','Armen','tr','','i',2.5],['Overhead triceps extension','Armen','tr','','i',2.5],['Close-grip bankdrukken','Armen','tr','bo','c',2.5],
 ['Plank','Core','bu','','i',1],['Cable crunch','Core','bu','','i',2.5],['Hanging leg raise','Core','bu','','i',1],['Ab wheel','Core','bu','','i',1],['Russian twist','Core','bu','','i',1],['Pallof press','Core','bu','','i',2.5]];
 const EXI={},LIB={};
-EXL.forEach(([n,g,m,m2,t,st])=>{EXI[n]={n,g,m,m2:m2?m2.split(' '):[],c:t==='c',st};(LIB[g]=LIB[g]||[]).push(n)});
+EXL.forEach(([n,g,m,m2,t,st,f])=>{EXI[n]={n,g,m,m2:m2?m2.split(' '):[],c:t==='c',st,bw:f==='bw',as:f==='as'};(LIB[g]=LIB[g]||[]).push(n)});
 
 /* ---------- state ---------- */
 const DEF={theme:'dark',cycle:{on:true,start:null},rest:true,restC:150,restI:90,sound:true,wake:true,checkin:true,bar:20,steps:{},goalW:'opbouwen',wMin:.25,wMax:.5,badges:null};
@@ -695,7 +697,11 @@ const saveCfg=()=>{cache();put('cfg',{c:S.cfg,x:S.custom},500)};
 /* ---------- helpers ---------- */
 const exInfo=n=>{if(EXI[n])return EXI[n];const c=S.custom.find(x=>x.n===n);return c?{n,g:'Eigen',m:c.m,m2:[],c:!!c.c,st:2.5}:null};
 const stepOf=n=>num(S.cfg.steps[n])||exInfo(n)?.st||2.5;
-const vol=w=>w.ex.reduce((a,e)=>a+e.sets.reduce((b,s)=>b+(s.warm?0:num(s.kg)*num(s.reps)+(s.ss?num(s.kg2)*num(s.reps2):0)),0),0);
+const isBW=n=>!!(exInfo(n)||{}).bw,isAS=n=>!!(exInfo(n)||{}).as;
+const bwNow=()=>energy().w||0;
+/* volume van één set; bij hulp-oefeningen telt wat je zelf tilt (lichaamsgewicht − hulp); drop set = alle drops samen */
+const setVol=(s,as)=>{if(s.warm)return 0;const bw=as?bwNow():0,f=k=>as?Math.max(0,bw-num(k)):num(k);return f(s.kg)*num(s.reps)+(s.dd||[]).reduce((a,d)=>a+f(d.kg)*num(d.reps),0)+(s.ss?num(s.kg2)*num(s.reps2):0)};
+const vol=w=>w.ex.reduce((a,e)=>{const as=isAS(e.name);return a+e.sets.reduce((b,s)=>b+setVol(s,as),0)},0);
 const e1rm=s=>num(s.kg)*(1+num(s.reps)/30);
 const nSets=w=>w.ex.reduce((a,e)=>a+filled(e.sets).length,0);
 const doneWs=()=>S.workouts.filter(w=>w.ex.some(e=>filled(e.sets).length));
@@ -722,14 +728,14 @@ function maxStreak(){const ks=[...new Set(doneWs().map(w=>wkKey(w.start)))].sort
 
 /* ---------- cyclus van 8 weken ---------- */
 const PH=[null,
- {k:'instap',n:'Instap',rir:'2–3 reps in de tank',tip:'Rustig opbouwen: 1 set minder, 2–3 reps in de tank.'},
- {k:'instap',n:'Instap',rir:'2–3 reps in de tank',tip:'Rustig opbouwen: 1 set minder, 2–3 reps in de tank.'},
+ {k:'instap',n:'Instap',rir:'2–3 reps in de tank',tip:'Rustig opbouwen: 2–3 reps in de tank.'},
+ {k:'instap',n:'Instap',rir:'2–3 reps in de tank',tip:'Rustig opbouwen: 2–3 reps in de tank.'},
  {k:'volume',n:'Volledig volume',rir:'1–2 reps in de tank',tip:'Alle sets, 1–2 reps in de tank.'},
  {k:'volume',n:'Volledig volume',rir:'1–2 reps in de tank',tip:'Alle sets, 1–2 reps in de tank.'},
  {k:'over',n:'Overload',rir:'0–1 reps in de tank',tip:'Meer gewicht of reps. Laatste set van isolatie-oefeningen tot falen.'},
  {k:'over',n:'Overload',rir:'0–1 reps in de tank',tip:'Meer gewicht of reps. Laatste set van isolatie-oefeningen tot falen.'},
  {k:'over',n:'Overload',rir:'0–1 reps in de tank',tip:'Meer gewicht of reps. Laatste set van isolatie-oefeningen tot falen.'},
- {k:'deload',n:'Deload',rir:'3–4 reps in de tank',tip:'Herstelweek: minder sets en 10–15% lichter.'}];
+ {k:'deload',n:'Deload',rir:'3–4 reps in de tank',tip:'Herstelweek: 10–15% lichter.'}];
 const cLen=()=>Math.min(16,Math.max(4,+(S.cfg.cycle&&S.cfg.cycle.len)||8));
 /* fases verdeeld over L weken: ± ¼ instap, ± ¼ volledig volume, rest overload, laatste week deload (L=8 → 2/2/3/1) */
 function phSplit(L){const a=Math.max(1,Math.round(L/4)),b=Math.max(1,Math.round(L/4));return{a,b,o:L-1-a-b}}
@@ -740,17 +746,26 @@ function ringSVG(p,r=26,sw=6){const C=2*Math.PI*r,s=r*2+sw;return `<svg viewBox=
 /* ---------- voorschrift en suggestie per oefening ---------- */
 function rxOf(name,w){const x=exInfo(name),comp=x?x.c:true,g=S.profile.goal||'spier',ph=phaseOf(w?w.start:Date.now());
   const r=g==='kracht'?(comp?[4,6]:[8,12]):g==='fit'?[10,15]:(comp?[6,10]:[10,15]);
-  let sets=3;if(ph&&(ph.k==='instap'||ph.k==='deload'))sets=2;if(w&&w.light)sets=Math.max(2,sets-1);
+  const sets=3;/* altijd 3 sets (wens van Nick); deload en lichtere dag worden lichter, niet korter */
   return{sets,lo:r[0],hi:r[1],rir:ph?ph.rir:'1–2 reps in de tank',rest:comp?S.cfg.restC:S.cfg.restI,ph,light:!!(w&&w.light),comp}}
 function prevOf(w,e){const h=lastHit(e.name,w.start,w.id);return h?{h,ps:filled(h.e.sets)}:null}
 function suggOf(w,e){const p=prevOf(w,e);if(!p)return null;const rx=rxOf(e.name,w),st=stepOf(e.name);
   const ws=p.ps.filter(s=>!s.drop);if(!ws.length)return null;
   const top=Math.max(...ws.map(s=>num(s.kg))),minR=Math.min(...ws.filter(s=>num(s.kg)===top).map(s=>num(s.reps)));
   if(!top){const r=Math.max(1,minR+1);return{kg:0,reps:r,t:'Mik op '+r+' reps per set'}}
-  if((rx.ph&&rx.ph.k==='deload')||rx.light){const kg=rnd(top*(rx.light?.9:.87),st);return{kg,reps:rx.lo,t:(rx.light?'Lichtere dag':'Deload')+': '+fmtV(kg,'kg')+' kg × '+rx.lo}}
+  const easy=(rx.ph&&rx.ph.k==='deload')||rx.light,lbl=rx.light?'Lichtere dag':'Deload';
+  if(isAS(e.name)){/* hulp: minder kg = zwaarder */
+    if(easy){const kg=top+st;return{kg,reps:rx.lo,t:lbl+': iets meer hulp, '+fmtV(kg,'kg')+' kg × '+rx.lo}}
+    if(minR>=rx.hi){const kg=Math.max(0,top-st);return{kg,reps:rx.lo,t:'Minder hulp: '+fmtV(kg,'kg')+' kg (minder = sterker), mik op '+rx.lo+'–'+rx.hi+' reps'}}
+    const r=Math.max(rx.lo,Math.min(rx.hi,minR+1));return{kg:top,reps:r,t:'Zelfde hulp: '+fmtV(top,'kg')+' kg, mik op '+r+' reps'}}
+  if(isBW(e.name)&&bwNow()){const bw=bwNow(),x=top-bw>=1?rnd(top-bw,st):0;
+    if(easy)return{kg:bw,reps:rx.lo,t:lbl+': eigen gewicht × '+rx.lo}
+    if(minR>=rx.hi)return{kg:bw+x+st,reps:rx.lo,t:'Sterk! Hang er '+fmtV(x+st,'kg')+' kg aan, mik op '+rx.lo+'–'+rx.hi+' reps'}
+    const r=Math.max(rx.lo,Math.min(rx.hi,minR+1));return{kg:bw+x,reps:r,t:(x?'Eigen gewicht + '+fmtV(x,'kg')+' kg':'Eigen gewicht')+', mik op '+r+' reps'}}
+  if(easy){const kg=rnd(top*(rx.light?.9:.87),st);return{kg,reps:rx.lo,t:(rx.light?'Lichtere dag':'Deload')+': '+fmtV(kg,'kg')+' kg × '+rx.lo}}
   if(minR>=rx.hi){const kg=top+st;return{kg,reps:rx.lo,t:'Gewicht omhoog: '+fmtV(kg,'kg')+' kg, mik op '+rx.lo+'–'+rx.hi+' reps'}}
   const r=Math.max(rx.lo,Math.min(rx.hi,minR+1));return{kg:top,reps:r,t:'Zelfde gewicht: '+fmtV(top,'kg')+' kg, mik op '+r+' reps'}}
-function newSets(name,w){const p=lastEx(name,w.start,w.id);const n=S.cfg.cycle.on||!p?rxOf(name,w).sets:Math.max(1,filled(p.sets).filter(s=>!s.drop).length);return Array.from({length:n},()=>({kg:'',reps:''}))}
+function newSets(name,w){const p=lastEx(name,w.start,w.id);const n=S.cfg.cycle.on||!p?rxOf(name,w).sets:Math.max(3,filled(p.sets).filter(s=>!s.drop).length);return Array.from({length:n},()=>({kg:'',reps:''}))}
 const estMin=t=>Math.max(15,Math.round((t.ex.reduce((a,n)=>{const r=rxOf(n);return a+r.sets*(r.rest+45)},0)/60+5)/5)*5);
 
 /* ---------- herstel, spiervolume, records en badges ---------- */
@@ -862,7 +877,9 @@ function sumOf(w,e){const t=setsTxt(e.sets);if(t)return t;const p=prevOf(w,e);re
 /* drop set: advies 20% lichter dan de set ervoor (bij een tweede drop opnieuw 20%) */
 function dropRec(w,e,j){let b=0;const sg=w&&suggOf(w,e),p=w&&prevOf(w,e);
   for(let k=j-1;k>=0&&!b;k--){const x=e.sets[k];b=num(x.kg);if(!b&&!x.drop)b=sg?num(sg.kg):p?num((p.ps[k]||p.ps[p.ps.length-1]).kg):0;if(!b&&x.drop){const r=dropRec(w,e,k);b=r?r.kg:0}}
-  if(!b)return null;const st=stepOf(e.name);let kg=rnd(b*.8,st);if(kg>=b)kg=Math.max(0,b-st);return{kg,b,pct:Math.round((1-kg/b)*100)}}
+  if(!b)return null;const kg=dropNext(b,e.name);return{kg,b,pct:Math.round(Math.abs(1-kg/b)*100)}}
+/* volgende drop: ± 20% lichter (bij hulp-oefeningen 20% méér hulp) */
+function dropNext(b,name){const st=stepOf(name);if(isAS(name)){const kg=rnd(b*1.2,st);return kg>b?kg:b+st}let kg=rnd(b*.8,st);if(kg>=b)kg=Math.max(0,b-st);return kg}
 /* superset: advies voor de tweede oefening uit vandaag of de vorige keer */
 function ssRec(w,name){const t=w.ex.find(x=>x.name===name&&filled(x.sets).length);if(t){const l=filled(t.sets).filter(x=>!x.drop).pop();if(l)return{kg:String(l.kg||''),reps:String(l.reps||''),src:'vandaag'}}
   for(const x of w.ex)for(const y of x.sets)if(y.ss===name&&String(y.kg2??'')!=='')return{kg:String(y.kg2),reps:String(y.reps2||''),src:'vandaag'};
@@ -878,29 +895,41 @@ function ssAdd(i,name){const w=curW(),e=w&&w.ex[i];if(!e)return;const l=e.sets.f
 function qOf(w,e){const sg=suggOf(w,e),p=prevOf(w,e),pw=p?p.ps.filter(x=>!x.drop):[];let k=-1;
   const qs=e.sets.map((s,j)=>{if(s.warm)return null;if(s.drop){const r=dropRec(w,e,j);return r?{kg:fmtV(r.kg,'kg'),reps:''}:null}k++;
     const x=pw.length?pw[Math.min(k,pw.length-1)]:null;return x?{kg:String(x.kg??''),reps:String(x.reps??'')}:sg?{kg:fmtV(sg.kg,'kg'),reps:String(sg.reps)}:null});
-  e.sets.forEach((s,j)=>{if(!s.warm)return;const f=e.sets.findIndex((x,i)=>i>j&&!x.warm&&!x.drop),b=f>=0?num(e.sets[f].kg)||num(qs[f]&&qs[f].kg):0;qs[j]=b?{kg:fmtV(Math.max(stepOf(e.name),rnd(b*.5,stepOf(e.name))),'kg'),reps:'10'}:{kg:'',reps:'10'}});
+  e.sets.forEach((s,j)=>{if(!s.warm)return;const f=e.sets.findIndex((x,i)=>i>j&&!x.warm&&!x.drop),b=f>=0?num(e.sets[f].kg)||num(qs[f]&&qs[f].kg):0;qs[j]=b?{kg:fmtV(Math.max(stepOf(e.name),rnd(b*.5,stepOf(e.name))),'kg'),reps:isBW(e.name)?'6':'10'}:{kg:'',reps:isBW(e.name)?'6':'10'}});
   return qs}
-function stpHTML(s,i,j,q,f,lbl){const kg=f.startsWith('kg');return `<div class="stp"><span>${lbl}</span><div class="sbox">
-    <button class="pm" data-act="step" data-f="${f}" data-i="${i}" data-j="${j}" data-d="-1" aria-label="${kg?'Minder gewicht':'Minder reps'} set ${j+1}">−</button>
-    <input inputmode="${kg?'decimal':'numeric'}" enterkeyhint="done" data-s="${f}" data-i="${i}" data-j="${j}" value="${esc(s[f]??'')}" placeholder="${esc(q&&q[f]||'0')}" aria-label="${kg?'Gewicht':'Reps'} set ${j+1}">
-    <button class="pm" data-act="step" data-f="${f}" data-i="${i}" data-j="${j}" data-d="1" aria-label="${kg?'Meer gewicht':'Meer reps'} set ${j+1}">+</button></div></div>`}
-function setHTML(s,i,j,q,rx,k,e,w){
+/* veld van een set; k > 0 = de k-de extra drop in een drop set (s.dd) */
+const gF=(s,f,k)=>+k?((s.dd||[])[k-1]||{})[f]:s[f];
+function sF(s,f,k,v){if(+k){s.dd=s.dd||[];(s.dd[k-1]=s.dd[k-1]||{kg:'',reps:''})[f]=v}else s[f]=v}
+/* extra gewicht bij een oefening met eigen gewicht: s.kg = eigen gewicht (s.bw) + extra */
+const xkOf=s=>String(s.kg??'')===''?'':fmtV(Math.max(0,num(s.kg)-(num(s.bw)||bwNow())),'kg');
+function bwFill(e,s){if(isBW(e.name)&&String(s.kg??'')===''&&bwNow()){s.bw=bwNow();s.kg=fmtV(s.bw,'kg')}}
+function stpHTML(s,i,j,q,f,lbl,k=0){const kg=f.startsWith('kg')||f==='xk',v=f==='xk'?xkOf(s):gF(s,f,k),a=`data-i="${i}" data-j="${j}" data-k="${k}"`;return `<div class="stp"><span>${lbl}</span><div class="sbox">
+    <button class="pm" data-act="step" data-f="${f}" ${a} data-d="-1" aria-label="${kg?'Minder gewicht':'Minder reps'} set ${j+1}">−</button>
+    <input inputmode="${kg?'decimal':'numeric'}" enterkeyhint="done" data-s="${f}" ${a} value="${esc(v??'')}" placeholder="${esc(f==='xk'?'0':q&&q[f]||'0')}" aria-label="${f==='xk'?'Extra gewicht':kg?'Gewicht':'Reps'} set ${j+1}">
+    <button class="pm" data-act="step" data-f="${f}" ${a} data-d="1" aria-label="${kg?'Meer gewicht':'Meer reps'} set ${j+1}">+</button></div></div>`}
+function setHTML(s,i,j,q,rx,k,e,w){const kgF=isBW(e.name)&&bwNow()?stpHTML(s,i,j,q,'xk','Extra (kg)'):stpHTML(s,i,j,q,'kg',isAS(e.name)?'Hulp (kg)':'Gewicht (kg)');
   if(s.ss){const r=ssRec(w,s.ss),q2=r?{kg2:r.kg,reps2:r.reps}:null;
     return `<div class="setc ss${s.done?' done':''}"><div class="seth"><div><span class="stag">Superset</span><b>Set ${k}</b><small>A en B na elkaar, rust pas na B</small></div><div class="sact">
    <button class="xs" data-act="delset" data-i="${i}" data-j="${j}" aria-label="Superset verwijderen">✕</button>
    <button class="ck" data-act="setok" data-i="${i}" data-j="${j}" aria-label="Superset klaar">✓ ${s.done?'Gedaan':'Klaar'}</button></div></div>
    <p class="ssn"><i>A</i>${esc(e.name)}</p><div class="stp2">${stpHTML(s,i,j,q,'kg','Gewicht (kg)')}${stpHTML(s,i,j,q,'reps','Reps')}</div>
    <p class="ssn"><i>B</i>${esc(s.ss)}${r?`<small>advies ${esc(r.kg)} kg × ${esc(r.reps)} (${r.src})</small>`:''}</p><div class="stp2">${stpHTML(s,i,j,q2,'kg2','Gewicht (kg)')}${stpHTML(s,i,j,q2,'reps2','Reps')}</div></div>`}
-  if(s.warm)return `<div class="setc warm${s.done?' done':''}"><div class="seth"><div><span class="stag">Opwarming</span><b>Opwarmset</b><small>± 50% van je eerste set, 10 rustige reps</small></div><div class="sact">
+  if(s.warm)return `<div class="setc warm${s.done?' done':''}"><div class="seth"><div><span class="stag">Opwarming</span><b>Opwarmset</b><small>${isBW(e.name)?'rustig, 5–8 reps':'± 50% van je eerste set, 10 rustige reps'}</small></div><div class="sact">
    <button class="xs" data-act="delset" data-i="${i}" data-j="${j}" aria-label="Opwarmset verwijderen">✕</button>
    <button class="ck" data-act="setok" data-i="${i}" data-j="${j}" aria-label="Opwarmset klaar">✓ ${s.done?'Gedaan':'Klaar'}</button></div></div>
-   <div class="stp2">${stpHTML(s,i,j,q,'kg','Gewicht (kg)')}${stpHTML(s,i,j,q,'reps','Reps')}</div></div>`;
-  const dr=s.drop?dropRec(w,e,j):null;
+   <div class="stp2">${kgF}${stpHTML(s,i,j,q,'reps','Reps')}</div></div>`;
+  if(s.drop){const dr=dropRec(w,e,j),n=1+(s.dd||[]).length,as=isAS(e.name);
+    return `<div class="setc drop${s.done?' done':''}"><div class="seth"><div><span class="stag">Drop set</span><b>${n} ${n===1?'gewicht':'gewichten'} tot falen</b><small>geen rust tussen de gewichten</small></div><div class="sact">
+   <button class="xs" data-act="delset" data-i="${i}" data-j="${j}" aria-label="Drop set verwijderen">✕</button>
+   <button class="ck" data-act="setok" data-i="${i}" data-j="${j}" aria-label="Drop set klaar">✓ ${s.done?'Gedaan':'Klaar'}</button></div></div>
+   ${dr?`<p class="drec">Start met <b>${fmtV(dr.kg,'kg')} kg</b> (${dr.pct}% ${as?'meer hulp':'lichter'} dan je set ervoor), daarna telkens ± 20% ${as?'meer hulp':'lichter'}.</p>`:''}
+   ${Array.from({length:n},(_,k)=>`<div class="drw"><p class="ssn"><i>${k+1}</i>${k+1}e gewicht${k?`<button class="xs dx" data-act="dropdel" data-i="${i}" data-j="${j}" data-k="${k}" aria-label="${k+1}e gewicht verwijderen">✕</button>`:''}</p>
+     <div class="stp2">${stpHTML(s,i,j,k?null:q,'kg','Gewicht (kg)',k)}${stpHTML(s,i,j,null,'reps','Reps tot falen',k)}</div></div>`).join('')}
+   <button class="btn small ghost full" data-act="dropmore" data-i="${i}" data-j="${j}" style="margin-top:10px">+ Nog een gewicht lager</button></div>`}
   return `<div class="setc${s.done?' done':''}${s.drop?' drop':''}"><div class="seth"><div>${s.drop?'<span class="stag">Drop set</span>':''}<b>${s.drop?'Lichter verder':'Set '+k}</b>${s.drop?'<small>meteen, zo veel mogelijk reps</small>':`<small>doel ${rx.lo}–${rx.hi}</small>`}</div><div class="sact">
    <button class="xs" data-act="delset" data-i="${i}" data-j="${j}" aria-label="Set ${j+1} verwijderen">✕</button>
    <button class="ck" data-act="setok" data-i="${i}" data-j="${j}" aria-label="Set ${j+1} klaar${q?' (lege velden krijgen de voorgestelde waarde)':''}">✓ ${s.done?'Gedaan':'Klaar'}</button></div></div>
-   ${dr?`<p class="drec">Advies: <b>${fmtV(dr.kg,'kg')} kg</b>, ${dr.pct}% lichter dan je set ervoor (${fmtV(dr.b,'kg')} kg)</p>`:''}
-   <div class="stp2">${stpHTML(s,i,j,q,'kg','Gewicht (kg)')}${stpHTML(s,i,j,q,'reps','Reps')}</div></div>`}
+   <div class="stp2">${kgF}${stpHTML(s,i,j,q,'reps','Reps')}</div></div>`}
 function exCardHTML(w,e,i,open){const t=setsTxt(e.sets),nx=w.ex[i+1];
   const head=`<button class="exhd" data-act="exopen" data-i="${i}" aria-expanded="${open}"><div><b>${esc(e.name)}</b><span class="sum" id="sum-${i}">${esc(sumOf(w,e))}</span></div><span class="chev">›</span></button>`;
   if(!open)return `<section class="exc${t?' ok':''}" id="ex-${i}">${head}</section>`;
@@ -909,6 +938,7 @@ function exCardHTML(w,e,i,open){const t=setsTxt(e.sets),nx=w.ex[i+1];
    <p class="rx">${rx.sets} × ${rx.lo}–${rx.hi} reps · ${rx.rir} · rust ${fmtS(rx.rest)}</p>
    ${p?(t?'<p class="prev">Vorige keer ('+esc(fmtDate(p.h.w.start))+'): '+esc(setsTxt(p.ps))+'</p>':''):'<p class="prev">Eerste keer: kies een gewicht waarmee je ongeveer '+rx.hi+' reps haalt.</p>'}
    ${sg?`<div class="sugg">Vandaag: ${esc(sg.t)}</div>`:''}
+   ${isBW(e.name)&&bwNow()?`<p class="prev">Je doet dit met je eigen gewicht: <b>${fmtV(bwNow(),'kg')} kg</b> (je laatste weging). Hang je er gewicht aan? Vul het in bij Extra.</p>`:isAS(e.name)?'<p class="prev">Hulpgewicht: hoe minder kg, hoe minder hulp en hoe sterker je bent.</p>':''}
    ${!w.ex.some(x=>x.sets.some(y=>y.done))?'<p class="prev">Vul gewicht en reps in: de set wordt vanzelf opgeslagen en je rusttimer start. Aanpassen kan altijd door op het getal te tikken.</p>':''}
    ${plateau(w,e)?`<div class="plat"><b>Al 3 keer geen vooruitgang</b><span>Dat is normaal en gaat over. Probeer deze keer ± 10% lichter met 2–3 reps meer, of tik op Wissel voor een variant. Volgende keer ga je weer zwaarder.</span></div>`:''}
    <div class="tools"><button class="chip sm" data-act="tip" data-i="${i}">Uitleg</button><button class="chip sm" data-act="swapsh" data-i="${i}">Wissel</button><button class="chip sm" data-act="plates" data-i="${i}">Schijven</button><button class="chip sm" data-act="later" data-i="${i}">Bezet? Later doen</button></div>
@@ -946,12 +976,13 @@ let autoT=null;
 function autoSched(i,j,ms){clearTimeout(autoT);autoT=setTimeout(()=>autoDone(i,j),ms)}
 function autoDone(i,j){const w=curW();if(!w)return;const e=w.ex[i],s=e&&e.sets[j];if(!s||s.done)return;
   const a=document.activeElement;if(a&&a.dataset&&a.dataset.s&&+a.dataset.i===i&&+a.dataset.j===j)return;/* nog aan het typen in deze set */
-  const has=f=>String(s[f]??'').trim()!=='';if(!has('kg')&&!has('reps'))return;
+  if(s.drop){/* drop set: klaar als elk gewicht ook reps heeft */if([s,...(s.dd||[])].every(r=>String(r.kg??'').trim()!==''&&String(r.reps??'').trim()!==''))setDone(w,i,j,true);return}
+  const has=f=>String(s[f]??'').trim()!=='';if(!has('kg')&&!has('reps'))return;bwFill(e,s);
   /* één veld ingevuld? het andere krijgt de grijze waarde (vorige keer / advies) */
   const q=qOf(w,e)[j];if(q){if(!has('kg')&&q.kg)s.kg=q.kg;if(!has('reps')&&q.reps)s.reps=q.reps}
   if(s.ss){const r=ssRec(w,s.ss);if(r){if(!has('kg2'))s.kg2=r.kg;if(!has('reps2'))s.reps2=r.reps}}
   if(!has('kg')||!has('reps')||(s.ss&&(!has('kg2')||!has('reps2'))))return;
-  document.querySelectorAll(`input[data-i="${i}"][data-j="${j}"]`).forEach(x=>{x.value=s[x.dataset.s]??''});
+  document.querySelectorAll(`input[data-i="${i}"][data-j="${j}"]`).forEach(x=>{x.value=x.dataset.s==='xk'?xkOf(s):(s[x.dataset.s]??'')});
   setDone(w,i,j,true)}
 function scrollToEx(i){setTimeout(()=>{const c=$('#ex-'+i);if(c)c.scrollIntoView({behavior:'smooth',block:'start'})},30)}
 
@@ -1201,7 +1232,7 @@ function wkRepSheet(){const wk=weekStart(Date.now()),nw=weekStart(wk+8*864e5),pw
      :'<p class="note" style="margin-top:0">Nog geen nieuwe records deze week. Probeer bij je volgende training een kilo of rep meer!</p>'}
    <button class="btn pri big" data-act="close" style="margin-top:16px">Sluiten</button>`)}
 /* progressie: workout → oefening → grafiek met gemiddeld gewicht per dag */
-function prgDays(ex){const by={};doneWs().forEach(w=>{const ks=exSets(w,ex).filter(s=>!s.drop&&num(s.kg)>0);if(!ks.length)return;const d=wDay(w);(by[d]=by[d]||{kg:[],reps:[],e:0});ks.forEach(s=>{by[d].kg.push(num(s.kg));by[d].reps.push(num(s.reps));by[d].e=Math.max(by[d].e,e1(s))})});
+function prgDays(ex){const by={};doneWs().forEach(w=>{const ks=exSets(w,ex).filter(s=>!s.drop&&num(s.kg)>0);if(!ks.length)return;const d=wDay(w);(by[d]=by[d]||{kg:[],reps:[],e:0});ks.forEach(s=>{by[d].kg.push(num(s.kg));by[d].reps.push(num(s.reps));by[d].e=Math.max(by[d].e,isAS(ex)?0:e1(s))})});
   return Object.keys(by).sort().map(d=>({d,kg:Math.round(avg(by[d].kg)*10)/10,n:by[d].kg.length,reps:Math.round(avg(by[d].reps)),e:by[d].e}))}
 function prgSheet(wn,ex){const ws=doneWs();
   if(!wn){const names={};ws.forEach(w=>{names[w.name]=(names[w.name]||0)+1});const order=QK.map(q=>q[0]).filter(k=>names[k]).concat(Object.keys(names).filter(k=>!QK.some(q=>q[0]===k)).sort());
@@ -1711,6 +1742,7 @@ const TIPS={
 'Deadlift':['Stang tegen je schenen, rug recht','Duw de vloer weg met je benen, heupen en schouders gaan samen omhoog','Stang blijft dicht tegen je lichaam'],
 'Lat pulldown':['Borst omhoog, licht achterover leunen','Trek de stang naar je bovenste borst','Denk: ellebogen naar je heupen'],
 'Pull-ups':['Start met gestrekte armen, schouders actief','Trek je borst naar de stang','Geen zwaaien, rustig zakken'],
+'Hulp pull-ups':['Hoe meer kg je instelt, hoe meer de machine je helpt: minder kg = sterker','Trek je borst naar de stang, ellebogen naar je zij','Bouw de hulp elke paar weken af tot je gewone pull-ups haalt'],
 'Chin-ups':['Handpalmen naar je toe, schouderbreed','Trek tot je kin boven de stang','Volledig zakken voor de volgende rep'],
 'Barbell row':['Voorover ± 45°, rug recht','Trek de stang naar je navel','Knijp je schouderbladen samen bovenaan'],
 'Dumbbell row':['Eén hand en knie op de bank, rug plat','Trek de dumbbell naar je heup','Elleboog dicht langs je lichaam'],
@@ -1776,8 +1808,16 @@ const e1=s=>{const k=num(s.kg),r=num(s.reps);return k>0&&r>0&&r<=12?k*(1+r/30):0
 /* alle sets van een oefening in een workout, ook als tweede oefening van een superset */
 function exSets(w,name){const o=[];w.ex.forEach(e=>{if(e.name===name)filled(e.sets).forEach(s=>o.push(s));e.sets.forEach(s=>{if(s.ss===name&&(String(s.kg2??'')!==''||String(s.reps2??'')!==''))o.push({kg:s.kg2,reps:s.reps2,done:s.done})})});return o}
 function bestE1(name,w){let b=0;S.workouts.forEach(x=>{if(x.id===w.id||x.start>=w.start)return;exSets(x,name).forEach(s=>{if(!s.drop)b=Math.max(b,e1(s))})});return b}
-function bestReps(name,w,kg){let b=0;S.workouts.forEach(x=>{if(x.id===w.id||x.start>=w.start)return;exSets(x,name).forEach(s=>{if(!s.drop&&num(s.kg)>=kg)b=Math.max(b,num(s.reps))})});return b}
+function bestReps(name,w,kg,ok){ok=ok||(x=>x>=kg);let b=0;S.workouts.forEach(x=>{if(x.id===w.id||x.start>=w.start)return;exSets(x,name).forEach(s=>{if(!s.drop&&ok(num(s.kg)))b=Math.max(b,num(s.reps))})});return b}
+function minBefore(name,w){let b=Infinity;S.workouts.forEach(x=>{if(x.id===w.id||x.start>=w.start)return;exSets(x,name).forEach(s=>{if(!s.drop&&num(s.reps)>0)b=Math.min(b,num(s.kg))})});return b===Infinity?0:b}
 function prCheck(w,e,j){const s=e.sets[j];if(s.drop||s.warm)return false;const kg=num(s.kg),rp=num(s.reps),oth=e.sets.filter((x,k)=>k!==j&&x.done&&!x.drop&&!x.warm);
+  if(isAS(e.name)){/* hulp: minder kg is een record */const mb=minBefore(e.name,w);
+    if(mb>0&&kg<mb&&!oth.some(x=>num(x.kg)<=kg)){celebrate({t:'Nieuw record: minder hulp!',n:e.name,big:fmtV(kg,'kg')+' kg',sub:fmtV(mb-kg,'kg')+' kg minder hulp dan je vorige beste ('+fmtV(mb,'kg')+' kg). Je wordt sterker!'});return true}
+    const br=bestReps(e.name,w,kg,x=>x<=kg);if(br>0&&rp>br&&!oth.some(x=>num(x.kg)<=kg&&num(x.reps)>=rp)){celebrate({t:'Nieuw record: meer reps!',n:e.name,big:rp+' reps',sub:'met '+fmtV(kg,'kg')+' kg hulp. Vorige beste: '+br+' reps.'});return true}
+    return false}
+  if(isBW(e.name)&&kg-(num(s.bw)||bwNow())<1){/* eigen gewicht zonder extra: alleen meer reps telt (je eigen gewicht schommelt) */
+    const br=bestReps(e.name,w,kg,x=>x>=kg-3);if(br>0&&rp>br&&!oth.some(x=>num(x.reps)>=rp)){celebrate({t:'Nieuw record: meer reps!',n:e.name,big:rp+' reps',sub:'met je eigen gewicht. Vorige beste: '+br+' reps.'});return true}
+    return false}
   const bb=bestBefore(e.name,w);
   if(bb>0&&kg>bb&&!oth.some(x=>num(x.kg)>=kg)){celebrate({t:'Nieuw record!',n:e.name,big:fmtV(kg,'kg')+' kg',sub:'+'+fmtV(kg-bb,'kg')+' kg op je vorige beste ('+fmtV(bb,'kg')+' kg)'});return true}
   const be=bestE1(e.name,w),me=e1(s);
@@ -1785,7 +1825,7 @@ function prCheck(w,e,j){const s=e.sets[j];if(s.drop||s.warm)return false;const k
   const br=kg>0?bestReps(e.name,w,kg):0;
   if(br>0&&rp>br&&!oth.some(x=>num(x.kg)>=kg&&num(x.reps)>=rp)){celebrate({t:'Nieuw record: meer reps!',n:e.name,big:rp+' reps',sub:'met '+fmtV(kg,'kg')+' kg. Vorige beste: '+br+' reps op dit gewicht of zwaarder.'});return true}
   return false}
-function plateau(w,e){const hs=[];for(const x of S.workouts){if(x.id===w.id||x.start>=w.start)continue;const ss=exSets(x,e.name).filter(s=>!s.drop);if(ss.length)hs.push(Math.max(...ss.map(e1),...ss.map(s=>num(s.kg))));if(hs.length===3)break}
+function plateau(w,e){if(isAS(e.name))return false;const hs=[];for(const x of S.workouts){if(x.id===w.id||x.start>=w.start)continue;const ss=exSets(x,e.name).filter(s=>!s.drop);if(ss.length)hs.push(Math.max(...ss.map(e1),...ss.map(s=>num(s.kg))));if(hs.length===3)break}
   if(hs.length<3||!hs[2])return false;return hs[0]<=hs[2]}
 
 /* ---------- cloud-back-up met een persoonlijke code ---------- */
@@ -1977,19 +2017,29 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');i
   case 'exopen':if(!w)break;OPEN[w.id]=OPEN[w.id]===i?-1:i;rerender();duoPush();if(OPEN[w.id]===i)scrollToEx(i);break;
   case 'exnext':if(!w)break;OPEN[w.id]=i+1;rerender();duoPush();scrollToEx(i+1);break;
   case 'finish':finish(w);break;
-  case 'step':{if(!e)break;const f=b.dataset.f,s=e.sets[j],isK=f.startsWith('kg'),d=+b.dataset.d*(isK?stepOf(f==='kg2'?s.ss:e.name):1);let v;
-    if(String(s[f]??'')===''){let q=qOf(w,e)[j];if(f==='kg2'||f==='reps2'){const r=ssRec(w,s.ss);q=r?{kg2:r.kg,reps2:r.reps}:null}v=q&&String(q[f]??'')!==''?num(q[f]):Math.max(0,d)}
-    else v=Math.max(0,num(s[f])+d);
-    s[f]=fmtV(v,isK?'kg':'reps');const inp=document.querySelector(`input[data-s="${f}"][data-i="${i}"][data-j="${j}"]`);if(inp)inp.value=s[f];saveWorkout(w);updHead(w,i);if(!s.done)autoSched(i,j,2500);break}
+  case 'step':{if(!e)break;const f=b.dataset.f,k=+b.dataset.k||0,s=e.sets[j],isK=f.startsWith('kg')||f==='xk',d=+b.dataset.d*(isK?stepOf(f==='kg2'?s.ss:e.name):1);let v;
+    const inp=document.querySelector(`input[data-s="${f}"][data-i="${i}"][data-j="${j}"][data-k="${k}"]`);
+    if(f==='xk'){const bw=num(s.bw)||bwNow();s.bw=bw;const cur=String(s.kg??'')===''?0:Math.max(0,num(s.kg)-bw);v=Math.max(0,cur+d);s.kg=fmtV(bw+v,'kg');if(inp)inp.value=fmtV(v,'kg')}
+    else{const cur=gF(s,f,k);
+      if(String(cur??'')===''){let q=k?null:qOf(w,e)[j];if(f==='kg2'||f==='reps2'){const r=ssRec(w,s.ss);q=r?{kg2:r.kg,reps2:r.reps}:null}
+        if(k&&f==='kg'){const pv=num(gF(s,'kg',k-1));if(pv)q={kg:fmtV(dropNext(pv,e.name),'kg')}}v=q&&String(q[f]??'')!==''?num(q[f]):Math.max(0,d)}
+      else v=Math.max(0,num(cur)+d);
+      sF(s,f,k,fmtV(v,isK?'kg':'reps'));if(inp)inp.value=gF(s,f,k)}
+    saveWorkout(w);updHead(w,i);if(!s.done)autoSched(i,j,2500);break}
+  case 'dropmore':{if(!e)break;const s=e.sets[j];s.dd=s.dd||[];const l=num(s.dd.length?s.dd[s.dd.length-1].kg:s.kg);s.dd.push({kg:l?fmtV(dropNext(l,e.name),'kg'):'',reps:''});
+    if(s.done){s.done=false;restStop()}saveWorkout(w);rerender();break}
+  case 'dropdel':{if(!e)break;const s=e.sets[j],k=+b.dataset.k;if(s.dd&&k>0){s.dd.splice(k-1,1);saveWorkout(w);rerender();if(!s.done)autoSched(i,j,300)}break}
   case 'setok':{if(!e)break;const s=e.sets[j];
     if(s.done){s.done=false;saveWorkout(w);rerender();break}
-    const q=qOf(w,e)[j];if(q){if(String(s.kg??'')==='')s.kg=q.kg||'';if(String(s.reps??'')==='')s.reps=q.reps||''}
+    bwFill(e,s);const q=qOf(w,e)[j];if(q){if(String(s.kg??'')==='')s.kg=q.kg||'';if(String(s.reps??'')==='')s.reps=q.reps||''}
     if(s.ss){const r=ssRec(w,s.ss);if(r){if(String(s.kg2??'')==='')s.kg2=r.kg;if(String(s.reps2??'')==='')s.reps2=r.reps}}
     if(!hasVal(s)){toast('Vul eerst gewicht en reps in');break}
     setDone(w,i,j);break}
   case 'fillall':{if(!e)break;const qs=qOf(w,e);e.sets.forEach((s,j2)=>{const q=qs[j2];if(q&&!hasVal(s)){s.kg=q.kg||'';s.reps=q.reps||''}});saveWorkout(w);rerender();toast('Sets ingevuld. Tik op ✓ Klaar na elke set, of pas gewicht of reps aan.');break}
   case 'addset':{if(!e)break;const l=e.sets.filter(s=>!s.drop&&!s.warm).pop()||{};e.sets.push({kg:l.kg??'',reps:l.reps??''});saveWorkout(w);rerender();break}
-  case 'dropset':{if(!e)break;e.sets.push({kg:'',reps:'',drop:true});const r=dropRec(w,e,e.sets.length-1);if(r)e.sets[e.sets.length-1].kg=fmtV(r.kg,'kg');saveWorkout(w);rerender();toast(r?'Drop set: '+fmtV(r.kg,'kg')+' kg, zo veel mogelijk reps':'Drop set: ± 20% lichter, zo veel mogelijk reps');break}
+  case 'dropset':{if(!e)break;const s={kg:'',reps:'',drop:true,dd:[{kg:'',reps:''},{kg:'',reps:''}]};e.sets.push(s);const r=dropRec(w,e,e.sets.length-1);
+    if(r){let b=r.kg;s.kg=fmtV(b,'kg');s.dd.forEach(d=>{b=dropNext(b,e.name);d.kg=fmtV(b,'kg')})}
+    saveWorkout(w);rerender();toast('Drop set: 3 gewichten na elkaar tot falen, zonder rust');break}
   case 'ssadd':if(e)ssSheet(i);break;
   case 'ssok':ssAdd(i,b.dataset.n);break;
   case 'ssany':picker({mode:'ss',i});break;
@@ -2102,7 +2152,8 @@ document.addEventListener('input',ev=>{const t=ev.target;
   if(t.dataset.p){S.profile[t.dataset.p]=t.value;saveProfile();calc();return}
   const w=curW();if(!w)return;
   if(t.dataset.w==='name'){w.name=t.value;saveWorkout(w);return}
-  if(t.dataset.s){const i=+t.dataset.i,s=w.ex[i]&&w.ex[i].sets[+t.dataset.j];if(!s)return;s[t.dataset.s]=t.value.replace(/[^\d.,]/g,'');saveWorkout(w);updHead(w,i)}});
+  if(t.dataset.s){const i=+t.dataset.i,s=w.ex[i]&&w.ex[i].sets[+t.dataset.j];if(!s)return;const f=t.dataset.s,v=t.value.replace(/[^\d.,]/g,'');
+    if(f==='xk'){const bw=num(s.bw)||bwNow();s.bw=bw;s.kg=v===''?'':fmtV(bw+num(v),'kg')}else sF(s,f,+t.dataset.k||0,v);saveWorkout(w);updHead(w,i)}});
 /* bij tikken in een getalveld de oude waarde selecteren, zodat je meteen kan overtypen */
 document.addEventListener('focusout',ev=>{const t=ev.target;if(t.dataset&&t.dataset.s&&t.dataset.i!=null)autoSched(+t.dataset.i,+t.dataset.j,700)});
 document.addEventListener('focusin',ev=>{const t=ev.target;if(t.dataset&&(t.dataset.s||t.id==='bin'||t.id==='plkg'))setTimeout(()=>{try{t.select();t.setSelectionRange(0,t.value.length)}catch(e){}},0)});
@@ -2144,7 +2195,7 @@ if(!location.hash&&todayWs().some(w=>!w.end))history.replaceState(null,'','#acti
 view();
 if(!S.cfg.onb&&!S.workouts.length&&!S.profile.age&&!S.profile.name)onbStart();else setTimeout(wkMotiv,700);
 /* automatisch bijwerken: haal de nieuwste versie op (cache omzeild); verschilt APPV, herlaad met ?v=<nieuw> zodat ook de CDN-cache vers is */
-const APPV='2026-12-10i';
+const APPV='2026-12-10j';
 function chkUpd(){if(location.protocol!=='https:'||!navigator.onLine)return;
   fetch(location.pathname+'?u='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const APPV='([^']+)'/);if(!m||m[1]===APPV)return;
     if(sessionStorage.getItem('mygym-upd')===m[1])return;sessionStorage.setItem('mygym-upd',m[1]);cache();location.replace(location.pathname+'?v='+encodeURIComponent(m[1])+location.hash)}).catch(()=>{})}
