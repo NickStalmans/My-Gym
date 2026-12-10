@@ -494,6 +494,41 @@ a.btn.full{display:flex;align-items:center;justify-content:center;width:100%;tex
 .ffld input{width:100%;font-size:16px;padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--card2);color:var(--ink)}
 .qr{width:100%;min-height:220px;border-radius:20px;overflow:hidden;background:#000;margin-bottom:8px}.qr video{width:100%!important;border-radius:20px}
 .nav a{font-size:10.5px}
+/* andere dag op vaste workouts */
+.qkw{display:grid;grid-template-columns:1fr 76px;gap:8px}
+.qkd{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:1px solid var(--line);background:var(--card);color:var(--acct);border-radius:24px;min-height:72px;cursor:pointer;font:600 12px Barlow,sans-serif;box-shadow:var(--sh),inset 0 1px 0 rgba(255,255,255,.04);transition:transform .15s var(--ease)}
+.qkd svg{width:24px;height:24px}.qkd:active{transform:scale(.95)}
+/* set-types */
+.stag{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#fff;background:var(--grad);border-radius:8px;padding:2px 8px;margin-bottom:4px}
+.seth b{display:block}
+.setc.ss{border-left:4px solid var(--acc)}
+.ssn{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:6px 0 6px;font-weight:700}.ssn i{font-style:normal;display:grid;place-items:center;width:24px;height:24px;border-radius:8px;background:var(--accs);color:var(--acct);font-size:13px}
+.ssn small{width:100%;font-weight:500;color:var(--acct);font-size:13px;padding-left:32px;margin-top:-4px}
+.drec{background:var(--accs);color:var(--acct);border-radius:12px;padding:8px 10px;font-size:14px;margin:0 0 8px}
+.addl{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:4px 2px 6px}
+.addrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.adb{border:1.5px dashed var(--line);background:var(--field);color:var(--ink);border-radius:16px;min-height:60px;padding:8px 4px;cursor:pointer;transition:transform .15s var(--ease),border-color .2s}
+.adb b{display:block;font-size:15px;color:var(--acct)}.adb small{display:block;font-size:11.5px;color:var(--mute);margin-top:2px}.adb:active{transform:scale(.95);border-color:var(--acc)}
+/* weekbalk volume */
+.wkb{margin-top:12px}.wkb .mbh{display:flex;justify-content:space-between;font-size:14px;margin-bottom:5px}.wkb .mbh span{color:var(--mute)}
+.wkb .mtr{height:8px;border-radius:8px;background:var(--line);overflow:hidden}.wkb .mtr i{display:block;height:100%;border-radius:8px;background:var(--grad);transition:width .8s var(--ease2)}
+/* viering */
+.cel{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:24px;background:rgba(8,10,14,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.cel[hidden]{display:none}
+.celc{position:relative;width:100%;max-width:380px;background:var(--card);border-radius:30px;padding:28px 20px 20px;text-align:center;box-shadow:0 30px 80px -20px rgba(255,106,43,.55),inset 0 1px 0 rgba(255,255,255,.06)}
+.cel.on .celc{animation:celin .6s var(--ease) both}
+.celi{width:88px;height:88px;margin:-70px auto 12px;border-radius:28px;background:var(--grad);display:grid;place-items:center;box-shadow:0 16px 40px -8px rgba(255,106,43,.8)}
+.celi svg{width:50px;height:50px}.cel.on .celi{animation:celpop .8s .15s var(--ease) both,celglow 1.6s .9s ease-in-out infinite}
+.celc h3{margin:6px 0 2px;font-size:26px}.celb{display:block;font-size:52px;line-height:1.05;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;margin:4px 0}
+.celc .sub{margin:6px 0 16px}
+.cf{position:absolute;inset:0;pointer-events:none;overflow:visible}
+.cf i{position:absolute;width:9px;height:14px;border-radius:3px;background:var(--c);opacity:0}
+.cel.on .cf i{animation:cff var(--d) cubic-bezier(.15,.7,.3,1) .1s forwards}
+@keyframes cff{0%{opacity:1;transform:translate(0,0) rotate(0)}70%{opacity:1}100%{opacity:0;transform:translate(var(--x),calc(var(--y) + 420px)) rotate(var(--r))}}
+@keyframes celin{from{opacity:0;transform:translateY(40px) scale(.85)}}
+@keyframes celpop{0%{transform:scale(0) rotate(-30deg)}60%{transform:scale(1.18) rotate(8deg)}100%{transform:scale(1) rotate(0)}}
+@keyframes celglow{50%{box-shadow:0 16px 60px -4px rgba(255,140,60,1)}}
+@media (prefers-reduced-motion:reduce){.cf{display:none}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 
@@ -738,7 +773,8 @@ function homeHTML(){const ph=phaseOf(),wk=weekStart(Date.now()),wk0=dstr(new Dat
   let h=`<section class="hero"><div class="hrow"><div><h2>${greet()}${S.profile.name?', '+esc(S.profile.name):''}</h2></div>${st?`<span class="streak">${FLAME}${st} ${st===1?'week':'weken'}</span>`:''}</div>
    ${ph?`<button class="cyc" data-act="nav" data-h="#meer"><div class="ring">${ringSVG(ph.wk/ph.L)}<div><b>${ph.wk}</b><small>VAN ${ph.L}</small></div></div><div><b>${ph.n}</b><span>${esc(ph.tip)}</span></div></button>`:'<div style="height:14px"></div>'}
    <div class="wkd">${days.map((d,k)=>`<span class="${has.has(d)?'on':''}${d===today()?' now':''}">${['ma','di','wo','do','vr','za','zo'][k]}</span>`).join('')}</div>
-   <p class="wkt">${cnt} van ${tg} trainingen deze week</p></section>`;
+   <p class="wkt">${cnt} van ${tg} trainingen deze week</p>${(()=>{const B=wkSum(weekStart(wk-3*864e5),wk);if(!B.v)return '';const A=wkSum(wk,wk+7*864e5),pc=Math.min(100,A.v/B.v*100);
+    return `<div class="wkb"><div class="mbh"><span>${A.v>B.v?'Vorige week verslagen!':'Versla vorige week'}</span><b>${fmtN(A.v)} / ${fmtN(B.v)} kg</b></div><div class="mtr"><i style="width:${pc}%"></i></div></div>`})()}</section>`;
   const tw=todayWs().filter(w=>!w.end),fin=todayWs().filter(w=>w.end&&nSets(w));
   if(fin.length&&!tw.length)h+=`<section class="card rec done"><span class="tag">Vandaag gedaan ✓</span><h3>${esc(fin.map(w=>w.name).join(' + '))}</h3><p class="sub">${fin.reduce((a,w)=>a+nSets(w),0)} sets · ${fmtN(fin.reduce((a,w)=>a+vol(w),0))} kg volume. Goed bezig!</p>
     <div class="btns2"><button class="btn pri" data-act="pcal" data-d="${today()}">Bekijk in kalender</button><button class="btn ghost" data-act="nav" data-h="#actief/${esc(fin[0].id)}">Aanpassen</button></div></section>`;
@@ -758,8 +794,9 @@ const QK=[['Push','Push A','Borst, schouders, triceps','#ff7a3d,#ff3d74','<path 
  ['Lower','Lower A','Benen, billen, kuiten','#06b6d4,#3b82f6','<path d="M5 17c0-4 1.5-9 3.5-12H12v6.5c2.5 1 6.5 1.2 7.5 3.5.4 1 .5 2 .5 3H5z"/><path d="M5 20h15"/>']];
 const qkTpl=k=>S.templates.find(t=>t.name.toLowerCase()===k.toLowerCase())||S.templates.find(t=>t.name.toLowerCase().startsWith(k.toLowerCase()+' '));
 function qkHTML(){return `<h2 class="sec">Andere trainingen</h2><div class="qks">${QK.map(([k,,sub,c,ic])=>{const t=qkTpl(k),l=t&&lastOf(t);
-  return `<button class="qk" data-act="qk" data-k="${k}"><span class="qki" style="background:linear-gradient(135deg,${c})"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${ic}</svg></span>
-   <span class="qkt"><b>${k}</b><small>${sub}${l?' · laatst '+esc(fmtDate(l.start)):''}</small></span><span class="chev">›</span></button>`}).join('')}</div>`}
+  return `<div class="qkw"><button class="qk" data-act="qk" data-k="${k}"><span class="qki" style="background:linear-gradient(135deg,${c})"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${ic}</svg></span>
+   <span class="qkt"><b>${k}</b><small>${sub}${l?' · laatst '+esc(fmtDate(l.start)):''}</small></span></button>
+   <button class="qkd" data-act="qkdates" data-k="${k}" aria-label="${k} op een andere dag invullen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4M12 13v4M10 15h4"/></svg><span>Andere dag</span></button></div>`}).join('')}</div><p class="note" style="margin:8px 4px 0">Workout vergeten in te vullen? Tik op <b>Andere dag</b> en kies de dag waarop je hem deed.</p>`}
 /* aanbeveling volgens weekdag: ma Push, di Pull, wo Legs, do Upper, vr Lower; weekend: eerste die deze week nog niet gedaan is */
 const WKD={1:'Push',2:'Pull',3:'Legs',4:'Upper',5:'Lower'};
 function dayRec(){const d=new Date().getDay();if(WKD[d])return{k:WKD[d]};const wk=weekStart(Date.now()),done=new Set(doneWs().filter(w=>w.start>=wk).map(w=>w.name.toLowerCase().split(' ')[0]));
@@ -770,16 +807,59 @@ function qkGo(k){const t=qkEnsure(k);if(!t)return;
   checkin({t:t.id,day:today()})}
 const lastHTML=()=>`<h2 class="sec">Laatste workouts</h2>${S.workouts.length?S.workouts.slice(0,10).map(wrowHTML).join(''):'<p class="empty">Nog geen workouts. Start een workout om te beginnen.</p>'}`;
 
+/* ---------- viering: record, vorige week verslagen, nieuwe week ---------- */
+const TROPHY='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4.5a2.5 2.5 0 0 0 2.5 4M17 6h2.5a2.5 2.5 0 0 1-2.5 4"/><path d="M12 14v3M8.5 20h7l-.8-3H9.3z"/></svg>';
+function celebrate(o){let el=$('#cel');if(!el){el=document.createElement('div');el.id='cel';el.className='cel';document.body.appendChild(el)}
+  const cf=Array.from({length:44},(_,k)=>`<i style="--x:${(Math.random()*2-1)*170}px;--y:${-120-Math.random()*260}px;--r:${Math.round(Math.random()*720-360)}deg;--d:${(.9+Math.random()*.9).toFixed(2)}s;--c:${['#ffa54d','#ff6a2b','#f0501a','#ffd29a','#fff'][k%5]};left:50%;top:42%"></i>`).join('');
+  el.innerHTML=`<div class="celc" role="dialog" aria-label="${esc(o.t)}"><div class="cf" aria-hidden="true">${cf}</div><div class="celi">${o.ic||TROPHY}</div><span class="tag">${esc(o.t)}</span>${o.n?`<h3>${esc(o.n)}</h3>`:''}${o.big?`<b class="num celb">${esc(o.big)}</b>`:''}${o.sub?`<p class="sub">${esc(o.sub)}</p>`:''}${o.html||''}<button class="btn pri big full" data-act="celx">${esc(o.btn||'Top, ga zo door!')}</button></div>`;
+  el.hidden=false;el.classList.remove('on');void el.offsetWidth;el.classList.add('on');try{navigator.vibrate&&navigator.vibrate([40,60,120])}catch(e){}
+  clearTimeout(celebrate.t);if(!o.stay)celebrate.t=setTimeout(celClose,4500)}
+function celClose(){const el=$('#cel');if(el){el.hidden=true;el.classList.remove('on')}clearTimeout(celebrate.t)}
+const wkSum=(a,b)=>{const x=doneWs().filter(w=>w.start>=a&&w.start<b);return{n:x.length,s:x.reduce((t,w)=>t+nSets(w),0),v:Math.round(x.reduce((t,w)=>t+vol(w),0))}};
+function wkBeatChk(){const wk=weekStart(Date.now()),B=wkSum(weekStart(wk-3*864e5),wk);if(!B.v||S.cfg.wkBeat===wk)return;const A=wkSum(wk,wk+7*864e5);if(A.v<=B.v)return;
+  S.cfg.wkBeat=wk;saveCfg();celebrate({t:'Vorige week verslagen!',big:fmtN(A.v)+' kg',sub:'Je hebt deze week al meer volume getild dan heel vorige week ('+fmtN(B.v)+' kg). Alles wat je nu nog doet is winst.'})}
+function wkMotiv(){const wk=weekStart(Date.now());if(S.cfg.wkSeen===wk)return;const first=!S.cfg.wkSeen;S.cfg.wkSeen=wk;saveCfg();if(first||!doneWs().length)return;
+  const pw=weekStart(wk-3*864e5),B=wkSum(pw,wk),prs=prEvents().filter(p=>p.t>=pw&&p.t<wk).length,tg=weekTarget();
+  const msg=B.n?`Vorige week deed je ${B.n} training${B.n===1?'':'en'}. Kun je er deze week ${B.n>=tg?'weer '+B.n:B.n+1} doen en meer dan ${fmtN(B.v)} kg tillen?`:`Vorige week trainde je niet. Geen probleem: elke week is een nieuwe kans. Doel deze week: ${tg} trainingen.`;
+  celebrate({t:'Nieuwe week',n:'Maak deze week beter dan de vorige',ic:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3 5 13h6l-1 8 8-10h-6z"/></svg>',
+   html:`${B.n?`<div class="rtiles" style="grid-template-columns:repeat(3,minmax(0,1fr));margin:12px 0"><div class="rt"><b class="num" style="font-size:28px">${B.n}</b><span>trainingen</span></div><div class="rt"><b class="num" style="font-size:28px">${fmtN(B.v)}</b><span>kg volume</span></div><div class="rt"><b class="num" style="font-size:28px">${prs}</b><span>records</span></div></div>`:''}<p class="sub">${esc(msg)}</p>`,btn:'Let’s go!',stay:1})}
+
 /* ---------- logger: alle oefeningen van een workout, één tegelijk open ---------- */
 function sumOf(w,e){const t=setsTxt(e.sets);if(t)return t;const p=prevOf(w,e);return p?'Vorige keer ('+fmtDate(p.h.w.start)+'): '+setsTxt(p.ps):'Nog niet ingevuld'}
-function qOf(w,e){const sg=suggOf(w,e),p=prevOf(w,e);return e.sets.map((s,j)=>s.drop?null:sg?{kg:fmtV(sg.kg,'kg'),reps:String(sg.reps)}:p?(p.ps[j]||p.ps[p.ps.length-1]):null)}
-function setHTML(s,i,j,q,rx,k){return `<div class="setc${s.done?' done':''}${s.drop?' drop':''}"><div class="seth"><div><b>${s.drop?'Drop set':'Set '+k}</b>${s.drop?'<small>zo veel mogelijk reps</small>':`<small>doel ${rx.lo}–${rx.hi}</small>`}</div><div class="sact">
+/* drop set: advies 20% lichter dan de set ervoor (bij een tweede drop opnieuw 20%) */
+function dropRec(w,e,j){let b=0;const sg=w&&suggOf(w,e),p=w&&prevOf(w,e);
+  for(let k=j-1;k>=0&&!b;k--){const x=e.sets[k];b=num(x.kg);if(!b&&!x.drop)b=sg?num(sg.kg):p?num((p.ps[k]||p.ps[p.ps.length-1]).kg):0;if(!b&&x.drop){const r=dropRec(w,e,k);b=r?r.kg:0}}
+  if(!b)return null;const st=stepOf(e.name);let kg=rnd(b*.8,st);if(kg>=b)kg=Math.max(0,b-st);return{kg,b,pct:Math.round((1-kg/b)*100)}}
+/* superset: advies voor de tweede oefening uit vandaag of de vorige keer */
+function ssRec(w,name){const t=w.ex.find(x=>x.name===name&&filled(x.sets).length);if(t){const l=filled(t.sets).filter(x=>!x.drop).pop();if(l)return{kg:String(l.kg||''),reps:String(l.reps||''),src:'vandaag'}}
+  for(const x of w.ex)for(const y of x.sets)if(y.ss===name&&String(y.kg2??'')!=='')return{kg:String(y.kg2),reps:String(y.reps2||''),src:'vandaag'};
+  const h=lastHit(name,w.start,w.id);if(h){const l=filled(h.e.sets).filter(x=>!x.drop).pop();if(l)return{kg:String(l.kg||''),reps:String(l.reps||''),src:'vorige keer'}}
+  for(const x of S.workouts){if(x.id===w.id)continue;for(const e of x.ex)for(const y of e.sets)if(y.ss===name&&String(y.kg2??'')!=='')return{kg:String(y.kg2),reps:String(y.reps2||''),src:'vorige keer'}}
+  return null}
+function ssSheet(i){const w=curW(),e=w&&w.ex[i];if(!e)return;const others=w.ex.filter(x=>x.name!==e.name).map(x=>x.name);
+  openSheet(`<span class="tag">Superset</span><h3>Met welke oefening?</h3><p class="sub">Je doet een set ${esc(e.name)} en meteen daarna, zonder rust, een set van de tweede oefening. Pas daarna rust je.</p>
+   ${others.length?`<p class="lbl">Uit deze workout</p>${others.map(n=>{const r=ssRec(w,n);return `<button class="opt" data-act="ssok" data-i="${i}" data-n="${esc(n)}"><b>${esc(n)}</b><small>${r?'advies '+esc(r.kg)+' kg × '+esc(r.reps)+' ('+r.src+')':'nog niet gedaan'}</small></button>`}).join('')}`:''}
+   <button class="btn ghost full" data-act="ssany" data-i="${i}" style="margin-top:8px">Andere oefening zoeken</button>`)}
+function ssAdd(i,name){const w=curW(),e=w&&w.ex[i];if(!e)return;const l=e.sets.filter(x=>!x.drop).pop()||{};
+  e.sets.push({kg:l.kg??'',reps:l.reps??'',ss:name,kg2:'',reps2:''});PK=null;saveWorkout(w);closeSheet();rerender();toast('Superset met '+name+' toegevoegd')}
+function qOf(w,e){const sg=suggOf(w,e),p=prevOf(w,e);return e.sets.map((s,j)=>s.drop?(()=>{const r=dropRec(w,e,j);return r?{kg:fmtV(r.kg,'kg'),reps:''}:null})():sg?{kg:fmtV(sg.kg,'kg'),reps:String(sg.reps)}:p?(p.ps[j]||p.ps[p.ps.length-1]):null)}
+function stpHTML(s,i,j,q,f,lbl){const kg=f.startsWith('kg');return `<div class="stp"><span>${lbl}</span><div class="sbox">
+    <button class="pm" data-act="step" data-f="${f}" data-i="${i}" data-j="${j}" data-d="-1" aria-label="${kg?'Minder gewicht':'Minder reps'} set ${j+1}">−</button>
+    <input inputmode="${kg?'decimal':'numeric'}" enterkeyhint="done" data-s="${f}" data-i="${i}" data-j="${j}" value="${esc(s[f]??'')}" placeholder="${esc(q&&q[f]||'0')}" aria-label="${kg?'Gewicht':'Reps'} set ${j+1}">
+    <button class="pm" data-act="step" data-f="${f}" data-i="${i}" data-j="${j}" data-d="1" aria-label="${kg?'Meer gewicht':'Meer reps'} set ${j+1}">+</button></div></div>`}
+function setHTML(s,i,j,q,rx,k,e,w){
+  if(s.ss){const r=ssRec(w,s.ss),q2=r?{kg2:r.kg,reps2:r.reps}:null;
+    return `<div class="setc ss${s.done?' done':''}"><div class="seth"><div><span class="stag">Superset</span><b>Set ${k}</b><small>A en B na elkaar, rust pas na B</small></div><div class="sact">
+   <button class="xs" data-act="delset" data-i="${i}" data-j="${j}" aria-label="Superset verwijderen">✕</button>
+   <button class="ck" data-act="setok" data-i="${i}" data-j="${j}" aria-label="Superset klaar">✓ ${s.done?'Gedaan':'Klaar'}</button></div></div>
+   <p class="ssn"><i>A</i>${esc(e.name)}</p><div class="stp2">${stpHTML(s,i,j,q,'kg','Gewicht (kg)')}${stpHTML(s,i,j,q,'reps','Reps')}</div>
+   <p class="ssn"><i>B</i>${esc(s.ss)}${r?`<small>advies ${esc(r.kg)} kg × ${esc(r.reps)} (${r.src})</small>`:''}</p><div class="stp2">${stpHTML(s,i,j,q2,'kg2','Gewicht (kg)')}${stpHTML(s,i,j,q2,'reps2','Reps')}</div></div>`}
+  const dr=s.drop?dropRec(w,e,j):null;
+  return `<div class="setc${s.done?' done':''}${s.drop?' drop':''}"><div class="seth"><div>${s.drop?'<span class="stag">Drop set</span>':''}<b>${s.drop?'Lichter verder':'Set '+k}</b>${s.drop?'<small>meteen, zo veel mogelijk reps</small>':`<small>doel ${rx.lo}–${rx.hi}</small>`}</div><div class="sact">
    <button class="xs" data-act="delset" data-i="${i}" data-j="${j}" aria-label="Set ${j+1} verwijderen">✕</button>
    <button class="ck" data-act="setok" data-i="${i}" data-j="${j}" aria-label="Set ${j+1} klaar${q?' (lege velden krijgen de voorgestelde waarde)':''}">✓ ${s.done?'Gedaan':'Klaar'}</button></div></div>
-   <div class="stp2">${['kg','reps'].map(f=>`<div class="stp"><span>${f==='kg'?'Gewicht (kg)':'Reps'}</span><div class="sbox">
-    <button class="pm" data-act="step" data-f="${f}" data-i="${i}" data-j="${j}" data-d="-1" aria-label="${f==='kg'?'Minder gewicht':'Minder reps'} set ${j+1}">−</button>
-    <input inputmode="${f==='kg'?'decimal':'numeric'}" enterkeyhint="done" data-s="${f}" data-i="${i}" data-j="${j}" value="${esc(s[f])}" placeholder="${esc(q&&q[f]||'0')}" aria-label="${f==='kg'?'Gewicht':'Reps'} set ${j+1}">
-    <button class="pm" data-act="step" data-f="${f}" data-i="${i}" data-j="${j}" data-d="1" aria-label="${f==='kg'?'Meer gewicht':'Meer reps'} set ${j+1}">+</button></div></div>`).join('')}</div></div>`}
+   ${dr?`<p class="drec">Advies: <b>${fmtV(dr.kg,'kg')} kg</b>, ${dr.pct}% lichter dan je set ervoor (${fmtV(dr.b,'kg')} kg)</p>`:''}
+   <div class="stp2">${stpHTML(s,i,j,q,'kg','Gewicht (kg)')}${stpHTML(s,i,j,q,'reps','Reps')}</div></div>`}
 function exCardHTML(w,e,i,open){const t=setsTxt(e.sets),nx=w.ex[i+1];
   const head=`<button class="exhd" data-act="exopen" data-i="${i}" aria-expanded="${open}"><div><b>${esc(e.name)}</b><span class="sum" id="sum-${i}">${esc(sumOf(w,e))}</span></div><span class="chev">›</span></button>`;
   if(!open)return `<section class="exc${t?' ok':''}" id="ex-${i}">${head}</section>`;
@@ -788,10 +868,10 @@ function exCardHTML(w,e,i,open){const t=setsTxt(e.sets),nx=w.ex[i+1];
    <p class="rx">${rx.sets} × ${rx.lo}–${rx.hi} reps · ${rx.rir} · rust ${fmtS(rx.rest)}</p>
    ${p?(t?'<p class="prev">Vorige keer ('+esc(fmtDate(p.h.w.start))+'): '+esc(setsTxt(p.ps))+'</p>':''):'<p class="prev">Eerste keer: kies een gewicht waarmee je ongeveer '+rx.hi+' reps haalt.</p>'}
    ${sg?`<div class="sugg">Vandaag: ${esc(sg.t)}</div>`:''}
-   <div class="tools"><button class="chip sm" data-act="swapsh" data-i="${i}">Wissel</button><button class="chip sm" data-act="warm" data-i="${i}">Opwarmen</button><button class="chip sm" data-act="plates" data-i="${i}">Schijven</button><button class="chip sm" data-act="dropset" data-i="${i}">+ Drop set</button><button class="chip sm" data-act="later" data-i="${i}">Bezet? Later doen</button></div>
+   <div class="tools"><button class="chip sm" data-act="swapsh" data-i="${i}">Wissel</button><button class="chip sm" data-act="warm" data-i="${i}">Opwarmen</button><button class="chip sm" data-act="plates" data-i="${i}">Schijven</button><button class="chip sm" data-act="later" data-i="${i}">Bezet? Later doen</button></div>
    ${qs.some((q,j)=>q&&!filled([e.sets[j]]).length)?`<button class="btn small full" data-act="fillall" data-i="${i}" style="margin-bottom:10px">Alle sets invullen zoals ${sg?'voorgesteld':'vorige keer'}</button>`:''}
-   ${e.sets.map((s,j)=>setHTML(s,i,j,qs[j],rx,s.drop?k:++k)).join('')}
-   <button class="btn small setadd full" data-act="addset" data-i="${i}">+ Set toevoegen</button>
+   ${e.sets.map((s,j)=>setHTML(s,i,j,qs[j],rx,s.drop?k:++k,e,w)).join('')}
+   <p class="addl">Set toevoegen</p><div class="addrow"><button class="adb" data-act="addset" data-i="${i}"><b>+ Set</b><small>gewone set</small></button><button class="adb" data-act="dropset" data-i="${i}"><b>+ Drop set</b><small>lichter, geen rust</small></button><button class="adb" data-act="ssadd" data-i="${i}"><b>+ Superset</b><small>met 2e oefening</small></button></div>
    <div class="exfoot"><button class="icon" data-act="delex" data-i="${i}" aria-label="${esc(e.name)} uit deze workout verwijderen">${BIN}</button>
    ${nx?`<button class="btn pri" data-act="exnext" data-i="${i}">Volgende: ${esc(nx.name)} ›</button>`:`<button class="btn pri" data-act="finish">Workout afronden</button>`}</div></div></section>`}
 const progTxt=w=>{const n=w.ex.reduce((a,e)=>a+e.sets.length,0),d=w.ex.reduce((a,e)=>a+e.sets.filter(s=>s.done||filled([s]).length).length,0);return{n,d,t:`${d} van ${n} sets ingevuld`}};
@@ -1019,7 +1099,7 @@ function qzApply(){const a=QZ.a,plan=QZ.plan;
   saveTemplates();saveProfile();saveCfg();QZ=null;closeSheet();go('#workout');toast('Je schema staat klaar. Week 1 van je seizoen start nu.')}
 
 /* oefening toevoegen aan de geopende workout (of wisselen) */
-function addEx(name){if(PK&&PK.mode==='swap')return doSwap(PK.i,name);const w=curW();if(!w)return;w.ex.push({name,sets:newSets(name,w)});
+function addEx(name){if(PK&&PK.mode==='swap')return doSwap(PK.i,name);if(PK&&PK.mode==='ss')return ssAdd(PK.i,name);const w=curW();if(!w)return;w.ex.push({name,sets:newSets(name,w)});
   OPEN[w.id]=w.ex.length-1;saveWorkout(w);closeSheet();rerender();scrollToEx(w.ex.length-1)}
 
 /* ---------- voortgang ---------- */
@@ -1537,7 +1617,7 @@ function pickList(q){q=q.toLowerCase().trim();const cn=customNames();
   const groups=Object.entries(cn.length?{'Eigen oefeningen':cn,...LIB}:LIB).map(([g,l])=>[g,l.filter(n=>n.toLowerCase().includes(q))]).filter(([,l])=>l.length);
   $('#plist').innerHTML=(q?`<button class="opt" data-act="addex" data-n="${esc($('#srch').value.trim())}"><b>+ "${esc($('#srch').value.trim())}" als nieuwe oefening</b></button>`:'')
    +groups.map(([g,l])=>`<div class="grp">${esc(g)}</div>`+l.map(n=>`<button class="opt" data-act="addex" data-n="${esc(n)}">${esc(n)}</button>`).join('')).join('')}
-function picker(mode){const keep=mode;openSheet(`<h3>${mode?'Andere oefening':'Oefening toevoegen'}</h3><input class="srch" id="srch" placeholder="Zoek of typ een nieuwe oefening" autocomplete="off"><div id="plist"></div><button class="btn ghost full" data-act="close" style="margin-top:12px">Sluiten</button>`);PK=keep||null;pickList('')}
+function picker(mode){const keep=mode;openSheet(`<h3>${mode&&mode.mode==='ss'?'Superset met…':mode?'Andere oefening':'Oefening toevoegen'}</h3><input class="srch" id="srch" placeholder="Zoek of typ een nieuwe oefening" autocomplete="off"><div id="plist"></div><button class="btn ghost full" data-act="close" style="margin-top:12px">Sluiten</button>`);PK=keep||null;pickList('')}
 
 /* ---------- events ---------- */
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');if(!b){if(ev.target.id==='ov')closeSheet();return}
@@ -1614,22 +1694,28 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');i
   case 'exopen':if(!w)break;OPEN[w.id]=OPEN[w.id]===i?-1:i;rerender();duoPush();if(OPEN[w.id]===i)scrollToEx(i);break;
   case 'exnext':if(!w)break;OPEN[w.id]=i+1;rerender();duoPush();scrollToEx(i+1);break;
   case 'finish':finish(w);break;
-  case 'step':{if(!e)break;const f=b.dataset.f,s=e.sets[j],d=+b.dataset.d*(f==='kg'?stepOf(e.name):1);let v;
-    if(String(s[f]??'')===''){const q=qOf(w,e)[j];v=q&&String(q[f]??'')!==''?num(q[f]):Math.max(0,d)}
+  case 'step':{if(!e)break;const f=b.dataset.f,s=e.sets[j],isK=f.startsWith('kg'),d=+b.dataset.d*(isK?stepOf(f==='kg2'?s.ss:e.name):1);let v;
+    if(String(s[f]??'')===''){let q=qOf(w,e)[j];if(f==='kg2'||f==='reps2'){const r=ssRec(w,s.ss);q=r?{kg2:r.kg,reps2:r.reps}:null}v=q&&String(q[f]??'')!==''?num(q[f]):Math.max(0,d)}
     else v=Math.max(0,num(s[f])+d);
-    s[f]=fmtV(v,f);const inp=document.querySelector(`input[data-s="${f}"][data-i="${i}"][data-j="${j}"]`);if(inp)inp.value=s[f];saveWorkout(w);updHead(w,i);break}
+    s[f]=fmtV(v,isK?'kg':'reps');const inp=document.querySelector(`input[data-s="${f}"][data-i="${i}"][data-j="${j}"]`);if(inp)inp.value=s[f];saveWorkout(w);updHead(w,i);break}
   case 'setok':{if(!e)break;const s=e.sets[j];
     if(s.done){s.done=false;saveWorkout(w);rerender();break}
     const q=qOf(w,e)[j];if(q){if(String(s.kg??'')==='')s.kg=q.kg||'';if(String(s.reps??'')==='')s.reps=q.reps||''}
+    if(s.ss){const r=ssRec(w,s.ss);if(r){if(String(s.kg2??'')==='')s.kg2=r.kg;if(String(s.reps2??'')==='')s.reps2=r.reps}}
     if(!filled([s]).length){toast('Vul eerst gewicht en reps in');break}
     s.done=true;saveWorkout(w);
-    const bb=bestBefore(e.name,w),kg=num(s.kg);if(!s.drop&&bb>0&&kg>bb&&!e.sets.some((x,k)=>k!==j&&x.done&&num(x.kg)>=kg))toast('Nieuw record op '+e.name+': '+fmtV(kg,'kg')+' kg!');
+    const bb=bestBefore(e.name,w),kg=num(s.kg);let cel=false;if(!s.drop&&bb>0&&kg>bb&&!e.sets.some((x,k)=>k!==j&&x.done&&num(x.kg)>=kg)){celebrate({t:'Nieuw record!',n:e.name,big:fmtV(kg,'kg')+' kg',sub:'+'+fmtV(kg-bb,'kg')+' kg op je vorige beste ('+fmtV(bb,'kg')+' kg)'});cel=true}
+    if(!cel)wkBeatChk();
     if(S.cfg.rest){const rx=rxOf(e.name,w);restStart(s.drop?60:rx.rest,nextLabel(w,i,j))}
     if(e.sets.every(x=>x.done)){let n=w.ex.findIndex((x,k)=>k>i&&x.sets.some(y=>!y.done));if(n<0)n=w.ex.findIndex(x=>x.sets.some(y=>!y.done));OPEN[w.id]=n;rerender();if(n>=0)scrollToEx(n)}else rerender();
     break}
   case 'fillall':{if(!e)break;const qs=qOf(w,e);e.sets.forEach((s,j2)=>{const q=qs[j2];if(q&&!filled([s]).length){s.kg=q.kg||'';s.reps=q.reps||''}});saveWorkout(w);rerender();toast('Sets ingevuld. Tik op ✓ Klaar na elke set.');break}
   case 'addset':{if(!e)break;const l=e.sets.filter(s=>!s.drop).pop()||{};e.sets.push({kg:l.kg??'',reps:l.reps??''});saveWorkout(w);rerender();break}
-  case 'dropset':{if(!e)break;const l=filled(e.sets).pop();e.sets.push({kg:l&&num(l.kg)?fmtV(rnd(num(l.kg)*.8,stepOf(e.name)),'kg'):'',reps:'',drop:true});saveWorkout(w);rerender();toast('Drop set: ± 20% lichter, zo veel mogelijk reps');break}
+  case 'dropset':{if(!e)break;e.sets.push({kg:'',reps:'',drop:true});const r=dropRec(w,e,e.sets.length-1);if(r)e.sets[e.sets.length-1].kg=fmtV(r.kg,'kg');saveWorkout(w);rerender();toast(r?'Drop set: '+fmtV(r.kg,'kg')+' kg, zo veel mogelijk reps':'Drop set: ± 20% lichter, zo veel mogelijk reps');break}
+  case 'ssadd':if(e)ssSheet(i);break;
+  case 'ssok':ssAdd(i,b.dataset.n);break;
+  case 'ssany':picker({mode:'ss',i});break;
+  case 'celx':celClose();break;
   case 'later':{if(!e)break;if(i===w.ex.length-1){toast('Dit is al de laatste oefening');break}const x=w.ex.splice(i,1)[0];w.ex.push(x);OPEN[w.id]=i;saveWorkout(w);rerender();scrollToEx(i);toast(x.name+' staat nu achteraan');break}
   case 'swapsh':if(e)swapSheet(i);break;
   case 'swap':doSwap(i,b.dataset.n);break;
@@ -1749,9 +1835,9 @@ if(FB.st!=='off'&&((S.cfg.groups||[]).length||S.cfg.duo))FB.init().then(ok=>{if(
 /* bij openen: is er vandaag een workout, ga dan meteen naar Actief */
 if(!location.hash&&todayWs().some(w=>!w.end))history.replaceState(null,'','#actief');
 view();
-if(!S.cfg.onb&&!S.workouts.length&&!S.profile.age&&!S.profile.name)onbStart();
+if(!S.cfg.onb&&!S.workouts.length&&!S.profile.age&&!S.profile.name)onbStart();else setTimeout(wkMotiv,700);
 /* automatisch bijwerken: haal de nieuwste versie op (cache omzeild); verschilt APPV, herlaad met ?v=<nieuw> zodat ook de CDN-cache vers is */
-const APPV='2026-12-08a';
+const APPV='2026-12-10a';
 function chkUpd(){if(location.protocol!=='https:'||!navigator.onLine)return;
   fetch(location.pathname+'?u='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const APPV='([^']+)'/);if(!m||m[1]===APPV)return;
     if(sessionStorage.getItem('mygym-upd')===m[1])return;sessionStorage.setItem('mygym-upd',m[1]);cache();location.replace(location.pathname+'?v='+encodeURIComponent(m[1])+location.hash)}).catch(()=>{})}
