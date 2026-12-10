@@ -8,6 +8,7 @@
 <title>My Gym</title>
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png?v=2">
 <link rel="icon" type="image/png" href="icon-512.png">
+<link rel="manifest" href="manifest.json">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* My Gym: donker (of licht) thema met een warme gloed bovenaan,
@@ -536,6 +537,28 @@ a.btn.full{display:flex;align-items:center;justify-content:center;width:100%;tex
 .nval input{width:76px;text-align:center;font:700 22px "Barlow Condensed",sans-serif;color:var(--ink);background:var(--field);border:1.5px solid transparent;border-radius:12px;padding:4px 2px;outline:none}
 .nval input:focus{border-color:var(--acc);background:var(--card2)}.nval span{font-size:11px;color:var(--mute);margin-top:2px}
 .setc.warm{border-left:4px solid var(--acct);background:linear-gradient(90deg,var(--accs),transparent 70%),var(--card2)}
+/* uitleg, stilstand, 1RM */
+.tips{margin:6px 0 12px;padding-left:22px}.tips li{margin:0 0 8px;line-height:1.4}.tips li::marker{color:var(--acct);font-weight:700}
+.plat{background:var(--card2);border-left:4px solid var(--acc);border-radius:14px;padding:10px 12px;margin:0 0 10px}.plat b{display:block;color:var(--acct)}.plat span{font-size:14px;color:var(--mute)}
+.e1r{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--card2);border-radius:16px;padding:12px 14px;margin-top:12px}.e1r b{display:block}.e1r span{font-size:13px;color:var(--mute)}.e1r .num{font-size:28px;color:var(--acct);white-space:nowrap}
+/* gemeten verbruik */
+.adapt{display:grid;gap:10px;background:var(--accs);border-radius:18px;padding:12px 14px;margin-top:12px}.adapt b{display:block}.adapt span{font-size:14px;color:var(--mute)}.adapt.on{box-shadow:inset 0 0 0 1.5px rgba(255,106,43,.5)}
+/* water en maaltijden */
+.wglas{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.wglas i{width:22px;height:30px;border-radius:4px 4px 8px 8px;border:2px solid var(--line);background:transparent;transition:background .3s}.wglas i.on{background:var(--grad);border-color:transparent}
+.water .mealh .num{font-size:20px;color:var(--mute)}.water .btn:disabled{opacity:.4}
+.fcopy{display:flex;flex-direction:column;align-items:center;margin-top:8px}.fcopy small{font-weight:500;color:var(--mute);font-size:12px}
+.fmr{display:flex;gap:6px;align-items:center}.fmr .opt{flex:1}
+/* back-up */
+.bkst{background:var(--card2);border-radius:16px;padding:12px 14px;margin:8px 0 10px}.bkst b{display:block}.bkst span{font-size:14px;color:var(--mute)}.bkst.on{background:var(--accs)}.bkst.on b{color:var(--acct)}
+.bkc{font-size:34px;text-align:center;letter-spacing:.08em;background:var(--card2);border-radius:18px;padding:16px 8px;margin:6px 0 14px;user-select:all;-webkit-user-select:all}
+/* foto's vergelijken */
+.phc2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.phc2 img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:16px;display:block;background:var(--card2)}
+.phc2 select{width:100%;margin-top:6px;font-size:16px;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--ink)}
+/* uitdaging */
+.chal .chr{margin-top:10px}.chal .mbh,.chal .chr .mbh{display:flex;justify-content:space-between;font-size:14px;margin-bottom:5px}.chal .mbh span{color:var(--mute)}
+.chal .mtr{height:8px;border-radius:8px;background:var(--line);overflow:hidden}.chal .mtr i{display:block;height:100%;border-radius:8px;background:var(--grad)}
+/* herinneringen */
+.remt{font-size:18px;padding:8px 10px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--ink);min-height:44px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 
@@ -615,13 +638,13 @@ EXL.forEach(([n,g,m,m2,t,st])=>{EXI[n]={n,g,m,m2:m2?m2.split(' '):[],c:t==='c',s
 const DEF={theme:'dark',cycle:{on:true,start:null},rest:true,restC:150,restI:90,sound:true,wake:true,checkin:true,bar:20,steps:{},goalW:'opbouwen',wMin:.25,wMax:.5,badges:null};
 let S={profile:{weights:[]},workouts:[],templates:[],active:null,cfg:{...DEF},custom:[]};
 const LS='setlog-v1';
-try{const r=localStorage.getItem(LS);if(r){const o=JSON.parse(r);S={profile:o.profile||{weights:[]},workouts:o.workouts||[],templates:o.templates||[],active:o.active||null,cfg:{...DEF,...(o.cfg||{})},custom:o.custom||[],food:o.food||{},foods:o.foods||[]}}}catch(e){}
+try{const r=localStorage.getItem(LS);if(r){const o=JSON.parse(r);S={profile:o.profile||{weights:[]},workouts:o.workouts||[],templates:o.templates||[],active:o.active||null,cfg:{...DEF,...(o.cfg||{})},custom:o.custom||[],food:o.food||{},foods:o.foods||[],meals:o.meals||[],water:o.water||{}}}}catch(e){}
 function fixS(){if(!S.profile||typeof S.profile!=='object')S.profile={};if(!Array.isArray(S.profile.weights))S.profile.weights=[];if(!Array.isArray(S.profile.waists))S.profile.waists=[];
   if(!S.cfg||typeof S.cfg!=='object')S.cfg={...DEF};
   if(!S.cfg.cycle||typeof S.cfg.cycle!=='object')S.cfg.cycle={on:true,start:null};
   if(!S.cfg.cycle.start)S.cfg.cycle.start=dstr(new Date(weekStart(Date.now())));
   if(!S.cfg.steps||typeof S.cfg.steps!=='object')S.cfg.steps={};
-  if(!Array.isArray(S.custom))S.custom=[];if(!S.food||typeof S.food!=='object')S.food={};if(!Array.isArray(S.foods))S.foods=[];
+  if(!Array.isArray(S.custom))S.custom=[];if(!S.food||typeof S.food!=='object')S.food={};if(!Array.isArray(S.foods))S.foods=[];if(!Array.isArray(S.meals))S.meals=[];if(!S.water||typeof S.water!=='object')S.water={};
   S.workouts.forEach(w=>{if(!Array.isArray(w.ex))w.ex=[];w.ex.forEach(e=>{if(!Array.isArray(e.sets))e.sets=[]})})}
 fixS();
 const filled=sets=>(sets||[]).filter(s=>!s.warm&&(String(s.kg??'')!==''||String(s.reps??'')!==''));
@@ -636,7 +659,7 @@ const OPEN={}; /* per workout: index van de opengeklapte oefening (-1 = alles di
 let calSel=today(),calM=new Date(new Date().getFullYear(),new Date().getMonth(),1);
 
 /* ---------- opslag: lokaal (+ claude.ai-account indien beschikbaar) ---------- */
-function cache(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
+function cache(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}bkSoon()}
 cache();
 const pend={},busy={},tmr={};
 function put(key,data,delay){if(!db)return;pend[key]=data;clearTimeout(tmr[key]);tmr[key]=setTimeout(()=>flush(key),delay||0)}
@@ -669,7 +692,7 @@ const saveCfg=()=>{cache();put('cfg',{c:S.cfg,x:S.custom},500)};
 /* ---------- helpers ---------- */
 const exInfo=n=>{if(EXI[n])return EXI[n];const c=S.custom.find(x=>x.n===n);return c?{n,g:'Eigen',m:c.m,m2:[],c:!!c.c,st:2.5}:null};
 const stepOf=n=>num(S.cfg.steps[n])||exInfo(n)?.st||2.5;
-const vol=w=>w.ex.reduce((a,e)=>a+e.sets.reduce((b,s)=>b+(s.warm?0:num(s.kg)*num(s.reps)),0),0);
+const vol=w=>w.ex.reduce((a,e)=>a+e.sets.reduce((b,s)=>b+(s.warm?0:num(s.kg)*num(s.reps)+(s.ss?num(s.kg2)*num(s.reps2):0)),0),0);
 const e1rm=s=>num(s.kg)*(1+num(s.reps)/30);
 const nSets=w=>w.ex.reduce((a,e)=>a+filled(e.sets).length,0);
 const doneWs=()=>S.workouts.filter(w=>w.ex.some(e=>filled(e.sets).length));
@@ -677,7 +700,7 @@ const maxKg=sets=>Math.max(0,...filled(sets).filter(s=>!s.drop).map(s=>num(s.kg)
 /* laatste keer (vóór 'before', andere workout dan 'skip') dat een oefening ingevuld werd */
 function lastHit(name,before,skip){for(const w of S.workouts){if(w.id===skip||(before&&w.start>=before))continue;const e=w.ex.find(x=>x.name===name&&filled(x.sets).length);if(e)return{w,e}}return null}
 const lastEx=(name,before,skip)=>lastHit(name,before,skip)?.e||null;
-function bestBefore(name,w){let b=0;S.workouts.forEach(x=>{if(x.id===w.id||x.start>=w.start)return;x.ex.forEach(e=>{if(e.name===name)b=Math.max(b,maxKg(e.sets))})});return b}
+function bestBefore(name,w){let b=0;S.workouts.forEach(x=>{if(x.id===w.id||x.start>=w.start)return;b=Math.max(b,maxKg(exSets(x,name)))});return b}
 /* korte samenvatting: "3 sets · 60 kg × 10, 8, 8" */
 function setsTxt(sets){sets=filled(sets);if(!sets.length)return '';const n=sets.length+(sets.length===1?' set':' sets'),k=sets.map(s=>String(s.kg||0));
   return k.every(x=>x===k[0])?`${n} · ${k[0]} kg × ${sets.map(s=>s.reps||0).join(', ')}`:`${n} · `+sets.map(s=>(s.kg||0)+' kg × '+(s.reps||0)).join(', ')}
@@ -883,7 +906,8 @@ function exCardHTML(w,e,i,open){const t=setsTxt(e.sets),nx=w.ex[i+1];
    <p class="rx">${rx.sets} × ${rx.lo}–${rx.hi} reps · ${rx.rir} · rust ${fmtS(rx.rest)}</p>
    ${p?(t?'<p class="prev">Vorige keer ('+esc(fmtDate(p.h.w.start))+'): '+esc(setsTxt(p.ps))+'</p>':''):'<p class="prev">Eerste keer: kies een gewicht waarmee je ongeveer '+rx.hi+' reps haalt.</p>'}
    ${sg?`<div class="sugg">Vandaag: ${esc(sg.t)}</div>`:''}
-   <div class="tools"><button class="chip sm" data-act="swapsh" data-i="${i}">Wissel</button><button class="chip sm" data-act="plates" data-i="${i}">Schijven</button><button class="chip sm" data-act="later" data-i="${i}">Bezet? Later doen</button></div>
+   ${plateau(w,e)?`<div class="plat"><b>Al 3 keer geen vooruitgang</b><span>Dat is normaal en gaat over. Probeer deze keer ± 10% lichter met 2–3 reps meer, of tik op Wissel voor een variant. Volgende keer ga je weer zwaarder.</span></div>`:''}
+   <div class="tools"><button class="chip sm" data-act="tip" data-i="${i}">Uitleg</button><button class="chip sm" data-act="swapsh" data-i="${i}">Wissel</button><button class="chip sm" data-act="plates" data-i="${i}">Schijven</button><button class="chip sm" data-act="later" data-i="${i}">Bezet? Later doen</button></div>
    ${qs.some((q,j)=>q&&!hasVal(e.sets[j]))?`<button class="btn small full" data-act="fillall" data-i="${i}" style="margin-bottom:10px">Alle sets invullen zoals ${p?'vorige keer':'voorgesteld'}</button>`:''}
    ${e.sets.map((s,j)=>setHTML(s,i,j,qs[j],rx,s.drop||s.warm?k:++k,e,w)).join('')}
    <p class="addl">Set toevoegen</p><div class="addrow"><button class="adb" data-act="addset" data-i="${i}"><b>+ Set</b><small>gewone set</small></button><button class="adb" data-act="dropset" data-i="${i}"><b>+ Drop set</b><small>lichter, geen rust</small></button><button class="adb" data-act="ssadd" data-i="${i}"><b>+ Superset</b><small>met 2e oefening</small></button></div>
@@ -1152,17 +1176,18 @@ function wkRepSheet(){const wk=weekStart(Date.now()),nw=weekStart(wk+8*864e5),pw
      :'<p class="note" style="margin-top:0">Nog geen nieuwe records deze week. Probeer bij je volgende training een kilo of rep meer!</p>'}
    <button class="btn pri big" data-act="close" style="margin-top:16px">Sluiten</button>`)}
 /* progressie: workout → oefening → grafiek met gemiddeld gewicht per dag */
-function prgDays(ex){const by={};doneWs().forEach(w=>w.ex.forEach(e=>{if(e.name!==ex)return;const ks=filled(e.sets).filter(s=>!s.drop&&num(s.kg)>0);if(!ks.length)return;const d=wDay(w);(by[d]=by[d]||{kg:[],reps:[]});ks.forEach(s=>{by[d].kg.push(num(s.kg));by[d].reps.push(num(s.reps))})}));
-  return Object.keys(by).sort().map(d=>({d,kg:Math.round(avg(by[d].kg)*10)/10,n:by[d].kg.length,reps:Math.round(avg(by[d].reps))}))}
+function prgDays(ex){const by={};doneWs().forEach(w=>{const ks=exSets(w,ex).filter(s=>!s.drop&&num(s.kg)>0);if(!ks.length)return;const d=wDay(w);(by[d]=by[d]||{kg:[],reps:[],e:0});ks.forEach(s=>{by[d].kg.push(num(s.kg));by[d].reps.push(num(s.reps));by[d].e=Math.max(by[d].e,e1(s))})});
+  return Object.keys(by).sort().map(d=>({d,kg:Math.round(avg(by[d].kg)*10)/10,n:by[d].kg.length,reps:Math.round(avg(by[d].reps)),e:by[d].e}))}
 function prgSheet(wn,ex){const ws=doneWs();
   if(!wn){const names={};ws.forEach(w=>{names[w.name]=(names[w.name]||0)+1});const order=QK.map(q=>q[0]).filter(k=>names[k]).concat(Object.keys(names).filter(k=>!QK.some(q=>q[0]===k)).sort());
     openSheet(`<span class="tag">Progressie</span><h3>Kies een workout</h3><p class="sub">Daarna kies je de oefening waarvan je het verloop wil zien.</p>${order.length?order.map(k=>`<button class="opt prgo" data-act="prgw" data-w="${esc(k)}"><b>${esc(k)}</b><small>${names[k]} keer gedaan</small><span class="chev">›</span></button>`).join(''):'<p class="note">Rond eerst een workout af, dan zie je hier je progressie.</p>'}`);return}
-  if(!ex){const cnt={};ws.filter(w=>w.name===wn).forEach(w=>w.ex.forEach(e=>{if(filled(e.sets).length)cnt[e.name]=(cnt[e.name]||0)+1}));const exs=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]);
+  if(!ex){const cnt={};ws.filter(w=>w.name===wn).forEach(w=>{const seen=new Set();w.ex.forEach(e=>{if(filled(e.sets).length)seen.add(e.name);e.sets.forEach(x=>{if(x.ss&&num(x.kg2))seen.add(x.ss)})});seen.forEach(n=>cnt[n]=(cnt[n]||0)+1)});const exs=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]);
     openSheet(`<button class="back" data-act="prg"><b>‹</b> Workouts</button><span class="tag" style="display:block">Progressie · ${esc(wn)}</span><h3>Kies een oefening</h3>${exs.map(e=>{const d=prgDays(e),l=d[d.length-1];return `<button class="opt prgo" data-act="prge" data-w="${esc(wn)}" data-e="${esc(e)}"><b>${esc(e)}</b><small>${d.length} keer${l?' · laatst gem. '+fmtV(l.kg,'kg')+' kg':''}</small><span class="chev">›</span></button>`}).join('')||'<p class="note">Nog geen ingevulde oefeningen.</p>'}`);return}
   const d=prgDays(ex),f=d[0],l=d[d.length-1],ch=f&&l?Math.round((l.kg-f.kg)*10)/10:0;
   openSheet(`<button class="back" data-act="prgw" data-w="${esc(wn)}"><b>‹</b> ${esc(wn)}</button><span class="tag" style="display:block">Progressie</span><h3>${esc(ex)}</h3><p class="sub">Gemiddeld gewicht van je sets per dag</p>
    <div class="rtiles" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div class="rt hot"><b class="num" style="font-size:30px">${l?fmtV(l.kg,'kg'):'–'}</b><span>kg nu</span></div><div class="rt"><b class="num" style="font-size:30px">${ch>0?'+':ch<0?'−':''}${fmtV(Math.abs(ch),'kg')}</b><span>kg sinds start</span></div><div class="rt"><b class="num" style="font-size:30px">${d.length}</b><span>keer gedaan</span></div></div>
    ${d.length>1?'<div class="fig" style="margin-top:14px;min-height:230px"><svg id="cprg"></svg></div>':'<p class="note">Doe deze oefening nog een keer om een grafiek te zien.</p>'}
+   ${(()=>{const m=Math.max(0,...d.map(x=>x.e));return m?`<div class="e1r"><div><b>Geschat maximum</b><span>Wat je ongeveer 1 keer zou kunnen tillen, berekend uit je beste set</span></div><b class="num">${fmtV(Math.round(m*2)/2,'kg')} kg</b></div>`:''})()}
    <p class="lbl">Per dag</p>${d.slice().reverse().map(x=>`<div class="pr"><span>${esc(dayLong(x.d))}</span><b>${fmtV(x.kg,'kg')} kg <small style="color:var(--mute)">${x.n} sets · ± ${x.reps} reps</small></b></div>`).join('')}`);
   if(d.length>1)chart('cprg',d.map(x=>({l:+x.d.slice(8)+'/'+ +x.d.slice(5,7),y:x.kg,v:fmtV(x.kg,'kg')})))}
 function renderProgress(){const el=$('#v-voortgang');
@@ -1221,7 +1246,7 @@ function energy(){const p=S.profile,lw=sortD(p.weights||[]).pop(),w=(lw?num(lw.k
   const bmr=w&&h&&a?10*w+6.25*h-5*a+(p.sex==='man'?5:p.sex==='vrouw'?-161:-78):0,fac=({zittend:1.2,gemengd:1.35,staand:1.5,zwaar:1.7}[p.jobType]||1.3)+Math.min(num(p.days),7)*.035;
   return{w,bmr,tdee:bmr*fac}}
 const NG={af:'Afvallen',beh:'Behouden',bij:'Bijkomen',spier:'Spieren opbouwen'};
-function nutT(){const n=S.cfg.nut||{},e=energy();if(!e.bmr)return null;const goal=n.goal||'beh',w=e.w,tg=num(n.target)||w,rate=num(n.rate)||(goal==='af'?.5:.25);
+function nutT(){const n=S.cfg.nut||{},e=energy();if(!e.bmr)return null;if(n.tdee)e.tdee=n.tdee;const goal=n.goal||'beh',w=e.w,tg=num(n.target)||w,rate=num(n.rate)||(goal==='af'?.5:.25);
   const diff=goal==='beh'?0:Math.abs(tg-w),dir=goal==='af'?-1:goal==='beh'?0:1,ok=goal==='beh'||(goal==='af'?tg<w:tg>w);
   const weeks=dir&&ok&&diff?Math.ceil(diff/rate):0,pct=rate/w*100,lim=goal==='af'?1:goal==='spier'?.5:.75;
   const warn=!!dir&&pct>lim;let kcal=Math.round((e.tdee+dir*rate*7700/7)/10)*10;const floor=S.profile.sex==='vrouw'?1200:1500,low=kcal<floor;if(low)kcal=floor;
@@ -1240,6 +1265,9 @@ function nutHTML(){const t=nutT();
    ${t.ok&&t.diff?`<div class="nrow"><div><b>Duur</b><span>Korter = meer per week</span></div>${nutMini('nweeks',t.weeks,'weken','weeks')}</div>`:''}
    ${!t.ok?`<p class="note warnt">Je streefgewicht moet ${t.goal==='af'?'lager':'hoger'} zijn dan je huidige gewicht.</p>`:t.diff?`<div class="nres${t.warn?' warn':''}"><b>${t.weeks} weken</b><span>${t.warn?'Let op: dit tempo is te snel. ':''}Klaar rond ${esc(end)} bij ${kg(t.rate)} kg per week.</span></div>`:''}
    ${t.warn?`<p class="note warnt">${t.goal==='af'?'Meer dan 1% van je lichaamsgewicht per week afvallen kost spiermassa en is niet gezond. Kies een langere periode.':'Sneller bijkomen dan ± '+String(t.lim).replace('.',',')+'% per week wordt vooral vet in plaats van spier.'}</p>`:''}`}
+   ${(()=>{const m=measured(),n=S.cfg.nut||{};if(n.tdee)return `<div class="adapt on"><div><b>Afgestemd op jou</b><span>Je doel gebruikt je gemeten verbruik (± ${fmtN(n.tdee)} kcal), berekend uit wat je at en hoe je gewicht veranderde.</span></div><button class="btn small ghost" data-act="ntdee" data-v="0">Terug naar berekening</button></div>`;
+     if(!m)return '<p class="note">Tip: hou 2 weken je eten bij en weeg je een paar keer. Dan berekent de app je echte verbruik en past je doel aan.</p>';
+     const dv=m.v-t.tdee;return Math.abs(dv)<100?`<p class="note">Je echte verbruik (± ${fmtN(m.v)} kcal) klopt met de berekening. Mooi!</p>`:`<div class="adapt"><div><b>Je echte verbruik is ± ${fmtN(m.v)} kcal</b><span>Gemeten uit ${m.n} dagen eten en je gewicht van de laatste 2 weken: ${fmtN(Math.abs(dv))} kcal ${dv>0?'meer':'minder'} dan berekend.</span></div><button class="btn small pri" data-act="ntdee" data-v="${m.v}">Pas mijn doel aan</button></div>`})()}
    <div class="nkcal"><span>Eet per dag</span><b class="num">${fmtN(t.kcal)} <em>kcal</em></b><small>Verbruik ± ${fmtN(t.tdee)} kcal${t.dir?' · '+(t.dir<0?'tekort':'overschot')+' ± '+fmtN(Math.round(t.rate*1100))+' kcal':''}</small></div>
    ${t.low?'<p class="note warnt">Je doel komt onder het gezonde minimum; het staat daarom op '+fmtN(t.kcal)+' kcal. Kies een trager tempo.</p>':''}
    <div class="macs"><div><b>${t.pr} g</b><span>eiwit</span></div><div><b>${t.carb} g</b><span>koolhydraten</span></div><div><b>${t.fat} g</b><span>vet</span></div></div>
@@ -1273,16 +1301,18 @@ function renderFood(){const el=$('#v-voeding');if(!el)return;if(!fDay)fDay=today
   el.innerHTML=`<div class="fday"><button class="icon" data-act="fday" data-n="-1" aria-label="Vorige dag">‹</button><div><small>${fDay===td?'Vandaag':'&nbsp;'}</small><b>${esc(dayLong(fDay))}</b></div><button class="icon" data-act="fday" data-n="1" ${fDay>=td?'disabled':''} aria-label="Volgende dag">›</button></div>
    ${t?`<section class="card fsum"><div class="fring">${ring(tot.k,t.kcal)}<div><b class="num">${fmtN(Math.round(Math.abs(left)))}</b><small>${left>=0?'kcal over':'kcal te veel'}</small></div></div>
     <div class="fnums"><div><span>Doel</span><b>${fmtN(t.kcal)}</b></div><div><span>Gegeten</span><b>${fmtN(Math.round(tot.k))}</b></div><div><span>Plan</span><b>${esc(NG[t.goal])}</b></div></div>
-    ${bar('Eiwit',tot.p,t.pr)}${bar('Koolhydraten',tot.c,t.carb)}${bar('Vet',tot.f,t.fat)}</section>${foodTip(t,tot,fDay)}`
-   :`<section class="card"><h3>Stel je doel in</h3><p class="sub">Vul je gegevens en je doel in, dan weet de app hoeveel calorieën je per dag mag eten.</p><a class="btn pri full" href="#meer">Naar Meer → Voeding & doel</a></section>`}
-   ${MEALS.map(([k,l])=>{const it=fItems(fDay).map((x,i)=>({...x,i})).filter(x=>x.m===k),kc=it.reduce((a,x)=>a+x.k*x.g/100,0);
+    ${bar('Eiwit',tot.p,t.pr)}${bar('Koolhydraten',tot.c,t.carb)}${bar('Vet',tot.f,t.fat)}</section>${foodTip(t,tot,fDay)}${waterHTML(fDay)}`
+   :`<section class="card"><h3>Stel je doel in</h3><p class="sub">Vul je gegevens en je doel in, dan weet de app hoeveel calorieën je per dag mag eten.</p><a class="btn pri full" href="#meer">Naar Meer → Voeding & doel</a></section>${waterHTML(fDay)}`}
+   ${MEALS.map(([k,l])=>{const it=fItems(fDay).map((x,i)=>({...x,i})).filter(x=>x.m===k),kc=it.reduce((a,x)=>a+x.k*x.g/100,0),yd=(S.food[addDays(fDay,-1)]||[]).filter(x=>x.m===k),ykc=yd.reduce((a,x)=>a+x.k*x.g/100,0);
     return `<section class="card meal"><div class="mealh"><h3>${l}</h3><b class="num">${fmtN(Math.round(kc))} kcal</b></div>
      ${it.map(x=>`<div class="fi"><div><b>${esc(x.n)}</b><small>${fmtN(Math.round(x.g))} g · ${Math.round(x.p*x.g/100)} g eiwit</small></div><span>${fmtN(Math.round(x.k*x.g/100))}</span><button class="fx" data-act="fdel" data-i="${x.i}" aria-label="${esc(x.n)} verwijderen">✕</button></div>`).join('')}
-     <button class="btn small ghost full" data-act="fadd" data-m="${k}" style="margin-top:8px">+ Toevoegen</button></section>`}).join('')}`}
+     ${!it.length&&yd.length?`<button class="btn small full fcopy" data-act="fcopy" data-m="${k}">Zelfde als gisteren <small>${yd.length} ${yd.length===1?'item':'items'} · ${fmtN(Math.round(ykc))} kcal</small></button>`:''}
+     <div class="${it.length>=2?'fbtns':''}" style="margin-top:8px"><button class="btn small ghost full" data-act="fadd" data-m="${k}">+ Toevoegen</button>${it.length>=2?`<button class="btn small ghost full" data-act="fsave" data-m="${k}">Bewaar als maaltijd</button>`:''}</div></section>`}).join('')}`}
 function fList(arr,src){return arr.map((x,i)=>`<button class="opt fopt" data-act="fpick" data-src="${src}" data-i="${i}"><b>${esc(x.n)}</b><small>${Math.round(x.k)} kcal · ${String(Math.round(x.p*10)/10).replace('.',',')} g eiwit per 100 g${x.s?' · '+esc(x.sn||'portie')+' '+Math.round(x.s)+' g':''}</small></button>`).join('')}
 function fCands(){const q=fQ.trim().toLowerCase();if(!q)return{rec:S.foods.slice(0,12),loc:[],on:[]};const m=x=>x.n.toLowerCase().includes(q);return{rec:S.foods.filter(m),loc:FOODDB.filter(m),on:fOnline}}
 function fSheet(){const c=fCands();window._fc=c;
-  const body=`${c.rec.length?`<p class="lbl">${fQ?'Eerder gegeten':'Recent'}</p>${fList(c.rec,'rec')}`:''}${c.loc.length?`<p class="lbl">Basisvoeding</p>${fList(c.loc,'loc')}`:''}${fQ.trim().length>=2?`<p class="lbl">Open Food Facts</p>${c.on.length?fList(c.on,'on'):'<p class="note" id="fonst">Zoeken…</p>'}`:''}${!fQ&&!c.rec.length?'<p class="note">Typ wat je gegeten hebt, scan een barcode of geef het zelf in.</p>':''}`;
+  const ml=!fQ.trim()?S.meals:S.meals.filter(x=>x.n.toLowerCase().includes(fQ.trim().toLowerCase()));
+  const body=`${ml.length?`<p class="lbl">Mijn maaltijden</p>${ml.map(x=>{const kc=x.items.reduce((a,y)=>a+y.k*y.g/100,0);return `<div class="fmr"><button class="opt fopt" data-act="fmeal" data-id="${esc(x.id)}"><b>${esc(x.n)}</b><small>${x.items.length} items · ${fmtN(Math.round(kc))} kcal · ${esc(x.items.map(y=>y.n).join(', '))}</small></button><button class="fx" data-act="fmealdel" data-id="${esc(x.id)}" aria-label="${esc(x.n)} verwijderen">✕</button></div>`}).join('')}`:''}${c.rec.length?`<p class="lbl">${fQ?'Eerder gegeten':'Recent'}</p>${fList(c.rec,'rec')}`:''}${c.loc.length?`<p class="lbl">Basisvoeding</p>${fList(c.loc,'loc')}`:''}${fQ.trim().length>=2?`<p class="lbl">Open Food Facts</p>${c.on.length?fList(c.on,'on'):'<p class="note" id="fonst">Zoeken…</p>'}`:''}${!fQ&&!c.rec.length?'<p class="note">Typ wat je gegeten hebt, scan een barcode of geef het zelf in.</p>':''}`;
   if($('#fres')){$('#fres').innerHTML=body;return}
   openSheet(`<h3>${MEALS.find(m=>m[0]===fMeal)[1]}: toevoegen</h3><input class="srch" id="fq" type="search" placeholder="Zoek bv. banaan, kipfilet, yoghurt…" value="${esc(fQ)}" autocomplete="off" enterkeyhint="search">
    <div class="fbtns"><button class="btn small" data-act="fscan">Scan barcode</button><button class="btn small" data-act="fman">Zelf ingeven</button></div>
@@ -1401,7 +1431,7 @@ async function photosDraw(){const el=$('#phc');if(!el)return;let ps=[];try{ps=(a
    ${bCalHTML(new Set(ps.map(p=>p.d)))}
    <p class="lbl" style="margin-top:12px">${esc(bDayTxt()[0].toUpperCase()+bDayTxt().slice(1))}</p>
    <div class="ph">${day.length?day.map(p=>`<button data-act="phview" data-id="${esc(p.id)}" style="background-image:url(${url(p)})" aria-label="Foto van ${esc(dayLong(p.d))}"><span>${esc(dayShort(p.d))}</span></button>`).join(''):'<p class="note" style="grid-column:1/-1;margin:0">Geen foto\'s op deze dag.</p>'}</div>
-   <label class="btn pri full" for="phf" role="button" style="margin-top:10px">Foto toevoegen voor ${esc(bDayTxt())}</label>`;
+   <label class="btn pri full" for="phf" role="button" style="margin-top:10px">Foto toevoegen voor ${esc(bDayTxt())}</label>${ds.length>=2?'<button class="btn ghost full" data-act="phcmp" style="margin-top:8px">Vergelijk voor en na</button>':''}`;
   const all=document.createElement('section');all.className='card';all.id='phall';
   all.innerHTML=`<h3>Alle datums</h3>${ds.length?ds.map(d=>`<button class="wl phd" data-act="bdate" data-d="${d}"><span>${esc(dayLong(d))}</span><span class="phs">${byD[d].slice(0,3).map(p=>`<i style="background-image:url(${url(p)})"></i>`).join('')}<b>${byD[d].length}</b></span></button>`).join(''):'<p class="note">Nog geen foto\'s.</p>'}`;
   const old=$('#phall');if(old)old.replaceWith(all);else el.after(all)}
@@ -1449,10 +1479,16 @@ function renderMore(){const c=S.cfg,ph=phaseOf(),g=S.profile.goal||'spier';let b
    <button class="btn small full" data-act="cxnew" style="margin-top:8px">+ Eigen oefening toevoegen</button></section>
   <section class="card"><details><summary class="sumrow"><div><b>Stapgrootte per oefening</b><span>Hoeveel kg de − en + knoppen doen</span></div><span class="chev">›</span></summary>
    ${allNames().sort((a,b)=>a.localeCompare(b,'nl')).map(n=>`<div class="wl"><span>${esc(n)}</span><button class="chip sm" data-act="stepx" data-n="${esc(n)}">${fmtV(stepOf(n),'kg')} kg</button></div>`).join('')}</details></section>
-  <section class="card"><h3>Back-up</h3><p class="sub">Je gegevens staan alleen op dit toestel. Bewaar af en toe een back-up in Bestanden of iCloud Drive.</p>
-   <div class="bk"><button class="btn pri full" data-act="export">Back-up maken</button><label class="btn ghost full" for="impf" role="button">Back-up terugzetten</label></div>
+  ${remHTML()}
+  <section class="card"><h3>Back-up</h3>${(()=>{const k=S.cfg.bk,l=bkLast();
+    if(k&&k.on)return `<div class="bkst on"><b>Cloud-back-up staat aan</b><span>Je gegevens worden automatisch bewaard${l?' · laatst '+esc(new Date(l).toLocaleString('nl-BE',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})):''}. Foto's zitten er niet in.</span></div>
+     <div class="fbtns"><button class="btn small" data-act="bkcode">Herstelcode</button><button class="btn small ghost" data-act="bknow">Nu bewaren</button></div><button class="btn small ghost full" data-act="bkoff" style="margin-bottom:10px">Uitzetten</button>`;
+    return `<div class="bkst"><b>Bewaar alles automatisch in de cloud</b><span>Raak je telefoon kwijt? Met je herstelcode zet je alles terug op een nieuwe telefoon.</span></div><button class="btn pri full" data-act="bkon" style="margin-bottom:8px">Cloud-back-up aanzetten</button>`})()}
+   <button class="btn ghost full" data-act="bkres" style="margin-bottom:14px">Terugzetten met herstelcode</button>
+   <p class="lbl">Of als bestand</p><p class="sub">Bewaar een back-up in Bestanden of iCloud Drive.</p>
+   <div class="bk"><button class="btn full" data-act="export">Back-up maken</button><label class="btn ghost full" for="impf" role="button">Back-up terugzetten</label></div>
    <p class="note" id="bkinfo">${bk?'Laatste back-up: '+new Date(bk+'T12:00').toLocaleDateString('nl-BE',{weekday:'short',day:'numeric',month:'long',year:'numeric'}):'Je hebt nog geen back-up gemaakt.'}</p><input type="file" id="impf" accept=".json,application/json" hidden></section>
-  <section class="card"><h3>Zet My Gym op je beginscherm</h3><p class="sub" style="margin:0">In Safari: tik op de deelknop (vierkant met pijl omhoog) en kies "Zet op beginscherm". Dan opent de app zonder Safari-balk.</p></section>`}
+  <section class="card"><h3>Zet My Gym op je beginscherm</h3><p class="sub" style="margin:0">In Safari: tik op de deelknop (vierkant met pijl omhoog) en kies "Zet op beginscherm". Dan opent de app zonder Safari-balk en werkt hij ook zonder internet.</p></section>`}
 function cxDraw(){openSheet(`<h3>Eigen oefening</h3><label class="lbl" for="cxn" style="margin-top:0">Naam</label><input class="srch" id="cxn" value="${esc(CX.n)}" placeholder="bv. Chest press (toestel 12)" autocomplete="off">
    <p class="lbl">Hoofdspier</p><div class="rep">${Object.keys(MUS).map(k=>`<button class="chip sm${CX.m===k?' on':''}" data-act="cxm" data-m="${k}">${MUS[k]}</button>`).join('')}</div>
    <p class="lbl">Soort</p><div class="seg"><button class="${CX.c?'on':''}" data-act="cxc" data-v="1">Zwaar (meerdere gewrichten)</button><button class="${CX.c?'':'on'}" data-act="cxc" data-v="0">Licht (isolatie)</button></div>
@@ -1551,6 +1587,7 @@ function groupDraw(){const el=$('#v-groep');if(R.v!=='groep'||!el||!G.code||R.wi
    ${rows.length?rows.map((x,k)=>{const v=val(x,wk,m),me=x.id===FB.uid;return `<div class="lb${me?' me':''}${k===0&&v>0?' first':''}"><span class="rk">${v===top&&v>0?1:k+1}</span>${avHTML(x.name,x.col)}<div class="nm"><b>${esc(x.name)}${me?' (jij)':''}</b><span>${val(x,wk,'n')} van ${x.goal||3} ${(x.goal||3)===1?'training':'trainingen'}${x.streak?' · '+x.streak+' '+(x.streak===1?'week':'weken')+' op rij':''}</span></div><span class="vl">${m==='v'?fmtN(v):v}</span></div>`}).join('')
     :'<p class="note">Nog geen leden. Nodig je vrienden uit met de knop hierboven.</p>'}
    ${prev&&val(prev,pk,'n')?`<p class="note">Vorige week won ${esc(prev.name)} met ${val(prev,pk,'n')} ${val(prev,pk,'n')===1?'training':'trainingen'}.</p>`:''}</section>
+   ${chalHTML(wk,val)}
    <section class="card"><h3>Samen trainen</h3><p class="sub">Train tegelijk met een vriend en zie elkaars oefening en sets live.</p><button class="btn full" data-act="duosheet">${S.cfg.duo?'Bezig: duo '+esc(S.cfg.duo.code):'Samen trainen'}</button></section>
    <section class="card"><h3>Activiteit</h3>${G.feed.length?G.feed.map(f=>{const ch=f.ch||[],on=ch.includes(FB.uid),own=f.uid===FB.uid;return `<div class="fd">${avHTML(f.name,f.col)}<p><b>${esc(own?'Jij':f.name)}</b> ${esc(f.txt)}<small>${ago(f.t)}</small></p>
      <button class="cheer${on?' on':''}" data-act="cheer" data-id="${esc(f.id)}" ${own?'disabled':''} aria-label="${own?'Aanmoedigingen':'Aanmoedigen'}">${FIST}${ch.length||''}</button></div>`}).join(''):'<p class="note" style="margin:0">Nog geen activiteit. Rond een workout af en je groep ziet het hier.</p>'}</section>
@@ -1598,6 +1635,165 @@ async function duoStart(code){if(!(await FB.init())){toast('Geen verbinding');re
   DUO.p=null;saveCfg();duoListen();duoPush();clearTimeout(duoT);duoPush();duoSheet()}
 function duoStop(){const c=S.cfg.duo;if(!c)return;duoPush(true);FB.off('duo');S.cfg.duo=null;DUO.p=null;saveCfg();closeSheet();rerender();if(R.v==='groep')renderGroup();toast('Duo gestopt')}
 
+/* ---------- uitleg per oefening ---------- */
+const TIPS={
+'Bankdrukken':['Schouderbladen naar achter en omlaag, lichte boog in je onderrug','Stang zakt naar je onderste borst, ellebogen ± 45° van je lichaam','Voeten stevig op de grond, druk de stang in een lichte boog omhoog'],
+'Schuin bankdrukken':['Bank op 30–45°, niet steiler','Stang zakt naar je bovenste borst','Schouderbladen samen, ellebogen iets onder de stang'],
+'Dumbbell press':['Dumbbells naast je borst, polsen recht','Druk omhoog en iets naar elkaar toe','Laat ze gecontroleerd zakken tot je een stretch voelt'],
+'Schuine dumbbell press':['Bank op 30–45°','Ellebogen ± 45°, niet wijd open','Rustig zakken tot net naast je borst'],
+'Machine chest press':['Handgrepen ter hoogte van je middenborst','Rug tegen de leuning, schouders laag','Strek niet volledig op slot'],
+'Chest fly (kabel)':['Ellebogen licht gebogen en vast','Breng je handen in een boog naar elkaar','Voel de stretch, ga niet te ver naar achter'],
+'Dumbbell fly':['Licht gebogen ellebogen, beweging uit de schouder','Zak tot ongeveer schouderhoogte','Licht gewicht, gecontroleerd tempo'],
+'Pec deck':['Zitting zo dat de handgrepen op borsthoogte zijn','Knijp je borst samen in het midden','Rustig terug, schouders blijven laag'],
+'Dips':['Licht voorover leunen voor borst, rechtop voor triceps','Zak tot je bovenarm ± horizontaal is','Schouders laag, niet naar je oren'],
+'Push-ups':['Lichaam één rechte lijn, buik aangespannen','Handen iets breder dan je schouders','Borst bijna tot de grond'],
+'Deadlift':['Stang tegen je schenen, rug recht','Duw de vloer weg met je benen, heupen en schouders gaan samen omhoog','Stang blijft dicht tegen je lichaam'],
+'Lat pulldown':['Borst omhoog, licht achterover leunen','Trek de stang naar je bovenste borst','Denk: ellebogen naar je heupen'],
+'Pull-ups':['Start met gestrekte armen, schouders actief','Trek je borst naar de stang','Geen zwaaien, rustig zakken'],
+'Chin-ups':['Handpalmen naar je toe, schouderbreed','Trek tot je kin boven de stang','Volledig zakken voor de volgende rep'],
+'Barbell row':['Voorover ± 45°, rug recht','Trek de stang naar je navel','Knijp je schouderbladen samen bovenaan'],
+'Dumbbell row':['Eén hand en knie op de bank, rug plat','Trek de dumbbell naar je heup','Elleboog dicht langs je lichaam'],
+'Seated cable row':['Rechtop zitten, borst vooruit','Trek naar je buik, ellebogen naar achter','Niet met je rug meezwaaien'],
+'T-bar row':['Rug recht, knieën licht gebogen','Trek naar je borst','Gecontroleerd terug, geen schokken'],
+'Machine row':['Borst tegen het kussen','Trek je ellebogen ver naar achter','Even vasthouden en rustig terug'],
+'Straight-arm pulldown':['Armen bijna gestrekt','Duw de stang in een boog naar je dijen','Voel je rugspieren, niet je triceps'],
+'Dumbbell pullover':['Lig dwars of op de bank, heupen laag','Breng de dumbbell in een boog achter je hoofd','Ellebogen licht gebogen'],
+'Back extension':['Heupen op de rand van het kussen','Kom omhoog tot je lichaam recht is, niet verder','Rustig zakken'],
+'Shrugs':['Armen gestrekt langs je lichaam','Trek je schouders recht omhoog naar je oren','Niet rollen, even vasthouden'],
+'Squat':['Voeten schouderbreed, tenen licht naar buiten','Borst omhoog, zak tot je heupen op kniehoogte zijn','Knieën in de richting van je tenen, duw omhoog via je hielen'],
+'Front squat':['Stang op je voorste schouders, ellebogen hoog','Blijf rechtop','Zak diep, knieën naar voren mag'],
+'Hack squat':['Rug tegen het kussen, voeten midden op het platform','Zak diep zonder je onderrug los te laten','Knieën niet naar binnen'],
+'Leg press':['Voeten schouderbreed midden op het platform','Zak tot je knieën ± 90° zijn','Onderrug blijft tegen de zitting, knieën niet op slot'],
+'Goblet squat':['Dumbbell tegen je borst','Ellebogen tussen je knieën in de diepte','Rechtop blijven'],
+'Lunges':['Grote stap, beide knieën ± 90°','Voorste knie boven je enkel','Duw terug via je voorste hiel'],
+'Bulgarian split squat':['Achterste voet op een bank','Zak recht naar beneden','Gewicht op je voorste been'],
+'Romanian deadlift':['Knieën licht gebogen en vast','Heupen naar achter, stang langs je benen','Zak tot je een stretch in je hamstrings voelt, rug recht'],
+'Hip thrust':['Schouders tegen de bank, stang op je heupen','Duw je heupen omhoog tot je lichaam recht is','Knijp je billen bovenaan, kin naar je borst'],
+'Glute bridge':['Lig op je rug, voeten dicht bij je billen','Duw je heupen omhoog','Even vasthouden en knijpen'],
+'Leg extension':['Knie op één lijn met het draaipunt','Strek je benen volledig','Rustig zakken'],
+'Leg curl':['Knie op één lijn met het draaipunt','Krul je hielen naar je billen','Heupen blijven op het kussen'],
+'Hip abduction':['Rechtop zitten','Duw je knieën naar buiten','Gecontroleerd terug'],
+'Glute kickback (kabel)':['Licht voorover, buik aan','Duw je been naar achter, niet te hoog','Beweging uit je bil, niet uit je onderrug'],
+'Calf raises':['Voorvoet op de rand','Zak diep voor een stretch','Kom zo hoog mogelijk op je tenen'],
+'Seated calf raise':['Knieën onder het kussen','Volledige beweging, diep en hoog','Even pauzeren bovenaan'],
+'Overhead press':['Stang op je bovenborst, buik en billen aangespannen','Druk recht omhoog, hoofd iets naar achter','Bovenaan je hoofd onder de stang'],
+'Dumbbell shoulder press':['Dumbbells naast je oren','Druk omhoog zonder je rug hol te trekken','Rustig zakken tot je oren'],
+'Machine shoulder press':['Handgrepen ter hoogte van je schouders','Rug tegen de leuning','Strek niet op slot'],
+'Arnold press':['Start met handpalmen naar je toe','Draai je handen naar voren terwijl je drukt','Rustig terug'],
+'Lateral raises':['Licht voorover, ellebogen licht gebogen','Hef tot schouderhoogte, niet hoger','Licht gewicht, geen zwaaien'],
+'Cable lateral raise':['Kabel laag, aan de andere kant van je lichaam','Hef tot schouderhoogte','Constante spanning, rustig terug'],
+'Face pulls':['Touw op ooghoogte','Trek naar je gezicht, ellebogen hoog','Draai je handen naar buiten aan het einde'],
+'Rear delt fly':['Voorover of op de bank, rug recht','Hef je armen zijwaarts','Klein gewicht, voel de achterkant van je schouder'],
+'Reverse pec deck':['Borst tegen het kussen','Duw je armen naar achter in een boog','Schouders laag'],
+'Biceps curl':['Ellebogen vast tegen je lichaam','Krul omhoog zonder te zwaaien','Rustig zakken tot gestrekt'],
+'Hammer curl':['Duimen naar boven','Ellebogen blijven op hun plaats','Gecontroleerd zakken'],
+'Preacher curl':['Achterkant bovenarm plat op het kussen','Niet volledig op slot onderaan','Langzaam zakken'],
+'Cable curl':['Ellebogen vast','Constante spanning','Knijp bovenaan'],
+'Incline dumbbell curl':['Bank op ± 45°, armen hangen naar achter','Krul zonder je ellebogen naar voren te brengen','Volledige stretch onderaan'],
+'EZ-bar curl':['Schouderbrede grip op de schuine stukken','Ellebogen vast','Geen zwaai met je rug'],
+'Triceps pushdown':['Ellebogen vast naast je lichaam','Duw tot je armen gestrekt zijn','Alleen je onderarmen bewegen'],
+'Skull crushers':['Bovenarmen verticaal en vast','Zak de stang naar je voorhoofd of net erachter','Strek zonder je ellebogen te laten uitwaaieren'],
+'Overhead triceps extension':['Ellebogen naar voren, dicht bij je hoofd','Zak achter je hoofd voor een stretch','Strek volledig'],
+'Close-grip bankdrukken':['Grip iets smaller dan schouderbreed','Ellebogen dicht langs je lichaam','Stang naar je onderste borst'],
+'Plank':['Ellebogen onder je schouders','Lichaam één rechte lijn, billen niet omhoog','Buik en billen aanspannen, rustig ademen'],
+'Cable crunch':['Kniel, touw naast je hoofd','Rol je rug naar beneden, niet je heupen','Beweging uit je buik'],
+'Hanging leg raise':['Hang stil, niet zwaaien','Hef je benen met je buik, kantel je bekken','Rustig zakken'],
+'Ab wheel':['Buik aangespannen, rug niet hol','Rol zo ver als je kunt met een rechte rug','Trek terug met je buik'],
+'Russian twist':['Leun licht achterover, rug recht','Draai je schouders, niet alleen je armen','Rustig tempo'],
+'Pallof press':['Kabel op borsthoogte, zijwaarts staan','Duw je handen recht vooruit','Laat je niet draaien door de kabel']};
+const TIPG={c:['Begin met een gewicht waarmee je de laatste reps nog netjes doet','Rustig zakken (± 2 seconden), krachtig omhoog','Adem in voor de zware fase, uit tijdens het duwen of trekken'],
+ i:['Licht gewicht, de spier doet het werk','Volledige beweging, gecontroleerd','Even pauzeren op het zwaarste punt']};
+function tipSheet(name){const x=exInfo(name)||{},tips=TIPS[name]||TIPG[x.c===false||x.c===0?'i':'c'];
+  const mus=[x.m&&MUS[x.m]].concat((x.m2||[]).map(m=>MUS[m])).filter(Boolean);
+  openSheet(`<span class="tag">Uitleg</span><h3>${esc(name)}</h3>${mus.length?`<p class="sub">Spieren: <b>${esc(mus[0])}</b>${mus.length>1?', ook '+esc(mus.slice(1).join(', ').toLowerCase()):''}</p>`:''}
+   <ol class="tips">${tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ol>
+   <p class="note">Doet iets pijn (geen spierbrand maar echte pijn)? Stop en kies een andere oefening met Wissel.</p>
+   <button class="btn ghost full" data-act="close">Sluiten</button>`)}
+
+/* ---------- geschat maximum (1RM), records en stilstand ---------- */
+const e1=s=>{const k=num(s.kg),r=num(s.reps);return k>0&&r>0&&r<=12?k*(1+r/30):0};
+/* alle sets van een oefening in een workout, ook als tweede oefening van een superset */
+function exSets(w,name){const o=[];w.ex.forEach(e=>{if(e.name===name)filled(e.sets).forEach(s=>o.push(s));e.sets.forEach(s=>{if(s.ss===name&&(String(s.kg2??'')!==''||String(s.reps2??'')!==''))o.push({kg:s.kg2,reps:s.reps2,done:s.done})})});return o}
+function bestE1(name,w){let b=0;S.workouts.forEach(x=>{if(x.id===w.id||x.start>=w.start)return;exSets(x,name).forEach(s=>{if(!s.drop)b=Math.max(b,e1(s))})});return b}
+function bestReps(name,w,kg){let b=0;S.workouts.forEach(x=>{if(x.id===w.id||x.start>=w.start)return;exSets(x,name).forEach(s=>{if(!s.drop&&num(s.kg)>=kg)b=Math.max(b,num(s.reps))})});return b}
+function prCheck(w,e,j){const s=e.sets[j];if(s.drop||s.warm)return false;const kg=num(s.kg),rp=num(s.reps),oth=e.sets.filter((x,k)=>k!==j&&x.done&&!x.drop&&!x.warm);
+  const bb=bestBefore(e.name,w);
+  if(bb>0&&kg>bb&&!oth.some(x=>num(x.kg)>=kg)){celebrate({t:'Nieuw record!',n:e.name,big:fmtV(kg,'kg')+' kg',sub:'+'+fmtV(kg-bb,'kg')+' kg op je vorige beste ('+fmtV(bb,'kg')+' kg)'});return true}
+  const be=bestE1(e.name,w),me=e1(s);
+  if(be>0&&me>be*1.005&&!oth.some(x=>e1(x)>=me)){celebrate({t:'Nieuw record: sterker!',n:e.name,big:fmtV(Math.round(me*2)/2,'kg')+' kg',sub:'Je geschatte maximum (1 herhaling) steeg met '+fmtV(Math.round((me-be)*2)/2||.5,'kg')+' kg. '+fmtV(kg,'kg')+' kg × '+rp+' is je sterkste set ooit.'});return true}
+  const br=kg>0?bestReps(e.name,w,kg):0;
+  if(br>0&&rp>br&&!oth.some(x=>num(x.kg)>=kg&&num(x.reps)>=rp)){celebrate({t:'Nieuw record: meer reps!',n:e.name,big:rp+' reps',sub:'met '+fmtV(kg,'kg')+' kg. Vorige beste: '+br+' reps op dit gewicht of zwaarder.'});return true}
+  return false}
+function plateau(w,e){const hs=[];for(const x of S.workouts){if(x.id===w.id||x.start>=w.start)continue;const ss=exSets(x,e.name).filter(s=>!s.drop);if(ss.length)hs.push(Math.max(...ss.map(e1),...ss.map(s=>num(s.kg))));if(hs.length===3)break}
+  if(hs.length<3||!hs[2])return false;return hs[0]<=hs[2]}
+
+/* ---------- cloud-back-up met een persoonlijke code ---------- */
+const BKA='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const bkFmt=c=>c.replace(/(.{4})(?=.)/g,'$1-');
+function bkLast(){try{return +localStorage.getItem('mygym-cloud')||0}catch(e){return 0}}
+function bkSoon(){if(!S.cfg||!S.cfg.bk||!S.cfg.bk.on)return;clearTimeout(window._bkT);window._bkT=setTimeout(bkPush,15000)}
+async function bkPush(show){if(!S.cfg.bk||!S.cfg.bk.code)return false;clearTimeout(window._bkT);if(!navigator.onLine){if(show)toast('Geen internet. De back-up gebeurt zodra je weer online bent.');return false}
+  if(!(await FB.init())){if(show)toast('Geen verbinding met de cloud');return false}
+  try{const c=S.cfg.bk.code,txt=JSON.stringify({app:'my-gym',v:2,exported:today(),data:S}),N=700000,parts=[];for(let i=0;i<txt.length;i+=N)parts.push(txt.slice(i,i+N));
+    for(let i=0;i<parts.length;i++)await FB.A.set('backups/'+c+'/p/'+i,{d:parts[i]},false);
+    await FB.A.set('backups/'+c,{app:'my-gym',n:parts.length,upd:Date.now(),w:S.workouts.length},false);
+    try{localStorage.setItem('mygym-cloud',String(Date.now()))}catch(e){}if(show)toast('Back-up in de cloud bewaard');if(R.v==='meer'&&!mPage)renderMore();return true}
+  catch(e){if(show)toast(/permission/i.test(String(e&&e.message||e))?'De cloud staat back-ups nog niet toe (regel ontbreekt)':'Back-up in de cloud mislukt');return false}}
+async function bkOn(){const a=new Uint8Array(12);crypto.getRandomValues(a);const code=Array.from(a,x=>BKA[x%BKA.length]).join('');
+  S.cfg.bk={code,on:true};saveCfg();const ok=await bkPush(true);if(!ok){S.cfg.bk.on=false;saveCfg();renderMore();return}bkCode()}
+function bkCode(){const c=S.cfg.bk&&S.cfg.bk.code;if(!c)return;openSheet(`<span class="tag">Cloud-back-up</span><h3>Je herstelcode</h3><p class="sub">Met deze code zet je al je gegevens terug op een nieuwe telefoon. Bewaar hem goed, bijvoorbeeld in Notities of als foto. Iedereen met de code kan je gegevens zien.</p>
+   <div class="bkc num">${bkFmt(c)}</div><button class="btn pri full" data-act="bkshare">Code bewaren of delen</button><button class="btn ghost full" data-act="close" style="margin-top:8px">Klaar</button>`)}
+function bkRestoreSheet(){openSheet(`<span class="tag">Cloud-back-up</span><h3>Terugzetten met code</h3><p class="sub">Typ de herstelcode van je oude telefoon. Al je huidige gegevens op dit toestel worden vervangen.</p>
+   <input class="srch" id="bkin" placeholder="XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" style="text-transform:uppercase;letter-spacing:.08em"><button class="btn pri full" data-act="bkget">Zoeken</button>`)}
+async function bkGet(){const c=String($('#bkin')?.value||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length!==12){toast('Een herstelcode heeft 12 tekens');return}
+  if(!(await FB.init())){toast('Geen verbinding');return}toast('Back-up zoeken…');
+  try{const m=await FB.A.get('backups/'+c);if(!m||!m.n){toast('Geen back-up gevonden met deze code');return}let txt='';for(let i=0;i<m.n;i++){const p=await FB.A.get('backups/'+c+'/p/'+i);txt+=p&&p.d||''}
+    const o=JSON.parse(txt),d=o&&o.data;if(!d||!Array.isArray(d.workouts)){toast('Deze back-up is beschadigd');return}
+    confirmSheet('Back-up terugzetten?','Back-up van '+new Date(m.upd).toLocaleDateString('nl-BE',{day:'numeric',month:'long',year:'numeric'})+': '+d.workouts.length+' workouts. Al je huidige gegevens op dit toestel worden vervangen.','Terugzetten',()=>{applyData(d,null);S.cfg.bk={code:c,on:true};saveCfg();toast('Back-up teruggezet')})}
+  catch(e){toast('Terugzetten lukt niet. Controleer je code en internet.')}}
+
+/* ---------- gemeten verbruik: eten + gewichtsverloop van 2 weken ---------- */
+function measured(){const td=today(),days=[];for(let k=1;k<=14;k++){const d=addDays(td,-k),t=fTot(d).k;if(t>300)days.push(t)}
+  const sl=tempo();if(days.length<7||sl==null)return null;const v=Math.round((avg(days)-sl*7700/7)/10)*10;if(v<1200||v>5000)return null;return{v,n:days.length,sl}}
+
+/* ---------- water ---------- */
+const waterGoal=()=>{const w=energy().w||75;return Math.round(w*.033*4)/4};
+function waterHTML(d){const ml=(S.water&&S.water[d])||0,g=waterGoal(),gl=Math.round(g*4),n=Math.round(ml/250);
+  return `<section class="card water"><div class="mealh"><h3>Water</h3><b class="num">${String(Math.round(ml/100)/10).replace('.',',')} / ${String(g).replace('.',',')} L</b></div>
+   <div class="wglas">${Array.from({length:Math.max(gl,n)},(_,k)=>`<i class="${k<n?'on':''}"></i>`).join('')}</div>
+   <div class="fbtns"><button class="btn small ghost" data-act="water" data-d="-1" ${ml?'':'disabled'}>− Glas</button><button class="btn small" data-act="water" data-d="1">+ Glas (250 ml)</button></div></section>`}
+
+/* ---------- foto's vergelijken ---------- */
+async function phCmp(a,b){let ps=[];try{ps=(await IDB.all())||[]}catch(e){}const ds=[...new Set(ps.map(p=>p.d))].sort();if(ds.length<2){toast('Je hebt foto\'s van minstens 2 dagen nodig');return}
+  a=a||ds[0];b=b||ds[ds.length-1];const pa=ps.find(p=>p.d===a),pb=ps.find(p=>p.d===b),u=p=>URLS[p.id]=URLS[p.id]||URL.createObjectURL(p.b),opt=sel=>ds.map(d=>`<option value="${d}"${d===sel?' selected':''}>${esc(dayShort(d))}</option>`).join('');
+  const wk=Math.round((dT(b)-dT(a))/6048e5);
+  openSheet(`<span class="tag">Vergelijken</span><h3>Voor en na</h3><p class="sub">${wk>0?wk+' '+(wk===1?'week':'weken')+' verschil':'Kies twee datums'}</p>
+   <div class="phc2"><div><img src="${u(pa)}" alt="Foto van ${esc(dayLong(a))}"><select id="phA" aria-label="Eerste datum">${opt(a)}</select></div><div><img src="${u(pb)}" alt="Foto van ${esc(dayLong(b))}"><select id="phB" aria-label="Tweede datum">${opt(b)}</select></div></div>
+   <button class="btn ghost full" data-act="close" style="margin-top:12px">Sluiten</button>`)}
+
+/* ---------- uitdaging van de week in een groep ---------- */
+const CHAL=[{t:'Haal 4 trainingen deze week',f:'n',g:4},{t:'Doe samen 150 sets',f:'s',g:150,team:1},{t:'Doe 60 sets deze week',f:'s',g:60},{t:'Til samen 40.000 kg',f:'v',g:40000,team:1},{t:'Train 3 keer voor zondag',f:'n',g:3}];
+function chalHTML(wk,val){const c=CHAL[Math.floor(weekStart(Date.now())/6048e5)%CHAL.length],ms=G.members,f=x=>val(x,wk,c.f),fmt=v=>c.f==='v'?fmtN(Math.round(v))+' kg':String(v);
+  if(!ms.length)return '';
+  if(c.team){const tot=ms.reduce((a,x)=>a+f(x),0),pc=Math.min(100,tot/c.g*100);
+    return `<section class="card chal"><span class="tag">Uitdaging van de week · samen</span><h3>${esc(c.t)}</h3><div class="mbh" style="margin-top:8px"><span>${pc>=100?'Gehaald!':'Samen'}</span><b>${fmt(tot)} / ${fmt(c.g)}</b></div><div class="mtr"><i style="width:${pc}%"></i></div></section>`}
+  return `<section class="card chal"><span class="tag">Uitdaging van de week</span><h3>${esc(c.t)}</h3>${ms.slice().sort((a,b)=>f(b)-f(a)).map(x=>{const v=f(x),pc=Math.min(100,v/c.g*100);return `<div class="chr"><div class="mbh"><span>${esc(x.name)}${x.id===FB.uid?' (jij)':''}</span><b>${pc>=100?'✓ ':''}${fmt(v)} / ${fmt(c.g)}</b></div><div class="mtr"><i style="width:${pc}%"></i></div></div>`}).join('')}</section>`}
+
+/* ---------- herinneringen via je agenda ---------- */
+function remHTML(){const r=S.cfg.rem||{days:[1,2,3,4,5],time:'18:00'};
+  return `<section class="card"><h3>Herinneringen</h3><p class="sub">Krijg een melding op je trainingsdagen. De app zet ze in de agenda van je iPhone, die je dan op tijd verwittigt.</p>
+   <div class="rep">${[[1,'ma'],[2,'di'],[3,'wo'],[4,'do'],[5,'vr'],[6,'za'],[0,'zo']].map(([k,l])=>`<button class="chip sm${r.days.includes(k)?' on':''}" data-act="remday" data-v="${k}">${l}</button>`).join('')}</div>
+   <div class="tg" style="margin-top:12px"><div><b>Uur</b><span>Melding 30 minuten op voorhand</span></div><input type="time" id="remt" class="remt" value="${esc(r.time)}"></div>
+   <button class="btn pri full" data-act="remics" ${r.days.length?'':'disabled'}>Zet in mijn agenda</button></section>`}
+function remIcs(){const r=S.cfg.rem||{days:[1,2,3,4,5],time:'18:00'};if(!r.days.length)return;const BD=['SU','MO','TU','WE','TH','FR','SA'],[hh,mm]=r.time.split(':').map(Number);
+  const d=new Date();d.setHours(hh,mm,0,0);while(!r.days.includes(d.getDay())||d<new Date())d.setDate(d.getDate()+1);
+  const p=n=>String(n).padStart(2,'0'),loc=x=>x.getFullYear()+p(x.getMonth()+1)+p(x.getDate())+'T'+p(x.getHours())+p(x.getMinutes())+'00',e=new Date(d.getTime()+36e5),st=new Date();
+  const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//My Gym//NL','CALSCALE:GREGORIAN','BEGIN:VEVENT','UID:mygym-'+Date.now()+'@mygym','DTSTAMP:'+st.toISOString().replace(/[-:]/g,'').slice(0,15)+'Z','DTSTART:'+loc(d),'DTEND:'+loc(e),
+    'RRULE:FREQ=WEEKLY;BYDAY='+r.days.map(k=>BD[k]).join(','),'SUMMARY:Training (My Gym)','DESCRIPTION:Open My Gym en start je workout. Je kunt het!','URL:https://nickstalmans.github.io/My-Gym/',
+    'BEGIN:VALARM','TRIGGER:-PT30M','ACTION:DISPLAY','DESCRIPTION:Over 30 minuten trainen','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
+  cache();location.href='data:text/calendar;charset=utf-8,'+encodeURIComponent(ics)}
+
+
 /* ---------- back-up ---------- */
 async function exportData(){const name='my-gym-backup-'+today()+'.json';
   const txt=JSON.stringify({app:'my-gym',v:2,exported:today(),data:S},null,1);
@@ -1607,21 +1803,23 @@ async function exportData(){const name='my-gym-backup-'+today()+'.json';
   catch(e){if(e&&e.name==='AbortError')return}
   const u=URL.createObjectURL(new Blob([txt],{type:'application/json'})),a=document.createElement('a');
   a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);done();toast('Back-up gedownload')}
+function applyData(d,act){
+      const old=S.workouts.map(w=>w.id);
+      S={profile:d.profile&&typeof d.profile==='object'?d.profile:{weights:[]},workouts:d.workouts,templates:Array.isArray(d.templates)?d.templates:[],active:null,cfg:{...DEF,...(d.cfg||{})},custom:Array.isArray(d.custom)?d.custom:[],food:d.food&&typeof d.food==='object'?d.food:{},foods:Array.isArray(d.foods)?d.foods:[],meals:Array.isArray(d.meals)?d.meals:[],water:d.water&&typeof d.water==='object'?d.water:{}};
+      fixS();
+      /* een oude lopende workout uit de back-up omzetten naar een gewone workout */
+      const a=act;if(a&&Array.isArray(a.ex)){a.ex.forEach(e=>(e.sets||[]).forEach(s=>delete s.done));delete a.day;delete a.t0;if(a.ex.some(e=>filled(e.sets).length))S.workouts.push(a)}
+      sortW();cache();
+      if(db){const ids=new Set(S.workouts.map(w=>w.id));old.forEach(id=>{if(!ids.has(id))put('w-'+id,null)});
+        S.workouts.forEach(w=>put('w-'+w.id,{w}));put('profile',{p:S.profile});put('templates',{t:S.templates});put('cfg',{c:S.cfg,x:S.custom})}
+      calSel=today();wIn='';waIn='';applyTheme();render(true)}
 function importFile(file){const r=new FileReader();
   r.onload=()=>{let o;try{o=JSON.parse(r.result)}catch(e){toast('Dit is geen geldig back-upbestand');return}
     const d=o&&o.data?o.data:o;
     if(!d||typeof d!=='object'||!Array.isArray(d.workouts)){toast('Dit is geen geldig back-upbestand');return}
     const n=d.workouts.length,t=(d.templates||[]).length;
     confirmSheet('Back-up terugzetten?',(o.exported?'Back-up van '+new Date(o.exported+'T12:00').toLocaleDateString('nl-BE',{day:'numeric',month:'long',year:'numeric'})+': ':'')+n+' gelogde workout'+(n===1?'':'s')+' en '+t+' eigen workout'+(t===1?'':'s')+'. Al je huidige gegevens op dit toestel worden vervangen.','Terugzetten',()=>{
-      const old=S.workouts.map(w=>w.id);
-      S={profile:d.profile&&typeof d.profile==='object'?d.profile:{weights:[]},workouts:d.workouts,templates:Array.isArray(d.templates)?d.templates:[],active:null,cfg:{...DEF,...(d.cfg||{})},custom:Array.isArray(d.custom)?d.custom:[],food:d.food&&typeof d.food==='object'?d.food:{},foods:Array.isArray(d.foods)?d.foods:[]};
-      fixS();
-      /* een oude lopende workout uit de back-up omzetten naar een gewone workout */
-      const a=d.active;if(a&&Array.isArray(a.ex)){a.ex.forEach(e=>(e.sets||[]).forEach(s=>delete s.done));delete a.day;delete a.t0;if(a.ex.some(e=>filled(e.sets).length))S.workouts.push(a)}
-      sortW();cache();
-      if(db){const ids=new Set(S.workouts.map(w=>w.id));old.forEach(id=>{if(!ids.has(id))put('w-'+id,null)});
-        S.workouts.forEach(w=>put('w-'+w.id,{w}));put('profile',{p:S.profile});put('templates',{t:S.templates});put('cfg',{c:S.cfg,x:S.custom})}
-      calSel=today();wIn='';waIn='';applyTheme();render(true);toast('Back-up teruggezet')})};
+      applyData(d,d.active);toast('Back-up teruggezet')})};
   r.onerror=()=>toast('Het bestand kon niet gelezen worden');r.readAsText(file)}
 
 /* ---------- sheets ---------- */
@@ -1728,8 +1926,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');i
     if(s.ss){const r=ssRec(w,s.ss);if(r){if(String(s.kg2??'')==='')s.kg2=r.kg;if(String(s.reps2??'')==='')s.reps2=r.reps}}
     if(!hasVal(s)){toast('Vul eerst gewicht en reps in');break}
     s.done=true;saveWorkout(w);
-    const bb=bestBefore(e.name,w),kg=num(s.kg);let cel=false;if(!s.drop&&!s.warm&&bb>0&&kg>bb&&!e.sets.some((x,k)=>k!==j&&x.done&&num(x.kg)>=kg)){celebrate({t:'Nieuw record!',n:e.name,big:fmtV(kg,'kg')+' kg',sub:'+'+fmtV(kg-bb,'kg')+' kg op je vorige beste ('+fmtV(bb,'kg')+' kg)'});cel=true}
-    if(!cel)wkBeatChk();
+    if(!prCheck(w,e,j))wkBeatChk();
     if(S.cfg.rest){const rx=rxOf(e.name,w);restStart(s.drop||s.warm?60:rx.rest,nextLabel(w,i,j))}
     if(e.sets.every(x=>x.done)){let n=w.ex.findIndex((x,k)=>k>i&&x.sets.some(y=>!y.done));if(n<0)n=w.ex.findIndex(x=>x.sets.some(y=>!y.done));OPEN[w.id]=n;rerender();if(n>=0)scrollToEx(n)}else rerender();
     break}
@@ -1740,6 +1937,25 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');i
   case 'ssok':ssAdd(i,b.dataset.n);break;
   case 'ssany':picker({mode:'ss',i});break;
   case 'celx':celClose();break;
+  case 'tip':if(e)tipSheet(e.name);break;
+  case 'bkon':bkOn();break;
+  case 'bkcode':bkCode();break;
+  case 'bkshare':{const c=bkFmt(S.cfg.bk.code),t='Mijn My Gym herstelcode: '+c;if(navigator.share)navigator.share({title:'My Gym herstelcode',text:t}).catch(()=>{});else{try{navigator.clipboard.writeText(c);toast('Code gekopieerd')}catch(x){}}break}
+  case 'bknow':bkPush(true);break;
+  case 'bkoff':confirmSheet('Cloud-back-up uitzetten?','Je gegevens worden niet meer automatisch bewaard. De laatste back-up blijft bestaan zolang je de code hebt.','Uitzetten',()=>{S.cfg.bk.on=false;saveCfg();renderMore()});break;
+  case 'bkres':bkRestoreSheet();break;
+  case 'bkget':bkGet();break;
+  case 'ntdee':{const n=S.cfg.nut=S.cfg.nut||{};const v=+b.dataset.v;if(v)n.tdee=v;else delete n.tdee;nutSync();saveCfg();renderMore();toast(v?'Je doel is aangepast aan je echte verbruik':'Je doel gebruikt weer de berekening');break}
+  case 'water':{const d=fDay||today();S.water[d]=Math.max(0,((S.water[d])||0)+(+b.dataset.d)*250);cache();renderFood();break}
+  case 'fcopy':{const k=b.dataset.m,yd=(S.food[addDays(fDay,-1)]||[]).filter(x=>x.m===k);yd.forEach(x=>fItems(fDay).push({...x,id:uid()}));cache();renderFood();toast(yd.length+' items toegevoegd');break}
+  case 'fsave':{const k=b.dataset.m,it=fItems(fDay).filter(x=>x.m===k),l=MEALS.find(m=>m[0]===k)[1];
+    openSheet(`<h3>Bewaar als vaste maaltijd</h3><p class="sub">Volgende keer voeg je alles in één tik toe via + Toevoegen.</p><label class="lbl" for="fmn">Naam</label><input class="srch" id="fmn" value="Mijn ${esc(l.toLowerCase())}" autocomplete="off"><p class="note">${esc(it.map(x=>x.n).join(', '))}</p><button class="btn pri full" data-act="fsaveok" data-m="${k}">Bewaren</button>`);break}
+  case 'fsaveok':{const k=b.dataset.m,n=($('#fmn')?.value||'').trim()||'Mijn maaltijd',it=fItems(fDay).filter(x=>x.m===k).map(({n,g,k,p,c,f})=>({n,g,k,p,c,f}));S.meals.unshift({id:uid(),n,items:it});cache();closeSheet();toast('"'+n+'" bewaard');break}
+  case 'fmeal':{const x=S.meals.find(y=>y.id===b.dataset.id);if(!x)break;x.items.forEach(y=>fItems(fDay).push({...y,id:uid(),m:fMeal}));cache();closeSheet();renderFood();toast(x.n+' toegevoegd');break}
+  case 'fmealdel':{const x=S.meals.find(y=>y.id===b.dataset.id);if(!x)break;S.meals=S.meals.filter(y=>y!==x);cache();fSheet();break}
+  case 'phcmp':phCmp();break;
+  case 'remday':{const r=S.cfg.rem=S.cfg.rem||{days:[1,2,3,4,5],time:'18:00'},v=+b.dataset.v;r.days=r.days.includes(v)?r.days.filter(x=>x!==v):r.days.concat(v);saveCfg();renderMore();break}
+  case 'remics':remIcs();break;
   case 'later':{if(!e)break;if(i===w.ex.length-1){toast('Dit is al de laatste oefening');break}const x=w.ex.splice(i,1)[0];w.ex.push(x);OPEN[w.id]=i;saveWorkout(w);rerender();scrollToEx(i);toast(x.name+' staat nu achteraan');break}
   case 'swapsh':if(e)swapSheet(i);break;
   case 'swap':doSwap(i,b.dataset.n);break;
@@ -1832,6 +2048,8 @@ document.addEventListener('input',ev=>{const t=ev.target;
 document.addEventListener('focusin',ev=>{const t=ev.target;if(t.dataset&&(t.dataset.s||t.id==='bin'||t.id==='plkg'))setTimeout(()=>{try{t.select();t.setSelectionRange(0,t.value.length)}catch(e){}},0)});
 document.addEventListener('change',ev=>{const t=ev.target;if(t.id==='psel'){pSel=t.value;renderProgress()}
   if(t.id==='swtpl')swAlso=t.checked;
+  if(t.id==='phA'||t.id==='phB')phCmp($('#phA').value,$('#phB').value);
+  if(t.id==='remt'){const r=S.cfg.rem=S.cfg.rem||{days:[1,2,3,4,5],time:'18:00'};r.time=t.value||'18:00';saveCfg()}
   if(t.dataset.nut){const v=num(String(t.value).replace(',','.')),n=S.cfg.nut=S.cfg.nut||{},nt=nutT();if(!(v>0)||!nt){renderMore();return}
     if(t.dataset.nut==='target')n.target=Math.min(250,Math.max(30,Math.round(v*10)/10));
     if(t.dataset.nut==='rate')n.rate=Math.min(1.5,Math.max(.05,Math.round(v*100)/100));
@@ -1866,11 +2084,12 @@ if(!location.hash&&todayWs().some(w=>!w.end))history.replaceState(null,'','#acti
 view();
 if(!S.cfg.onb&&!S.workouts.length&&!S.profile.age&&!S.profile.name)onbStart();else setTimeout(wkMotiv,700);
 /* automatisch bijwerken: haal de nieuwste versie op (cache omzeild); verschilt APPV, herlaad met ?v=<nieuw> zodat ook de CDN-cache vers is */
-const APPV='2026-12-10d';
+const APPV='2026-12-10e';
 function chkUpd(){if(location.protocol!=='https:'||!navigator.onLine)return;
   fetch(location.pathname+'?u='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const APPV='([^']+)'/);if(!m||m[1]===APPV)return;
     if(sessionStorage.getItem('mygym-upd')===m[1])return;sessionStorage.setItem('mygym-upd',m[1]);cache();location.replace(location.pathname+'?v='+encodeURIComponent(m[1])+location.hash)}).catch(()=>{})}
-chkUpd();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chkUpd()});
+chkUpd();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chkUpd();else if(window._bkT&&S.cfg.bk&&S.cfg.bk.on)bkPush()});
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
 </body></html>

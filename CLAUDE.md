@@ -81,6 +81,9 @@ Begroeting als titel ("Goeienavond", geen "Klaar om te trainen?") + weekstreak, 
 - **Weekvolume** op de startpagina: balk "Versla vorige week" (`wkSum()`), zodra er vorige week volume was.
 - **Opwarmset:** `start()` zet bij de **eerste oefening** van elke gestarte workout een set `{warm:true}` vóór Set 1 (label Opwarming, advies ± 50% van de eerste set, 10 reps, 60 s rust). `filled()` slaat opwarmsets over, dus ze tellen niet mee in volume, sets, records, setsTxt of "vorige keer"; gebruik `hasVal(s)` om te checken of een set (ook opwarming) ingevuld is.
 - **Placeholder per set** (`qOf()`): elke set toont het gewicht en de reps van **dezelfde set de vorige keer** (zonder drop/opwarmsets), niet overal het hoogste of het advies. Het advies blijft in de regel "Vandaag: …"; alleen zonder vorige keer valt de placeholder terug op het advies.
+- **Uitleg** (chip in de oefening, `tipSheet()`): spieren + 3 tips uit `TIPS` (alle 65 oefeningen uit `EXL`), anders algemene tips `TIPG` per type.
+- **Stilstand** (`plateau(w,e)`): als de beste set (max van gewicht en geschat max) van de laatste 3 keer niet hoger is dan 3 keer geleden → kaartje "Al 3 keer geen vooruitgang" met tip.
+- **Records** (`prCheck()`): 1) zwaarder gewicht, 2) hoger **geschat maximum** (`e1()` = Epley kg×(1+reps/30), alleen sets ≤ 12 reps), 3) meer reps op hetzelfde of zwaarder gewicht. Eén viering per set. `exSets(w,naam)` geeft alle sets van een oefening, ook als deel B van een superset (telt mee in volume, Progressie en records).
 - **Sets toevoegen** onderaan elke oefening (rij `.addrow`): **+ Set**, **+ Drop set** (`{drop:true}`, advies via `dropRec(w,e,j)`: ± 20% lichter dan de set ervoor, afgerond op de stapgrootte; gebruikt ook het voorgestelde gewicht als de set ervoor nog leeg is), **+ Superset** (`ssSheet()` → kies een oefening uit de workout of zoek er een via `picker({mode:'ss'})`; set `{kg,reps,ss:naam,kg2,reps2}`, deel B krijgt advies via `ssRec()` uit vandaag of de vorige keer). Supersetdeel B telt niet mee in volume/records. Drop sets tellen niet als record.
 - **Viering** (`celebrate()`, overlay `#cel` met confetti, trilt, sluit na 4,5 s): bij een nieuw record (gewicht > vorige beste), bij **vorige week verslagen** (volume, 1× per week, `cfg.wkBeat`), en bij de eerste opening van een **nieuwe week** (`wkMotiv()`, `cfg.wkSeen`): cijfers van vorige week + uitdaging om het beter te doen.
 - Start vandaag → **check-in** (slaap/energie, optie "lichtere dag"; uit te zetten in Meer) → workout met per oefening sets volgens de fase.
@@ -103,6 +106,7 @@ Tabs **Gewicht / Taille / Foto's**. Gewicht: − / + en opslaan voor vandaag, we
 - Klassement **deze week** (Trainingen / Sets / Volume), winnaar van vorige week, uitnodigen (deelmenu met link naar de vaste link + `#groep/CODE`), activiteit (feed bij "Workout afronden", aanmoedigen met een vuist), groep verlaten.
 - `syncMe()` (na elke `saveWorkout`) schrijft `groups/{code}/members/{uid}` = `{name, col, goal, streak, wk: {'YYYY-MM-DD' (maandag): {n, s, v}}, upd}` voor deze en vorige week.
 - **Samen trainen (duo):** 4-cijfercode, `duos/{code}` = `{t, a: stat, b: stat}` met stat `{uid, name, col, w, ex, d, n, left, upd}`. Balk bovenaan de workout van vandaag toont de oefening en sets van je maat live; melding als die een set afrondt. `S.cfg.duo = {code, role, day}` vervalt de volgende dag.
+- **Uitdaging van de week** (`chalHTML()`, kaart onder het klassement): wisselt elke week uit `CHAL` (persoonlijk doel met balk per lid, of samen-doel met één balk), op basis van de bestaande `wk`-cijfers van de leden.
 - Firestore-regels (in de Firebase-console):
 ```
 rules_version = '2';
@@ -114,6 +118,8 @@ service cloud.firestore {
       match /feed/{id} { allow read, create, update: if request.auth != null; allow delete: if request.auth.uid == resource.data.uid; }
     }
     match /duos/{c} { allow read, write: if request.auth != null; }
+    match /backups/{c} { allow read, write: if request.auth != null;
+      match /p/{i} { allow read, write: if request.auth != null; } }
   }
 }
 ```
@@ -121,8 +127,16 @@ service cloud.firestore {
 ### Voeding (`#voeding`)
 Voedingsdagboek (`renderFood()`): dag kiezen (‹ ›, niet in de toekomst), ring met kcal over/te veel, doel/gegeten, balken eiwit/koolhydraten/vet, kaart **Beweging & tip** (geschat trainingsverbruik `trainKcal()` en cardio-tip: minuten wandelen/fietsen om een overschot goed te maken, of eettip bij bijkomen), maaltijden Ontbijt/Lunch/Avondeten/Tussendoor. Toevoegen (`fSheet()`): zoeken in recent (`S.foods`, max 60), ingebouwde basislijst `FOODDB` (per 100 g + portie) en online **Open Food Facts**; **barcode scannen** met html5-qrcode (unpkg, achtercamera, stopt in `closeSheet()` via `scanStop()`) of barcode typen; zelf ingeven. Hoeveelheid in gram (`fAmt()`). Opslag `S.food={'JJJJ-MM-DD':[{id,m,n,g,k,p,c,f}]}`, alleen lokaal (niet in Firebase), wel in de back-up. Op de startpagina staat een kaartje met kcal vandaag zodra een voedingsdoel is ingesteld.
 
+**Voeding extra:** kaart **Water** (glazen van 250 ml, doel ± 33 ml per kg, `S.water={dag:ml}`); per maaltijd **Zelfde als gisteren** (als de maaltijd leeg is en gisteren niet); **Bewaar als maaltijd** (vanaf 2 items) → `S.meals=[{id,n,items}]`, bovenaan in het toevoegmenu onder "Mijn maaltijden". **Gemeten verbruik** (`measured()`: min. 7 dagen met > 300 kcal gelogd in de laatste 14 dagen + `tempo()`): verbruik = gemiddeld gegeten − tempo·7700/7; knop "Pas mijn doel aan" zet `cfg.nut.tdee` (nutT gebruikt die dan i.p.v. de formule), "Terug naar berekening" wist hem.
+
 ### Meer (`#meer`)
 Stijl (licht/donker/auto), schema (op maat, standaard, aanpassen), doel en trainingen per week, **Voeding & doel** (`nutHTML()`, sinds 2026-12-08 in plaats van Je plan (seizoen) en Doel lichaamsgewicht): doel afvallen/behouden/bijkomen/spieren opbouwen, streefgewicht, tempo kg/week of duur in weken (houden elkaar in evenwicht; met − / + of door op het getal te tikken en het in te typen, `data-nut`), einddatum, **oranje waarschuwing** als het tempo te snel is (afvallen > 1% lichaamsgewicht/week, bijkomen > 0,75%, spieren > 0,5%), kcal per dag = verbruik (`energy()`, Mifflin-St Jeor × activiteit) ± tempo·7700/7 met minimum 1500 (man) / 1200 (vrouw), eiwit/koolhydraten/vet. Opslag `S.cfg.nut={goal,target,rate}`; `nutSync()` zet `goalW`, `wMin`, `wMax` voor het tempo in Lichaam. Seizoenlengte is daardoor niet meer instelbaar in Meer (standaard 8 weken), training (rusttimer, geluid + test, scherm aan via Wake Lock, check-in, rusttijden, stang), eigen oefeningen (met spiergroep), stapgrootte per oefening, **back-up** (export/import JSON, `v:2`, met `cfg` en `custom`), uitleg beginscherm.
+
+### Back-up, offline en herinneringen (2026-12-10)
+- **Offline:** `sw.js` (service worker, alleen op https geregistreerd) bewaart de app, iconen en Google Fonts; eigen bestanden eerst van het netwerk (na 3,5 s of offline uit de cache), de update-check `?u=` en Firebase/Open Food Facts altijd rechtstreeks. `manifest.json` voor het beginscherm. Bij een nieuwe cache-opbouw de naam `mygym-vN` in `sw.js` verhogen.
+- **Cloud-back-up** (Meer → Back-up): `cfg.bk={code,on}` met een geheime herstelcode van 12 tekens (`bkOn()`, getoond als XXXX-XXXX-XXXX). `cache()` roept `bkSoon()` aan → na 15 s `bkPush()`: JSON van `S` in stukken van 700 kB naar `backups/{code}/p/{i}` + meta `backups/{code}` `{n,upd,w}`; ook bij het verlaten van de app. Laatste tijd in localStorage `mygym-cloud` (niet in S, anders lus). Terugzetten met code: `bkGet()` → `applyData()` (gedeeld met bestand-import). Foto's zitten er niet in. Vereist de Firestore-regel voor `backups` hierboven.
+- **Herinneringen** (Meer, `remHTML()`): dagen + uur (`cfg.rem={days,time}`) → `remIcs()` opent een `.ics` (data-URL, wekelijks herhalend, melding 30 min op voorhand) die iOS in de Agenda zet. Geen pushmeldingen (dat vraagt een server).
+- **Foto's vergelijken** (Lichaam → Foto's, vanaf 2 datums): `phCmp(a,b)` toont twee foto's naast elkaar met datumkeuze.
 
 ## Ontwerp
 - **Eén kleur (2026-12-07, wens van Nick):** alles in oranje (`--grad` #ffa54d → #ff6a2b → #f0501a, `--acc` #ff6a2b). Geen roze/blauw/groen/paars meer: blokjes Push/Pull/…, check-in, afgevinkte sets, schakelaars en herstelbolletjes (vol = fris, half = bijna, open = herstelt) gebruiken de accentkleur. Alleen `--bad` (rood) voor verwijderen; ledenkleuren in Groep blijven vrij.
