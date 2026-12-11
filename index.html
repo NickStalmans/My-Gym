@@ -248,6 +248,7 @@ details[open] .chev{transform:rotate(90deg)}
 .lb .nm b.nmr{display:flex;align-items:center;gap:6px;min-width:0}.nmr span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.nmr .lvp{flex:none;margin-left:0}
 .wkbd .bd.on{opacity:1}.wkh{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.wkh small{color:var(--mute);font-size:13px}
 .lvp{font-style:normal;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--acct);background:var(--accs);border-radius:999px;padding:2px 7px;margin-left:6px;vertical-align:2px;white-space:nowrap}
+.pfly{position:fixed;left:0;top:0;z-index:200;pointer-events:none;display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:999px;background:var(--grad);color:#fff;font:700 24px "Barlow Condensed",sans-serif;box-shadow:0 10px 30px -6px rgba(var(--rgb),.8)}.pfly svg{width:20px;height:20px}
 .ptsh{margin-left:auto;align-self:center;display:inline-flex;align-items:center;gap:5px;height:32px;padding:0 12px;border:0;border-radius:999px;background:var(--card2);color:var(--mute);font:700 16px "Barlow Condensed",sans-serif;position:relative;cursor:pointer;transition:transform .3s var(--ease),color .2s}
 .ptsh svg{width:14px!important;height:14px!important;flex:none;color:var(--acct);border-radius:0!important;box-shadow:none!important}.ptsh{flex:none;white-space:nowrap}.ptsh.bump{transform:scale(1.18);color:var(--acct)}
 .ptsh.pdot::after{content:'';position:absolute;top:1px;right:1px;width:9px;height:9px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 2px var(--bg)}
@@ -814,75 +815,48 @@ const r5=x=>Math.max(5,Math.round(x/5)*5);
 const dec1=v=>String(Math.round(v*10)/10).replace('.',',');
 function avgWeek(){const ws=doneWs();if(!ws.length)return 0;const wk=weekStart(Date.now()),first=weekStart(Math.min(...ws.map(w=>w.start)));
   if(first>=wk)return ws.length;const nW=Math.max(1,Math.min(8,Math.round((wk-first)/6048e5)));return ws.filter(w=>w.start>=wk-nW*6048e5&&w.start<wk).length/nW}
+/* weekdoel gehaald: langste reeks weken op rij (rustpas-weken tellen mee) */
+function goalRun(){const tg=weekTarget(),per={};doneWs().forEach(w=>{const k=wkKey(w.start);per[k]=(per[k]||0)+1});(S.cfg.passW||[]).forEach(k=>per[k]=99);
+  let best=0,c=0,prev=null;Object.keys(per).filter(k=>per[k]>=tg).sort().forEach(k=>{c=prev&&addDays(prev,7)===k?c+1:1;best=Math.max(best,c);prev=k});return best}
+/* een kleine, uitdagende set (± 10–15 tegelijk): per reeks enkel het eerstvolgende doel; makkelijke badges zitten er niet meer in */
 function bdAll(){const B=[],ws=doneWs(),n=ws.length,tg=weekTarget(),avg=avgWeek(),c=S.cfg,got=c.bdg||{};let dirty=false;
   const add=(k,t,d,cur,goal,p,cat,u,ok)=>B.push({k,t,d,cur,goal,p:r5(p),cat,u:u||'',ok:ok==null?cur>=goal:ok});
-  const tier=(list,cur,cat,u,f=1)=>{let nx=false;list.forEach(([k,t,d,g,p])=>{if(cur>=g||got[k]||!nx){add(k,t,d,cur,g,p*f,cat,u);if(cur<g&&!got[k])nx=true}})};
-  /* 1. hoe vaak: 1 à 2 trainingen meer dan je gemiddelde, en je eigen weekdoel */
-  const per={};ws.forEach(w=>{const k=wkKey(w.start);per[k]=(per[k]||0)+1});const mx=Math.max(0,...Object.values(per)),cw=per[wkKey(Date.now())]||0,base=Math.max(1,Math.round(avg));
-  const WN=['','','Dubbel','Drie keer sterk','Vier keer knallen','Vijf keer beest','Zes keer onstopbaar','Elke dag'];
-  for(let N=2;N<=7;N++)if(N<=mx||N===tg||N===base+1||N===base+2||got['wk'+N])add('wk'+N,N===tg?'Weekdoel: '+N+' keer':WN[N],N+' trainingen in één week'+(N>avg&&avg?' · jij doet gemiddeld '+dec1(avg):''),cw,N,20+35*Math.max(0,N-avg),'freq','deze week',mx>=N);
-  tier([['s4','Een maand sterk','4 weken op rij getraind',4,40],['s12','Kwartaalbeest','12 weken op rij getraind',12,110],['s26','Half jaar','26 weken op rij getraind',26,250],['s52','Een jaar lang','52 weken op rij getraind',52,500]],maxStreak(),'freq','weken',Math.max(.7,tg/3));
-  /* 2. kracht: je eigen gewichten op je meest gedane oefeningen */
+  const tier=(list,cur,cat,u)=>{for(const [k,t,d,g,p] of list){if(got[k])continue;add(k,t,d,cur,g,p,cat,u);break}};
+  /* 1. reeks: je weekdoel meerdere weken op rij */
+  tier([['g4','Een maand sterk','4 weken op rij je weekdoel ('+tg+'×) gehaald',4,60],['g12','Kwartaalbeest','12 weken op rij je weekdoel gehaald',12,150],['g26','Half jaar','26 weken op rij je weekdoel gehaald',26,300],['g52','Een jaar lang','52 weken op rij je weekdoel gehaald',52,600]],goalRun(),'freq','weken');
+  /* 2. kracht: ± 7,5% zwaarder op je 3 (bij doel kracht 4) meest gedane oefeningen */
   const goalT=S.profile.goal||'spier',cnt={};ws.forEach(w=>w.ex.forEach(e=>{if(filled(e.sets).length&&!isAS(e.name))cnt[e.name]=(cnt[e.name]||0)+1}));
   c.bt=c.bt||{};
   Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]).slice(0,goalT==='kracht'?4:3).forEach(nm=>{const bw=isBW(nm);let best=0;
     ws.forEach(w=>exSets(w,nm).forEach(s=>{if(!s.drop)best=Math.max(best,bw?num(s.reps):num(s.kg))}));if(!best)return;
     let T=c.bt[nm];const key=T&&((T.bw?'rp|':'kg|')+nm+'|'+T.g);
     if(!T||!!T.bw!==bw||got[key]){const st=bw?1:best>=40?5:2.5,g=bw?best+2:Math.max(best+st,Math.ceil(best*1.075/st)*st);T=c.bt[nm]={g,b:best,bw};dirty=true}
-    const k=(bw?'rp|':'kg|')+nm+'|'+T.g;
-    add(k,bw?nm+' × '+T.g:nm+' '+fmtV(T.g,'kg')+' kg',bw?T.g+' reps in één set':'Je volgende krachtdoel, ± 7,5% zwaarder',best,T.g,bw?20+(T.g-T.b)*12:20+(T.g/T.b-1)*500,'kracht',bw?'reps':'kg')});
-  tier([['pr1','Eerste record','Zwaarder dan ooit op een oefening',1,15],['pr10','Recordjager','10 records gebroken',10,60],['pr50','Recordmachine','50 records gebroken',50,150]],prEvents().length,'kracht','records');
+    add((bw?'rp|':'kg|')+nm+'|'+T.g,bw?nm+' × '+T.g:nm+' '+fmtV(T.g,'kg')+' kg',bw?T.g+' reps in één set':'Je volgende krachtdoel, ± 7,5% zwaarder',best,T.g,bw?25+(T.g-T.b)*10:25+(T.g/T.b-1)*400,'kracht',bw?'reps':'kg')});
+  tier([['pr10','Recordjager','10 records gebroken',10,50],['pr25','Recordbreker','25 records gebroken',25,100],['pr50','Recordmachine','50 records gebroken',50,200]],prEvents().length,'kracht','records');
   /* 3. volhouden */
-  tier([['first','De eerste stap','Je eerste training afgerond',1,10],['t10','Op dreef','10 trainingen',10,30],['t25','Doorzetter','25 trainingen',25,60],['t50','Vaste klant','50 trainingen',50,110],['t100','Honderdclub','100 trainingen',100,220],['t250','Elite','250 trainingen',250,450]],n,'tot','trainingen');
-  tier([['set100','Honderd sets','100 werksets gelogd',100,30],['set1k','Duizend sets','1000 werksets gelogd',1000,150],['set5k','Setkoning','5000 werksets gelogd',5000,350]],ws.reduce((a,w)=>a+nSets(w),0),'tot','sets');
-  tier([['v10k','Tien ton','10.000 kg getild in totaal',1e4,30],['v100k','Honderd ton','100.000 kg getild in totaal',1e5,90],['v1m','Miljoenenclub','1.000.000 kg getild in totaal',1e6,300]],Math.round(ws.reduce((a,w)=>a+vol(w),0)),'tot','kg');
-  tier([['h10','Tien uur','10 uur getraind',600,40],['h50','Vijftig uur','50 uur getraind',3000,120],['h100','Honderd uur','100 uur getraind',6000,250]],Math.round(ws.reduce((a,w)=>a+wMins(w),0)),'tot','min');
-  const exN=new Set(ws.flatMap(w=>w.ex.filter(e=>filled(e.sets).length).map(e=>e.name))).size;
-  tier([['ex10','Ontdekker','10 verschillende oefeningen gedaan',10,30],['ex25','Allrounder','25 verschillende oefeningen gedaan',25,80]],exN,'tot','oefeningen');
-  const hr=w=>new Date(w.start).getHours(),am=ws.filter(w=>hr(w)<9).length,pm=ws.filter(w=>hr(w)>=21).length,we=ws.filter(w=>[0,6].includes(new Date(w.start).getDay())).length;
-  if(am||got.am5)tier([['am5','Vroege vogel','5 trainingen voor 9 uur',5,50],['am25','Ochtendmens','25 trainingen voor 9 uur',25,120]],am,'tot','trainingen');
-  if(pm||got.pm5)tier([['pm5','Nachtuil','5 trainingen na 21 uur',5,50]],pm,'tot','trainingen');
-  if(we||got.we10)tier([['we10','Weekendstrijder','10 trainingen in het weekend',10,60]],we,'tot','trainingen');
-  const dsN=ws.reduce((a,w)=>a+w.ex.reduce((b,e)=>b+e.sets.filter(x=>x.drop&&hasVal(x)).length,0),0),ssN=ws.reduce((a,w)=>a+w.ex.reduce((b,e)=>b+e.sets.filter(x=>x.ss&&hasVal(x)).length,0),0);
-  if(dsN||got.ds10)tier([['ds10','Tot het gaatje','10 drop sets gedaan',10,40]],dsN,'kracht','drop sets');
-  if(ssN||got.ss10)tier([['ss10','Dubbel werk','10 supersets gedaan',10,40]],ssN,'kracht','supersets');
-  if((c.groups||[]).length){add('team','Teamspeler','Lid van een groep',1,1,20,'tot');tier([['po10','Motivator','10 keer een vriend gepord',10,40]],c.pokeN||0,'tot','keer')}
-  if(c.cycle&&c.cycle.on)add('deload','Slim herstel','Getraind in een deloadweek',ws.some(w=>phaseOf(w.start)?.k==='deload')?1:0,1,30,'tot');
+  tier([['t25','Doorzetter','25 trainingen',25,50],['t50','Vaste klant','50 trainingen',50,100],['t100','Honderdclub','100 trainingen',100,200],['t250','Elite','250 trainingen',250,400]],n,'tot','trainingen');
+  tier([['v100k','Honderd ton','100.000 kg getild in totaal',1e5,80],['v1m','Miljoenenclub','1.000.000 kg getild in totaal',1e6,300]],Math.round(ws.reduce((a,w)=>a+vol(w),0)),'tot','kg');
   /* 4. je doel (alleen als je je gewicht bijhoudt) */
   const ng=(c.nut||{}).goal||T2N[goalT]||'beh',W=sortD(S.profile.weights||[]),cur=energy().w;
   if(W.length>=2&&cur){const st=num(W[0].kg)||cur;
-    if(ng==='af')tier([['kgl1','Eerste kilo eraf','1 kg afgevallen',1,30],['kgl3','Drie kilo lichter','3 kg afgevallen',3,70],['kgl5','Vijf kilo weg','5 kg afgevallen',5,130],['kgl10','Tien kilo!','10 kg afgevallen',10,260]],Math.round((st-cur)*10)/10,'doel','kg');
-    else if(ng==='spier'||ng==='bij')tier([['kgg1','Eerste kilo erbij','1 kg aangekomen',1,30],['kgg2','Twee kilo sterker','2 kg aangekomen',2,70],['kgg4','Vier kilo massa','4 kg aangekomen',4,150]],Math.round((cur-st)*10)/10,'doel','kg');
-    else{const r=W.filter(x=>x.d>=addDays(today(),-28)).map(x=>num(x.kg)).filter(Boolean);if(r.length>=4||got.stab)add('stab','Stabiel als een rots','4 weken binnen 1,5 kg van je gewicht',r.length>=4&&Math.max(...r)-Math.min(...r)<=1.5?1:0,1,80,'doel')}
-    const tw=num((c.nut||{}).target);if(ng!=='beh'&&tw)add('tgw','Doelgewicht bereikt',fmtV(tw,'kg')+' kg gehaald',ng==='af'?(cur<=tw?1:0):(cur>=tw?1:0),1,300,'doel');
-    tier([['wt10','Op de weegschaal','10 keer je gewicht gelogd',10,25],['wt30','Weegmeester','30 keer gewogen',30,60]],W.length,'doel','keer')}
-  /* 5. voeding en water: alleen als je ze bijhoudt */
-  const fd=Object.keys(S.food||{}).filter(d=>(S.food[d]||[]).length);
-  if(fd.length>=3){tier([['fd7','Week bijgehouden','7 dagen je eten gelogd',7,40],['fd30','Voedingspro','30 dagen je eten gelogd',30,120]],fd.length,'voeding','dagen');
-    const t=nutT();if(t){tier([['kc5','Op koers','5 dagen binnen 10% van je calorieën',5,60],['kc20','Strak plan','20 dagen op koers',20,160]],fd.filter(d=>Math.abs(fTot(d).k-t.kcal)<=t.kcal*.1).length,'voeding','dagen');
-      tier([['ew5','Eiwitkoning','5 dagen genoeg eiwit',5,60],['ew20','Eiwitmachine','20 dagen genoeg eiwit',20,160]],fd.filter(d=>fTot(d).p>=t.pr*.9).length,'voeding','dagen')}}
-  const wd=Object.keys(S.water||{}).filter(d=>S.water[d]>0);
-  if(wd.length>=3)tier([['wa7','Goed gedronken','7 dagen je waterdoel gehaald',7,40],['wa30','Waterrat','30 dagen je waterdoel gehaald',30,110]],wd.filter(d=>S.water[d]>=waterGoal()*1000-1).length,'voeding','dagen');
-  /* 6. weekbadges: elke week nieuw (sleutel met de maandag), op maat van vorige week en je gemiddelde */
-  const wk0=weekStart(Date.now()),wkK=wkKey(Date.now()),tw=ws.filter(w=>w.start>=wk0),lw=ws.filter(w=>w.start>=wk0-6048e5&&w.start<wk0);
-  const WB=(id,t,d,cur,goal,p,u)=>add('w|'+wkK+'|'+id,t,d,cur,goal,p,'week',u);
-  /* doelen volgen vorige week (± 8% meer), maar nooit meer dan 25% boven je gemiddelde van de 4 weken ervoor: uitdagend én haalbaar */
+    if(ng==='af')tier([['kgl2','Twee kilo lichter','2 kg afgevallen',2,60],['kgl5','Vijf kilo weg','5 kg afgevallen',5,150],['kgl10','Tien kilo!','10 kg afgevallen',10,300]],Math.round((st-cur)*10)/10,'doel','kg');
+    else if(ng==='spier'||ng==='bij')tier([['kgg2','Twee kilo sterker','2 kg aangekomen',2,80],['kgg4','Vier kilo massa','4 kg aangekomen',4,160]],Math.round((cur-st)*10)/10,'doel','kg');
+    else if(!got.stab8){const r=W.filter(x=>x.d>=addDays(today(),-56)).map(x=>num(x.kg)).filter(Boolean);if(r.length>=3)add('stab8','Stabiel als een rots','8 weken binnen 1,5 kg van je gewicht (min. 6 wegingen)',r.length>=6&&Math.max(...r)-Math.min(...r)<=1.5?1:0,1,120,'doel')}
+    const tw=num((c.nut||{}).target);if(ng!=='beh'&&tw&&!got['tgw|'+tw])add('tgw|'+tw,'Doelgewicht bereikt',fmtV(tw,'kg')+' kg gehaald',ng==='af'?(cur<=tw?1:0):(cur>=tw?1:0),1,300,'doel')}
+  /* 5. voeding: alleen als je je eten bijhoudt */
+  const fd=Object.keys(S.food||{}).filter(d=>(S.food[d]||[]).length),t=fd.length>=5?nutT():null;
+  if(t)tier([['kc10','Op koers','10 dagen binnen 10% van je calorieën',10,80],['kc30','Strak plan','30 dagen binnen 10% van je calorieën',30,200]],fd.filter(d=>Math.abs(fTot(d).k-t.kcal)<=t.kcal*.1).length,'voeding','dagen');
+  /* 6. weekbadges (3, elke maandag nieuw): volgen vorige week, maar max. 25% boven je gemiddelde zodat het haalbaar blijft */
+  const wk0=weekStart(Date.now()),wkK=wkKey(Date.now()),tw0=ws.filter(w=>w.start>=wk0),lw=ws.filter(w=>w.start>=wk0-6048e5&&w.start<wk0);
+  const WB=(id,tt,d,cu,goal,p,u)=>add('w|'+wkK+'|'+id,tt,d,cu,goal,p,'week',u);
   const p4=[1,2,3,4].map(k=>ws.filter(w=>w.start>=wk0-k*6048e5&&w.start<wk0-(k-1)*6048e5)),a4=f=>p4.reduce((a,x)=>a+x.reduce((b,w)=>b+f(w),0),0)/4;
   const wg=(l,a,mn)=>{let g=l>0?Math.round(l*1.08)+1:Math.round(a*.9);if(a>0)g=Math.min(g,Math.round(a*1.25)+1);return Math.max(mn,g)};
-  WB('doel','Weekdoel',tg+' trainingen deze week',tw.length,tg,40*Math.max(.7,tg/3),'trainingen');
-  const ex=Math.min(7,Math.max(tg+1,Math.min(lw.length+1,Math.round(avg)+2)));if(ex>tg&&ex<=Math.max(tg+2,Math.round(avg)+2))WB('extra','Een tandje bij',ex+' trainingen deze week',tw.length,ex,70+20*Math.max(0,ex-avg-1),'trainingen');
-  const lv=Math.round(lw.reduce((a,w)=>a+vol(w),0)),gv=wg(lv,a4(vol),1);if(lv>0||a4(vol)>0)WB('vol','Sterke week',fmtN(gv)+' kg volume deze week'+(lv?' (vorige week '+fmtN(lv)+')':''),Math.round(tw.reduce((a,w)=>a+vol(w),0)),gv,50,'kg');
-  const ls=lw.reduce((a,w)=>a+nSets(w),0),gs=wg(ls,a4(nSets),10);WB('sets','Setjager',gs+' werksets deze week'+(ls?' (vorige week '+ls+')':''),tw.reduce((a,w)=>a+nSets(w),0),gs,40,'sets');
-  const lm=lw.reduce((a,w)=>a+wMins(w),0),gm=Math.max(60,Math.round(wg(lm,a4(wMins),60)/15)*15);WB('uur','Tijd in de gym',fmtU(gm)+' trainen deze week',Math.round(tw.reduce((a,w)=>a+wMins(w),0)),gm,40,'min');
-  if(prEvents().length||n>=3)WB('rec','Weekrecord','Breek deze week een record',prEvents().filter(p=>p.t>=wk0).length,1,45);
-  const grp=new Set();tw.forEach(w=>w.ex.forEach(e=>{const x=exInfo(e.name);if(x&&filled(e.sets).length&&['Borst','Rug','Benen','Schouders','Armen'].includes(x.g))grp.add(x.g)}));
-  if(n>=2)WB('alles','Van kop tot teen','Borst, rug, benen, schouders en armen deze week',grp.size,5,50,'spiergroepen');
-  const inW=d=>d>=dstr(new Date(wk0));
-  if(fd.length>=3){WB('eten','Alles bijgehouden','5 dagen je eten loggen',fd.filter(inW).length,5,40,'dagen');const t=nutT();
-    if(t){WB('koers','Op koers','3 dagen binnen 10% van je calorieën',fd.filter(d=>inW(d)&&Math.abs(fTot(d).k-t.kcal)<=t.kcal*.1).length,3,50,'dagen');WB('eiwit','Eiwitweek','4 dagen genoeg eiwit',fd.filter(d=>inW(d)&&fTot(d).p>=t.pr*.9).length,4,50,'dagen')}}
-  if(wd.length>=3)WB('water','Gehydrateerd','4 dagen je waterdoel halen',wd.filter(d=>inW(d)&&S.water[d]>=waterGoal()*1000-1).length,4,30,'dagen');
-  if(W.length>=2)WB('weeg','Check-in','Weeg je 2 keer deze week',W.filter(x=>inW(x.d)).length,2,20,'keer');
-  if((c.groups||[]).length)WB('por','Coach','Por een vriend om te gaan sporten',Object.values(c.pokes||{}).filter(t=>t>=wk0).length,1,15);
+  const ex=Math.min(7,Math.max(tg,Math.min(lw.length,Math.round(avg)+1))+1);
+  WB('extra','Een tandje bij',ex+' trainingen deze week',tw0.length,ex,40,'trainingen');
+  const lv=Math.round(lw.reduce((a,w)=>a+vol(w),0)),gv=wg(lv,a4(vol),1);
+  if(lv>0||a4(vol)>0)WB('vol','Sterke week',fmtN(gv)+' kg volume deze week'+(lv?' (vorige week '+fmtN(lv)+')':''),Math.round(tw0.reduce((a,w)=>a+vol(w),0)),gv,35,'kg');
+  if(t)WB('koers','Week op koers','4 dagen binnen 10% van je calorieën',fd.filter(d=>d>=dstr(new Date(wk0))&&Math.abs(fTot(d).k-t.kcal)<=t.kcal*.1).length,4,30,'dagen');
+  else WB('rec','Weekrecord','Breek deze week een record',prEvents().filter(p=>p.t>=wk0).length,1,30);
   if(dirty)cache();return B}
 const readyBadges=()=>bdAll().filter(b=>b.ok&&!(S.cfg.bdg||{})[b.k]);
 /* voor de samenvatting en de groep: badges die nog niet gemeld werden */
@@ -924,23 +898,32 @@ function ptsSheet(keep){const c=S.cfg,bal=c.pts||0,tot=c.ptsTot||0,L=lvOf(tot),r
    <p class="note">Levels: ${lvTxt}</p>`);if(sc)$('#sh').scrollTop=sc}
 function spend(p){S.cfg.pts=Math.max(0,(S.cfg.pts||0)-p);saveCfg();updPts()}
 function updPts(){const el=$('#ptsh');if(!el)return;const p=S.cfg.pts||0,r=readyBadges().length;el.hidden=!p&&!r&&!S.cfg.ptsTot;$('#ptsn').textContent=fmtN(p);el.classList.toggle('pdot',r>0)}
+/* punten vliegen vanuit het midden naar de teller rechtsboven, daarna telt die op */
+function flyPts(p){const el=$('#ptsh');if(!el||matchMedia('(prefers-reduced-motion: reduce)').matches)return ptsAnim(p);el.hidden=false;
+  const go=()=>{const r=el.getBoundingClientRect(),f=document.createElement('div');f.className='pfly';f.innerHTML=`<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z"/></svg>+${fmtN(p)}`;document.body.appendChild(f);
+    const fw=f.offsetWidth,fh=f.offsetHeight,x0=innerWidth/2-fw/2,y0=innerHeight*.42-fh/2,x1=r.left+r.width/2-fw/2,y1=r.top+r.height/2-fh/2;
+    const an=f.animate([{transform:`translate(${x0}px,${y0}px) scale(.6)`,opacity:0},{transform:`translate(${x0}px,${y0-20}px) scale(1.25)`,opacity:1,offset:.25},{transform:`translate(${x1}px,${y1}px) scale(.55)`,opacity:.9}],{duration:1100,easing:'cubic-bezier(.55,0,.25,1)',fill:'forwards'});
+    an.onfinish=()=>{f.remove();ptsAnim(p)}};
+  if(scrollY>40){window.scrollTo({top:0,behavior:'smooth'});setTimeout(go,420)}else go()}
 function ptsAnim(add){const n=$('#ptsn'),el=$('#ptsh');if(!n)return;el.hidden=false;const to=S.cfg.pts||0,from=Math.max(0,to-add),t0=performance.now();el.classList.add('bump');
   const f=now=>{const k=Math.min(1,(now-t0)/1200);n.textContent=fmtN(Math.round(from+(to-from)*(1-Math.pow(1-k,3))));if(k<1)requestAnimationFrame(f);else{setTimeout(()=>el.classList.remove('bump'),250);updPts()}};requestAnimationFrame(f)}
 function bdUnlock(k,btn){const b=bdAll().find(x=>x.k===k&&x.ok);if(!b||(S.cfg.bdg||{})[k])return;if(btn)btn.classList.add('opening');try{navigator.vibrate&&navigator.vibrate([20,40,20,40,60])}catch(e){}
-  setTimeout(()=>{S.cfg.bdg=S.cfg.bdg||{};S.cfg.bdg[k]={t:Date.now(),p:b.p,n:b.t,d:b.d};S.cfg.pts=(S.cfg.pts||0)+b.p;S.cfg.ptsTot=(S.cfg.ptsTot||0)+b.p;syncMe();
+  setTimeout(()=>{S.cfg.bdg=S.cfg.bdg||{};S.cfg.bdg[k]={t:Date.now(),p:b.p,n:b.t,d:b.cat==='week'?b.d+' · week van '+new Date(weekStart(Date.now())).toLocaleDateString('nl-BE',{day:'numeric',month:'short'}):b.d};S.cfg.pts=(S.cfg.pts||0)+b.p;S.cfg.ptsTot=(S.cfg.ptsTot||0)+b.p;syncMe();
     if(b.cat==='kracht'&&S.cfg.bt){const nm=k.split('|')[1];if(nm)delete S.cfg.bt[nm]}saveCfg();
-    celClose.cb=()=>ptsAnim(b.p);celebrate({t:'Badge ontgrendeld',n:b.t,big:'+'+b.p+' punten',sub:b.d,ic:MEDAL,btn:'Top!'});if(R.v==='voortgang')renderProgress()},650)}
-function bdHTML(){const all=bdAll(),got=S.cfg.bdg||{},rd=all.filter(b=>b.ok&&!got[b.k]&&b.cat!=='week');
-  const wkK=wkKey(Date.now()),wb=all.filter(b=>b.cat==='week'),left=7-((new Date().getDay()+6)%7);
-  const tg=all.filter(b=>!b.ok&&b.cat!=='week').sort((a,b)=>b.cur/b.goal-a.cur/a.goal).slice(0,6),un=Object.entries(got).filter(([k])=>!k.startsWith('w|')).sort((a,b)=>b[1].t-a[1].t);
+    celClose.cb=()=>flyPts(b.p);celebrate({t:'Badge ontgrendeld',n:b.t,big:'+'+b.p+' punten',sub:b.d,ic:MEDAL,btn:'Top!'});if(R.v==='voortgang')renderProgress()},650)}
+let bdMore=false;
+function bdHTML(){const all=bdAll(),got=S.cfg.bdg||{},left=7-((new Date().getDay()+6)%7);
+  const rd=all.filter(b=>b.ok&&!got[b.k]),wb=all.filter(b=>b.cat==='week'&&!b.ok),tg=all.filter(b=>!b.ok&&b.cat!=='week').sort((a,b)=>b.cur/b.goal-a.cur/a.goal);
+  const un=Object.entries(got).sort((a,b)=>b[1].t-a[1].t),unS=bdMore?un:un.slice(0,6);
   const fv=(v,u)=>u==='min'?fmtU(v):v>=1000?fmtN(Math.round(v)):fmtV(v,'kg');
-  const prog=b=>b.goal>1?`<div class="bp"><span>${b.u==='deze week'?'deze week ':''}${esc(fv(Math.max(0,b.cur),b.u))} / ${esc(fv(b.goal,b.u))}${b.u&&b.u!=='deze week'&&b.u!=='min'?' '+b.u:''}</span></div><div class="mtr"><i style="width:${Math.max(0,Math.min(100,b.cur/b.goal*100))}%"></i></div>`:'';
+  const prog=b=>b.goal>1?`<div class="bp"><span>${esc(fv(Math.max(0,b.cur),b.u))} / ${esc(fv(b.goal,b.u))}${b.u&&b.u!=='min'?' '+b.u:''}</span></div><div class="mtr"><i style="width:${Math.max(0,Math.min(100,b.cur/b.goal*100))}%"></i></div>`:'';
+  const tile=b=>`<div class="bd bdt"><b>${esc(b.t)}</b><span>${esc(b.d)}</span><em>${b.p}</em>${prog(b)}</div>`;
   return `<section class="card" id="bdcard"><div class="exh"><h3>Badges</h3><span class="sub" style="margin:0">${fmtN(S.cfg.pts||0)} punten</span></div>
    ${rd.length?`<p class="lbl">Klaar om te ontgrendelen</p><div class="bdg">${rd.map(b=>`<button class="bd rdy" data-act="bdopen" data-k="${esc(b.k)}"><b>${esc(b.t)}</b><span>${esc(b.d)}</span><em>+${b.p}</em><span class="lk">${LOCK} Tik om te ontgrendelen</span></button>`).join('')}</div>`:''}
-   ${wb.length?`<div class="wkh"><p class="lbl">Deze week</p><small>nieuwe badges over ${left} ${left===1?'dag':'dagen'}</small></div><div class="bdg wkbd">${wb.map(b=>{const g=got[b.k];return g?`<div class="bd on"><b>${esc(b.t)}</b><span>${esc(b.d)}</span><em>+${g.p}</em></div>`:b.ok?`<button class="bd rdy" data-act="bdopen" data-k="${esc(b.k)}"><b>${esc(b.t)}</b><span>${esc(b.d)}</span><em>+${b.p}</em><span class="lk">${LOCK} Tik om te ontgrendelen</span></button>`:`<div class="bd bdt"><b>${esc(b.t)}</b><span>${esc(b.d)}</span><em>${b.p}</em>${prog(b)}</div>`}).join('')}</div>`:''}
-   ${tg.length?`<p class="lbl">Jouw volgende doelen</p><div class="bdg">${tg.map(b=>`<div class="bd bdt"><b>${esc(b.t)}</b><span>${esc(b.d)}</span><em>${b.p}</em>${prog(b)}</div>`).join('')}</div>`:''}
-   ${un.length?`<p class="lbl">Behaald (${un.length})</p><div class="bdg">${un.map(([k,x])=>`<div class="bd on"><b>${esc(x.n)}</b><span>${esc(x.d)}</span><em>+${x.p}</em></div>`).join('')}</div>`:''}
-   ${!rd.length&&!tg.length&&!un.length?'<p class="note">Rond je eerste training af en je krijgt doelen op maat.</p>':''}</section>`}
+   ${wb.length?`<div class="wkh"><p class="lbl">Deze week</p><small>nieuwe over ${left} ${left===1?'dag':'dagen'}</small></div><div class="bdg">${wb.map(tile).join('')}</div>`:''}
+   ${tg.length?`<p class="lbl">Jouw doelen</p><div class="bdg">${tg.map(tile).join('')}</div>`:''}
+   ${un.length?`<p class="lbl">Behaald (${un.length})</p><div class="bdg">${unS.map(([k,x])=>`<div class="bd on"><b>${esc(x.n)}</b><span>${esc(x.d)}</span><em>+${x.p}</em></div>`).join('')}</div>${un.length>6?`<button class="btn small ghost full" data-act="bdmore" style="margin-top:8px">${bdMore?'Minder tonen':'Alles tonen ('+un.length+')'}</button>`:''}`:''}
+   ${!rd.length&&!tg.length&&!un.length&&!wb.length?'<p class="note">Rond je eerste training af en je krijgt doelen op maat.</p>':''}</section>`}
 const MILE={'Bankdrukken':[40,60,80,100,120,140],'Squat':[60,80,100,120,140,180],'Deadlift':[60,100,140,180,220],'Overhead press':[30,40,50,60,80],
   'Hip thrust':[60,100,140,180,220],'Leg press':[100,150,200,250,300],'Romanian deadlift':[40,60,80,100,140],'Barbell row':[40,60,80,100,120]};
 
@@ -1756,7 +1739,7 @@ const FIST='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="
 const SHARE='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>';
 const meOK=()=>S.cfg.me&&S.cfg.me.name;
 const ago=t=>{const m=Math.round((Date.now()-t)/6e4);return m<1?'net nu':m<60?m+' min geleden':m<1440?Math.round(m/60)+' u geleden':fmtDate(t)};
-let G={code:null,grp:null,members:[],feed:[]},gMet='n',syncT=null,duoT=null,DUO={p:null},ME={n:'',c:COLS[0]};
+let gFeedAll=false,G={code:null,grp:null,members:[],feed:[]},gMet='n',syncT=null,duoT=null,DUO={p:null},ME={n:'',c:COLS[0]};
 
 /* eigen weekcijfers naar elke groep sturen */
 function syncMe(){if(FB.st!=='ready'||!(S.cfg.groups||[]).length||!meOK())return;clearTimeout(syncT);syncT=setTimeout(()=>{
@@ -1829,8 +1812,8 @@ function groupDraw(){const el=$('#v-groep');if(R.v!=='groep'||!el||!G.code||R.wi
    ${rows.length>1?'<p class="note">Tik op <b>Por</b> om een vriend een seintje te geven om te gaan sporten.</p>':''}${prev&&val(prev,pk,'n')?`<p class="note">Vorige week won ${esc(prev.name)} met ${val(prev,pk,'n')} ${val(prev,pk,'n')===1?'training':'trainingen'}.</p>`:''}</section>
    ${chalHTML(wk,val)}
    <section class="card"><h3>Samen trainen</h3><p class="sub">Train tegelijk met een vriend en zie elkaars oefening en sets live.</p><button class="btn full" data-act="duosheet">${S.cfg.duo?'Bezig: duo '+esc(S.cfg.duo.code):'Samen trainen'}</button></section>
-   <section class="card"><h3>Activiteit</h3>${G.feed.length?G.feed.map(f=>{const ch=f.ch||[],on=ch.includes(FB.uid),own=f.uid===FB.uid;return `<div class="fd">${avHTML(f.name,f.col)}<p><b>${esc(own?'Jij':f.name)}</b> ${esc(f.to?(f.to===FB.uid?'port jou':'port '+(f.toName||'iemand'))+': tijd om te sporten!':f.txt)}<small>${ago(f.t)}</small></p>
-     <button class="cheer${on?' on':''}" data-act="cheer" data-id="${esc(f.id)}" ${own?'disabled':''} aria-label="${own?'Aanmoedigingen':'Aanmoedigen'}">${FIST}${ch.length||''}</button></div>`}).join(''):'<p class="note" style="margin:0">Nog geen activiteit. Rond een workout af en je groep ziet het hier.</p>'}</section>
+   <section class="card"><h3>Activiteit</h3>${G.feed.length?(gFeedAll?G.feed:G.feed.slice(0,3)).map(f=>{const ch=f.ch||[],on=ch.includes(FB.uid),own=f.uid===FB.uid;return `<div class="fd">${avHTML(f.name,f.col)}<p><b>${esc(own?'Jij':f.name)}</b> ${esc(f.to?(f.to===FB.uid?'port jou':'port '+(f.toName||'iemand'))+': tijd om te sporten!':f.txt)}<small>${ago(f.t)}</small></p>
+     <button class="cheer${on?' on':''}" data-act="cheer" data-id="${esc(f.id)}" ${own?'disabled':''} aria-label="${own?'Aanmoedigingen':'Aanmoedigen'}">${FIST}${ch.length||''}</button></div>`}).join('')+(G.feed.length>3?`<button class="btn small ghost full" data-act="gfeed" style="margin-top:8px">${gFeedAll?'Minder tonen':'Meer tonen ('+(G.feed.length-3)+')'}</button>`:''):'<p class="note" style="margin:0">Nog geen activiteit. Rond een workout af en je groep ziet het hier.</p>'}</section>
    <div class="stack"><button class="btn ghost full" data-act="gnew">+ Nieuwe groep maken</button><button class="btn ghost full" data-act="gjoin">Meedoen met een code</button><button class="btn ghost full" data-act="meedit">Naam en kleur wijzigen</button><button class="btn ghost danger full" data-act="gleave">Groep verlaten</button></div>`}
 async function gJoin(code){code=String(code||'').trim().toUpperCase();if(code.length!==6){toast('Een groepscode heeft 6 tekens');return}
   if(!(await FB.init())){toast('Geen verbinding');return}const d=await FB.A.get('groups/'+code).catch(()=>null);if(!d){toast('Geen groep gevonden met code '+code);return}
@@ -2281,6 +2264,8 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');i
   case 'poke':poke(b.dataset.id);break;
   case 'bdopen':bdUnlock(b.dataset.k,b);break;
   case 'ptsopen':ptsSheet();break;
+  case 'bdmore':bdMore=!bdMore;renderProgress();setTimeout(()=>{const c=$('#bdcard');if(c&&!bdMore)c.scrollIntoView({block:'start'})},30);break;
+  case 'gfeed':gFeedAll=!gFeedAll;groupDraw();break;
   case 'thpick':{const k=b.dataset.k,T=THEMES[k];if(!T)break;const own=!T.p||(S.cfg.themes||[]).includes(k);
     if(own){S.cfg.acc=k;saveCfg();applyAccent();ptsSheet(true);break}
     if((S.cfg.pts||0)<T.p){toast('Nog '+fmtN(T.p-(S.cfg.pts||0))+' punten sparen voor '+T.n);break}
@@ -2373,7 +2358,7 @@ autoFinish();setInterval(autoFinish,6e4);document.addEventListener('visibilitych
 view();
 if(!S.cfg.onb&&!S.workouts.length&&!S.profile.age&&!S.profile.name)onbStart();else setTimeout(wkMotiv,700);
 /* automatisch bijwerken: haal de nieuwste versie op (cache omzeild); verschilt APPV, herlaad met ?v=<nieuw> zodat ook de CDN-cache vers is */
-const APPV='2026-12-10s';
+const APPV='2026-12-11a';
 function chkUpd(){if(location.protocol!=='https:'||!navigator.onLine)return;
   fetch(location.pathname+'?u='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const APPV='([^']+)'/);if(!m||m[1]===APPV)return;
     if(sessionStorage.getItem('mygym-upd')===m[1])return;sessionStorage.setItem('mygym-upd',m[1]);cache();location.replace(location.pathname+'?v='+encodeURIComponent(m[1])+location.hash)}).catch(()=>{})}
