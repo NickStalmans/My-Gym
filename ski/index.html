@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>
-:root{--bg:#0b1220;--card:#131c2e;--card2:#1a2540;--line:#24314f;--tx:#e8eef7;--mu:#8b98ad;--ac:#5cc8ff;--L:#5cc8ff;--R:#ffb35c;--ok:#4ade80;--bad:#f43f5e;--sat:env(safe-area-inset-top);--sab:env(safe-area-inset-bottom)}
+:root{--bg:#0b1220;--card:#131c2e;--card2:#1a2540;--line:#24314f;--tx:#e8eef7;--mu:#8b98ad;--ac:#5cc8ff;--L:#2fa4e8;--R:#dc7a26;--ok:#4ade80;--bad:#f43f5e;--sat:env(safe-area-inset-top);--sab:env(safe-area-inset-bottom)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 Barlow,system-ui,sans-serif}
 body{padding:calc(var(--sat) + 8px) 16px calc(var(--sab) + 84px);max-width:560px;margin:0 auto}
@@ -114,6 +114,35 @@ nav .in{display:flex;width:100%;max-width:560px}
 .leaflet-container{background:#1a2540;font:12px Barlow,sans-serif}
 .empty{text-align:center;padding:30px 10px;color:var(--mu)}
 .badge{display:inline-block;padding:3px 10px;border-radius:99px;background:#16325a;color:var(--ac);font-size:13px;font-weight:600}
+.chd{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.sep{height:1px;background:var(--line);margin:14px 0}
+.card .tile,.hero .tile{background:var(--card2)}
+.edges{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;text-align:center;margin-top:8px;align-items:end}
+.eb .num{font-size:40px;line-height:1}.eb .lb{color:var(--mu);font-size:13px;margin-top:2px}
+.eb.L .ski,.sval.L .ski{color:var(--L)}.eb.R .ski,.sval.R .ski{color:var(--R)}
+.ski{width:72px;height:48px;display:block;margin:0 auto 4px}
+.ski g{transition:transform .2s ease-out}
+.ang{color:var(--ok)}
+.srow{display:flex;align-items:center;gap:12px;min-height:56px}
+.sdot{width:12px;height:12px;border-radius:50%;background:#3a4560;flex:none}.sdot.on{background:var(--ok)}.sdot.wait{background:#facc15}
+.sval{text-align:center;min-width:64px}.sval .ski{width:56px;height:38px;margin-bottom:0}.sval b{font-family:'Barlow Condensed',sans-serif;font-size:22px}
+.btn.sm2{min-height:44px;margin-top:8px}
+.cmp{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:12px 8px;align-items:center;margin:14px 0 8px}
+.cmp>span:not(.ch){color:#c9d3e3;font-size:15px}
+.cmp b{font-family:'Barlow Condensed',sans-serif;font-size:26px;text-align:center;line-height:1}.cmp .ch{text-align:center;color:var(--mu);font-size:13px;font-weight:600}
+.cmp b.lo{color:#ff8da1}
+.focus{background:linear-gradient(160deg,#123a2c,#131c2e 75%);border-radius:18px;padding:16px;margin-bottom:12px}
+.focus .eyebrow{color:var(--ok);font-weight:600}
+.ewrap{display:flex;margin-top:6px}
+.eax{width:34px;flex:none;position:relative;font-size:11px;color:var(--mu)}.eax span{position:absolute;right:6px;transform:translateY(-50%)}.eax em{position:absolute;left:0;font-style:normal;font-weight:700;font-size:11px}
+.escr{overflow-x:auto;flex:1;-webkit-overflow-scrolling:touch;border-radius:10px;background:#0f1726}
+.eleg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--mu)}.eleg i{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:4px;vertical-align:middle}
+#erd .dot{width:8px;height:8px;margin:0 3px 0 6px}
+.chip.on{background:var(--ac);color:#04121f}
+.note{border:1px solid #3a4a6b}.note p{color:#c9d3e3}
+.calc{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:84px;text-align:center;color:var(--ac);margin:6px 0 18px}
+.hist em{font-style:normal;margin:2px 0}
+.lr2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;font-size:13px;color:var(--mu)}.lr2 b{display:block;color:var(--tx);font-size:15px;margin-top:2px}.lr2>div:last-child{text-align:right}
 </style>
 </head>
 <body>
@@ -130,7 +159,7 @@ nav .in{display:flex;width:100%;max-width:560px}
 <script>
 'use strict';
 /*ENGINE*/
-// ---------- Meetmotor: GPS + gyroscoop -> snelheid, afdalingen, liften, bochten en lean angle ----------
+// ---------- Meetmotor: GPS + gyroscoop (+ schoensensoren) -> snelheid, afdalingen, liften, bochten, lean angle en kanthoek ----------
 const G=9.81,R2D=180/Math.PI,D2R=Math.PI/180;
 function hav(a,b,c,d){const R=6371000,x=(c-a)*D2R,y=(d-b)*D2R,s=Math.sin(x/2)**2+Math.cos(a*D2R)*Math.cos(c*D2R)*Math.sin(y/2)**2;return 2*R*Math.asin(Math.sqrt(s))}
 function brg(a,b,c,d){const y=Math.sin((d-b)*D2R)*Math.cos(c*D2R),x=Math.cos(a*D2R)*Math.sin(c*D2R)-Math.sin(a*D2R)*Math.cos(c*D2R)*Math.cos((d-b)*D2R);return(Math.atan2(y,x)*R2D+360)%360}
@@ -171,7 +200,9 @@ function feedFix(T,f){
  T.last=f;T.end=f.t;
  if(!T.lastPt||f.t-T.lastPt.t>=2000||hav(T.lastPt.lat,T.lastPt.lon,f.lat,f.lon)>10)pushPt(T,f,v);
 }
-function pushPt(T,f,v){T.pts.push([Math.max(0,Math.round((f.t-T.start)/1000)),+f.lat.toFixed(6),+f.lon.toFixed(6),f.alt==null?null:Math.round(f.alt),Math.round(v*36)/10,Math.round(T.peak),T.state==='lift'?1:T.state==='afdaling'?2:0]);T.peak=0;T.lastPt=f}
+// punt: [t s, lat, lon, hoogte, km/u, lean, toestand 0 stil|1 lift|2 afdaling, (kanthoek)]
+function pushPt(T,f,v){const p=[Math.max(0,Math.round((f.t-T.start)/1000)),+f.lat.toFixed(6),+f.lon.toFixed(6),f.alt==null?null:Math.round(f.alt),Math.round(v*36)/10,Math.round(T.peak),T.state==='lift'?1:T.state==='afdaling'?2:0];
+ if(T.edgeUsed)p.push(Math.round(Math.abs(T.epk||0)));T.pts.push(p);T.peak=0;T.epk=0;T.lastPt=f}
 // y = draaisnelheid rond de verticale as (graden/s), ongeacht hoe de telefoon in je zak zit
 function feedYaw(T,t,y){
  T.gyroSum+=y;T.gyroN++;T.gyroUsed=1;
@@ -183,46 +214,114 @@ function feedYaw(T,t,y){
 function leanFrom(T,t,w){
  let l=0;if(T.state==='afdaling'&&T.v>4){l=Math.atan(T.v*w/G)*R2D;l=Math.max(-70,Math.min(70,l))}
  T.lean=l;if(Math.abs(l)>Math.abs(T.peak))T.peak=l;
+ if(T.edgeT&&Math.abs(t-T.edgeT)<1000){T.turn=null;return} // met schoensensoren telt feedEdge de bochten
  const a=Math.abs(l),s=l<0?-1:1,TH=8;
  if(T.turn){if(s===T.turn.s&&a>TH*0.5){if(a>T.turn.max)T.turn.max=a}else endTurn(T,t)}
  if(!T.turn&&a>TH)T.turn={s,t0:t,max:a};
 }
+// bocht zonder sensor: [t s, ±max lean]
 function endTurn(T,t){const u=T.turn;T.turn=null;if(!u||t-u.t0<600)return;
- T.turns.push([Math.round((u.t0-T.start)/1000),Math.round(u.s*u.max)]);
- const r=T.run;if(r){if(u.s<0){r.nL++;r.sL+=u.max;r.mL=Math.max(r.mL,u.max)}else{r.nR++;r.sR+=u.max;r.mR=Math.max(r.mR,u.max)}}}
+ T.turns.push([Math.round((u.t0-T.start)/1000),Math.round(u.s*u.max)]);runAdd(T,u.s,u.max)}
+function runAdd(T,s,m){const r=T.run;if(r){if(s<0){r.nL++;r.sL+=m;r.mL=Math.max(r.mL,m)}else{r.nR++;r.sR+=m;r.mR=Math.max(r.mR,m)}}}
+
+// ---------- Schoensensoren: BLE-protocol SkiSense v1 (zie ski/CLAUDE.md) ----------
+const SVC='c6a70001-8c8b-49ec-934c-c8907126fb59',CH_DATA='c6a70002-8c8b-49ec-934c-c8907126fb59',CH_CTRL='c6a70003-8c8b-49ec-934c-c8907126fb59',CH_INFO='c6a70004-8c8b-49ec-934c-c8907126fb59';
+// pakket: header 8 B (versie, flags, seq u16, t0 u32) + N x 8 B (roll cd, pitch cd, yawrate 0,1°/s, accn mg), little-endian
+function buildPacket(side,seq,t0,smp,cal){const b=new DataView(new ArrayBuffer(8+smp.length*8)),c=v=>Math.max(-32768,Math.min(32767,Math.round(v)));
+ b.setUint8(0,1);b.setUint8(1,(side==='R'?1:0)|(cal?4:0));b.setUint16(2,seq&65535,true);b.setUint32(4,t0>>>0,true);
+ smp.forEach((x,i)=>{const p=8+i*8;b.setInt16(p,c(x[0]*100),true);b.setInt16(p+2,c(x[1]*100),true);b.setInt16(p+4,c(x[2]*10),true);b.setInt16(p+6,c(x[3]),true)});return b}
+// -> {ver, side, raw, cal, seq, t0, s:[[roll°, pitch°, yawrate °/s, accn mg]]}; raw mode (12 B: ax ay az mg, gx gy gz 0,1°/s) wordt omgerekend
+function parsePacket(dv){if(!dv||dv.byteLength<8)return null;const f=dv.getUint8(1),raw=!!(f&2),sz=raw?12:8,n=Math.floor((dv.byteLength-8)/sz),
+ o={ver:dv.getUint8(0),side:f&1?'R':'L',raw,cal:!!(f&4),seq:dv.getUint16(2,true),t0:dv.getUint32(4,true),s:[]};
+ for(let i=0;i<n;i++){const p=8+i*sz,g=k=>dv.getInt16(p+k,true);
+  if(raw){const ax=g(0),ay=g(2),az=g(4);o.s.push([Math.atan2(ay,az)*R2D,Math.atan2(-ax,Math.hypot(ay,az))*R2D,g(10)/10,Math.hypot(ax,ay,az)])}
+  else o.s.push([g(0)/100,g(2)/100,g(4)/10,g(6)])}
+ return o}
+// tijdsync sensortijd -> app-tijd: per blok van 10 s de kleinste vertraging, rechte lijn erdoor (corrigeert klokdrift)
+function mkSync(){return{b:[],a:0,k:0,x0:0}}
+function syncT(y,st,recv){const d=recv-st,q=Math.floor(st/10000);let c=y.b[y.b.length-1];
+ if(!c||c[0]!==q){c=[q,st,d];y.b.push(c);if(y.b.length>12)y.b.shift()}else if(d<c[2]){c[1]=st;c[2]=d}
+ const n=y.b.length;if(n<3){y.a=Math.min(...y.b.map(x=>x[2]));y.k=0;y.x0=0;return}
+ let mx=0,my=0;for(const x of y.b){mx+=x[1];my+=x[2]}mx/=n;my/=n;let sxy=0,sxx=0;for(const x of y.b){sxy+=(x[1]-mx)*(x[2]-my);sxx+=(x[1]-mx)**2}
+ y.k=sxx?Math.max(-1e-3,Math.min(1e-3,sxy/sxx)):0;y.x0=mx;y.a=my}
+const toApp=(y,st)=>st+y.a+y.k*(st-y.x0);
+function ingest(y,pk,recv,rate){const dt=1000/(rate||100);syncT(y,pk.t0+(pk.s.length-1)*dt,recv);return pk.s.map((x,i)=>[toApp(y,pk.t0+i*dt),x[0],x[1],x[2],x[3]])}
+// roll = rolhoek schoen (positief = naar links gekanteld), yr = draaisnelheid °/s, acc = versnelling mg
+function feedEdge(T,t,side,roll,yr,acc){
+ const E=T.edge||(T.edge={L:null,R:null,b:{L:[-1,0],R:[-1,0]}}),inc=-roll; // inc > 0 = schuin naar rechts
+ E[side]={inc,t,acc};T.edgeT=t;T.edgeUsed=1;
+ const o=E[side==='L'?'R':'L'],both=!!o&&Math.abs(t-o.t)<250,e=both?(E.L.inc+E.R.inc)/2:inc,a=Math.abs(e),s=e<0?-1:1;
+ T.edgeNow=e;
+ if(T.state!=='afdaling'){if(T.eturn)endETurn(T,t);T.fl0=0;return}
+ if(a>Math.abs(T.epk||0))T.epk=e;
+ const B=E.b[side],q=Math.floor((t-T.start)/200); // grootste kanthoek per 0,2 s, voor de grafiek
+ if(q!==B[0]){if(B[0]>=0)(T.edg||(T.edg=[])).push([B[0],side==='L'?0:1,Math.round(B[1])]);B[0]=q;B[1]=inc}else if(Math.abs(inc)>Math.abs(B[1]))B[1]=inc;
+ const flat=both?Math.abs(E.L.inc)<5&&Math.abs(E.R.inc)<5:a<5; // kantwissel: beide ski's binnen ±5°
+ if(flat){if(!T.fl0)T.fl0=t;T.zc=t}else{if(T.fl0){T.trP=t-T.fl0;T.fl0=0}if(T.es&&s!==T.es)T.zc=t}
+ T.es=s;
+ const u=T.eturn;
+ if(u){if(s===u.s&&a>4){const ou=E[u.s>0?'L':'R'],inn=E[u.s>0?'R':'L'],eo=ou?ou.inc*u.s:a,ei=inn&&both?inn.inc*u.s:eo;
+   if(eo>u.eo)u.eo=eo;if(ei>u.ei)u.ei=ei;if(u.ser.length<800)u.ser.push([t,eo]);if(acc>u.g)u.g=acc;const l=T.lean*u.s;if(l>u.max)u.max=l}
+  else endETurn(T,t)}
+ if(!T.eturn&&a>8){T.eturn={s,t0:t,zc:T.zc||t,tr:T.trP||0,eo:a,ei:a,g:acc||0,max:Math.max(0,T.lean*s),ser:[[t,a]]};T.trP=0}
+}
+// bocht met sensor: [t s, ±max lean, ±max kanthoek buitenski, max kanthoek binnenski, op de kant ms, kantwissel ms, max g ×10]
+function endETurn(T,t){const u=T.eturn;T.eturn=null;if(!u||t-u.t0<600)return;
+ const p=u.ser.find(x=>x[1]>=0.8*u.eo),bu=p?Math.max(0,Math.round(p[0]-u.zc)):0;
+ T.turns.push([Math.round((u.t0-T.start)/1000),Math.round(u.s*u.max),Math.round(u.s*u.eo),Math.round(u.ei),bu,Math.round(Math.min(u.tr,5000)),Math.round(u.g/100)]);
+ runAdd(T,u.s,u.max)}
+
 function setState(T,s,t){
  T.state=s;T.cand=null;
- if(s!=='afdaling'&&T.turn)endTurn(T,t);
+ if(s!=='afdaling'){if(T.turn)endTurn(T,t);if(T.eturn)endETurn(T,t)}
  if(s==='lift'){if(T.run)closeRun(T);if(T.lastMove!=='lift')T.lifts++}
  if(s==='afdaling'&&!T.run)T.run={start:Math.round((t-T.start)/1000),startT:t,endT:t,alt0:T.altS,altEnd:T.altS,dist:0,maxV:0,nL:0,sL:0,mL:0,nR:0,sR:0,mR:0};
  if(s!=='stil')T.lastMove=s;
 }
-function closeRun(T){if(T.turn)endTurn(T,T.end);const r=T.run;T.run=null;if(!r)return;
+function closeRun(T){if(T.turn)endTurn(T,T.end);if(T.eturn)endETurn(T,T.end);const r=T.run;T.run=null;if(!r)return;
  r.end=Math.round((r.endT-T.start)/1000);r.drop=Math.round((r.alt0??0)-(r.altEnd??0));
  if(r.drop>=20&&r.end-r.start>=20){delete r.startT;delete r.endT;T.runs.push(r)}}
-function finalizeTrack(T){if(T.turn)endTurn(T,T.end);if(T.run)closeRun(T)}
-function summarize(T){
- const L=[],R=[];for(const x of T.turns)(x[1]<0?L:R).push(Math.abs(x[1]));
+function finalizeTrack(T){if(T.turn)endTurn(T,T.end);if(T.eturn)endETurn(T,T.end);if(T.run)closeRun(T)}
+// samenvatting van bochten (ook bruikbaar per afdaling: geef een deel van T.turns mee)
+function turnStats(tl){
+ const L=[],R=[];for(const x of tl){const sd=x.length>2?x[2]:x[1];(sd<0?L:R).push(Math.abs(x[1]))}
  const avg=a=>a.length?Math.round(a.reduce((s,x)=>s+x,0)/a.length):0,mx=a=>a.reduce((m,x)=>x>m?x:m,0);
- const p0=T.pts[0]||[0,0,0];
- const open=T.run&&(T.run.alt0??0)-(T.altS??0)>=20?1:0;
+ const o={nL:L.length,nR:R.length,aL:avg(L),aR:avg(R),mL:mx(L),mR:mx(R)};
+ const ET=tl.filter(x=>x.length>2);
+ if(ET.length){const l=ET.filter(x=>x[2]<0),r=ET.filter(x=>x[2]>0),A=(a,f)=>a.length?Math.round(a.reduce((s,x)=>s+f(x),0)/a.length):0,ok=a=>a.filter(x=>x[1]),ang=x=>Math.abs(x[2])-Math.abs(x[1]);
+  Object.assign(o,{edge:1,eL:A(l,x=>-x[2]),eR:A(r,x=>x[2]),meL:mx(l.map(x=>-x[2])),meR:mx(r.map(x=>x[2])),angL:A(ok(l),ang),angR:A(ok(r),ang),
+   par:A(ET,x=>Math.abs(x[2])-x[3]),bu:A(ET.filter(x=>x[4]>0&&x[4]<3000),x=>x[4]),tr:A(ET.filter(x=>x[5]<3000),x=>x[5]),g:mx(ET.map(x=>x[6]))/10})}
+ return o;
+}
+function summarize(T){
+ const p0=T.pts[0]||[0,0,0],open=T.run&&(T.run.alt0??0)-(T.altS??0)>=20?1:0;
  return{id:T.id,start:T.start,end:T.end,dur:Math.round((T.end-T.start)/1000),moving:Math.round(T.moving),dist:Math.round(T.dist),ski:Math.round(T.ski),
   desc:Math.round(T.desc),maxV:Math.round(T.maxV*36)/10,runs:T.runs.length+open,lifts:T.lifts,turns:T.turns.length,
-  nL:L.length,nR:R.length,aL:avg(L),aR:avg(R),mL:mx(L),mR:mx(R),src:T.gyroUsed?'gyro':'gps',lat:p0[1],lon:p0[2],areaId:T.areaId}
+  ...turnStats(T.turns),src:T.gyroUsed?'gyro':'gps',lat:p0[1],lon:p0[2],areaId:T.areaId}
 }
 function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-// Voorbeeldsessie: 4 afdalingen met liften, door dezelfde meetmotor gestuurd
+// Voorbeeldsessie: 4 afdalingen met liften en twee schoensensoren, door dezelfde meetmotor én dezelfde pakketparser gestuurd
 function demoTrack(t0){
  let t=t0;const T=newTrack(t);const lat0=45.2985,lon0=6.5835;let x=0,y=0,alt=3000;
- const mLat=111320,mLon=111320*Math.cos(lat0*D2R),r=rng(7);
+ const mLat=111320,mLon=111320*Math.cos(lat0*D2R),r=rng(7),sy={L:mkSync(),R:mkSync()},sq={L:0,R:0};
  const fix=(v,h)=>feedFix(T,{t,lat:lat0+y/mLat,lon:lon0+x/mLon,alt:alt+(r()-.5)*4,acc:5,spd:v,head:((h%360)+360)%360});
+ // kanthoek = lean × factor (angulatie); linksbochten minder, binnenski iets minder en 0,1 s later
+ const ef=l=>l*(l>0?1.34:1.07)+Math.sign(l)*3*Math.min(1,Math.abs(l)/10);
  for(let i=0;i<30;i++){t+=1000;fix(0,0)}
  for(let k=0;k<4;k++){
-  const x0=x,y0=y,a0=alt,base=195+k*12,P=4+k*0.4,A=22+k*3;let h=base;
+  const x0=x,y0=y,a0=alt,base=195+k*12,P=4+k*0.4,A=22+k*3;let h=base,pl=0,pli=0;
   for(let i=0;i<3600;i++){const ts=i/10,ph=2*Math.PI*ts/P;let w=A*2*Math.PI/P*Math.cos(ph);if(w>0)w*=0.82;
    w-=0.3*(h-base);const v=11+k*1.5+2*Math.sin(ts/30);h+=w*0.1;
    x+=v*Math.sin(h*D2R)*0.1;y+=v*Math.cos(h*D2R)*0.1;alt-=v*0.12*0.1;t+=100;
-   feedYaw(T,t,-w+(r()-.5)*4);if(i%10===9)fix(v,h)}
+   feedYaw(T,t,-w+(r()-.5)*4);
+   const ln=Math.atan(v*w*D2R/G)*R2D;
+   for(const sd of['L','R']){const smp=[];
+    for(let j=1;j<=10;j++){const f=j/10,lo=pl+(ln-pl)*f,li=pli+(pl-pli)*f,inc=(lo>0)===(sd==='L')?ef(lo):ef(li)*0.86;
+     smp.push([-(inc+(r()-.5)*1.2),(r()-.5)*2,ln*1.2,1000*Math.hypot(1,Math.tan(Math.min(70,Math.abs(lo))*D2R))+(r()-.5)*60])}
+    const pk=parsePacket(buildPacket(sd,sq[sd]++,t-90-t0+(sd==='L'?7000:9000),smp,1));
+    for(const e of ingest(sy[sd],pk,t+12,100))feedEdge(T,e[0],sd,e[1],e[3],e[4])}
+   pli=pl;pl=ln;
+   if(i%10===9)fix(v,h)}
   for(let i=0;i<30;i++){t+=1000;fix(0,h)}
   const x1=x,y1=y,a1=alt,N=600,hh=brg(0,0,(y0-y1)/mLat,(x0-x1)/mLon),sp=Math.hypot(x0-x1,y0-y1)/N;
   for(let i=1;i<=N;i++){t+=1000;x=x1+(x0-x1)*i/N;y=y1+(y0-y1)*i/N;alt=a1+(a0-a1)*i/N;fix(sp,hh)}
@@ -232,7 +331,7 @@ function demoTrack(t0){
 }
 /*END*/
 
-const APPV='2026-12-13a';
+const APPV='2026-12-14a';
 const KEY='skicoach-v1';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -244,7 +343,7 @@ const fdate=t=>new Date(t).toLocaleDateString('nl-BE',{weekday:'short',day:'nume
 const ftime=t=>new Date(t).toLocaleTimeString('nl-BE',{hour:'2-digit',minute:'2-digit'});
 
 // ---------- Opslag ----------
-function def(){return{areas:[],sessions:[],cfg:{goal:35,wake:1,mode:'lean'}}}
+function def(){return{areas:[],sessions:[],cfg:{goal:35,wake:1,mode:'lean',sim:0,simAsym:6,sens:{}}}}
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s){const d=def();return{...d,...s,cfg:{...d.cfg,...s.cfg}}}}catch(e){}return def()}
 let S=load();
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Opslaan mislukt: geheugen vol?')}}
@@ -254,6 +353,91 @@ async function idb(mode,fn){const d=await db();return new Promise((res,rej)=>{co
 const idbGet=k=>idb('readonly',s=>s.get(k));
 const idbSet=(k,v)=>idb('readwrite',s=>{s.put(v,k)});
 const idbDel=k=>idb('readwrite',s=>{s.delete(k)});
+
+// ---------- Schoensensoren (app-kant) ----------
+// Adapters met dezelfde interface: attach(s), cmd(s,bytes), off(s). BleWeb = Web Bluetooth (Bluefy/Chrome), BleSim = simulator.
+// Later: BleCapacitor via @capacitor-community/bluetooth-le (native iOS-app, meten met scherm uit).
+const mkSens=side=>({side,ad:null,st:'uit',name:'',dev:null,ctrl:null,bat:null,cal:false,raw:false,lost:0,seq:-1,pk:0,roll:0,yr:0,acc:1000,lastT:0,rate:100,sync:mkSync(),info:null,want:0,tries:0,rt:0});
+let SENS={L:mkSens('L'),R:mkSens('R')},SIMT=null,SIMA=0,SLAST='';
+const SIDES=['L','R'],sensOn=()=>SIDES.some(k=>SENS[k].st==='verbonden');
+const slotOf=dev=>SENS.L.dev===dev?SENS.L:SENS.R.dev===dev?SENS.R:null;
+function onPacket(s,dv,recv){const p=parsePacket(dv);if(!p)return;recv=recv||Date.now();
+ if(s.seq>=0){const g=(p.seq-s.seq+65536)%65536;if(g>1&&g<30000)s.lost+=g-1}s.seq=p.seq;s.pk++;s.cal=p.cal;s.raw=p.raw;
+ for(const x of ingest(s.sync,p,recv,s.rate)){s.roll=x[1];s.yr=x[3];s.acc=x[4];s.lastT=x[0];if(T)feedEdge(T,x[0],s.side,x[1],x[3],x[4])}}
+const BleWeb={
+ ok:()=>'bluetooth' in navigator,
+ async pick(slot){let dev;try{dev=await navigator.bluetooth.requestDevice({filters:[{namePrefix:'SkiSense'}],optionalServices:[SVC,'battery_service']})}catch(e){return}
+  const k=/-R$/.test(dev.name||'')?'R':/-L$/.test(dev.name||'')?'L':slot,s=SENS[k];
+  if(s.dev&&s.dev!==dev)BleWeb.off(s);
+  Object.assign(s,{dev,name:dev.name||'SkiSense',ad:BleWeb,want:1,tries:0});S.cfg.sens[k]={id:dev.id,name:s.name};save();
+  BleWeb.hook(dev);await BleWeb.attach(s)},
+ hook(dev){if(dev._sk)return;dev._sk=1;dev.addEventListener('gattserverdisconnected',()=>BleWeb.lost(slotOf(dev)))},
+ async attach(s){if(!s||!s.dev)return;s.st='verbinden';sensUI();
+  try{const g=await s.dev.gatt.connect(),sv=await g.getPrimaryService(SVC);s.ctrl=await sv.getCharacteristic(CH_CTRL);
+   const d=await sv.getCharacteristic(CH_DATA);if(!d._l){d._l=1;d.addEventListener('characteristicvaluechanged',e=>{const x=slotOf(e.target.service.device);if(x)onPacket(x,e.target.value)})}
+   await d.startNotifications();
+   try{const v=await(await sv.getCharacteristic(CH_INFO)).readValue();s.info=JSON.parse(new TextDecoder().decode(v));s.cal=!!s.info.cal;s.rate=+s.info.rate||100}catch(e){}
+   try{const b=await(await g.getPrimaryService('battery_service')).getCharacteristic('battery_level');s.bat=(await b.readValue()).getUint8(0);
+    if(!b._l){b._l=1;b.addEventListener('characteristicvaluechanged',e=>{const x=slotOf(e.target.service.device);if(x)x.bat=e.target.value.getUint8(0)})}await b.startNotifications()}catch(e){}
+   s.seq=-1;s.sync=mkSync();
+   const tb=new DataView(new ArrayBuffer(5));tb.setUint8(0,6);tb.setUint32(1,Date.now()>>>0,true);await s.ctrl.writeValue(tb); // tijdsync
+   await s.ctrl.writeValue(new Uint8Array([1]));s.st='verbonden';s.tries=0} // start streamen
+  catch(e){BleWeb.lost(s)}
+  sensUI()},
+ lost(s){if(!s)return;s.ctrl=null;if(!s.want){s.st='uit';sensUI();return}
+  if(s.tries>=8){s.st='niet gevonden';sensUI();return}
+  s.st='opnieuw';clearTimeout(s.rt);s.rt=setTimeout(()=>{if(s.want&&!(s.dev&&s.dev.gatt.connected))BleWeb.attach(s)},Math.min(30,2**s.tries++)*1000);sensUI()},
+ async cmd(s,b){if(s.ctrl)try{await s.ctrl.writeValue(b instanceof DataView?b:new Uint8Array(b))}catch(e){}},
+ off(s){s.want=0;clearTimeout(s.rt);if(s.ctrl)BleWeb.cmd(s,[2]);try{s.dev&&s.dev.gatt.connected&&s.dev.gatt.disconnect()}catch(e){}s.st='uit';s.ctrl=null}
+};
+// Gesimuleerde sensor: maakt pakketten in exact hetzelfde binaire formaat, zodat ook de parser en de tijdsync getest worden
+const BleSim={
+ start(){if(SIMT)return;SIMA=Date.now();for(const k of SIDES){const s=SENS[k];if(s.ad===BleWeb)BleWeb.off(s);
+  SENS[k]=Object.assign(mkSens(k),{ad:BleSim,st:'verbonden',name:'Simulator',bat:k==='L'?86:91,boot:Math.round(Math.random()*5e5),sq:0})}
+  SIMT=setInterval(BleSim.step,100);sensUI()},
+ stop(){clearInterval(SIMT);SIMT=null;for(const k of SIDES)if(SENS[k].ad===BleSim)SENS[k]=mkSens(k);sensUI()},
+ step(){const now=Date.now();for(const k of SIDES){const s=SENS[k];if(s.ad!==BleSim)continue;const smp=[];
+  for(let i=9;i>=0;i--)smp.push(simSample(now-i*10-SIMA,s.side,S.cfg.simAsym));
+  const pk=buildPacket(s.side,s.sq++,now-90-SIMA+s.boot,smp,s.cal);
+  if(Math.random()>0.005)onPacket(s,pk,now+5+Math.random()*25)}}, // ± 0,5% verloren pakketten
+ cmd(s,b){if(b[0]===3)setTimeout(()=>{s.cal=true;sensUI()},3000)},
+ off(){}
+};
+// sinusvormige bochten van ± 10–55° kanthoek; linksbochten 'asym' graden minder, binnenski 0,12 s later en 15% minder
+function simSample(t,k,asym){
+ const P=3200,env=32+20*Math.sin(2*Math.PI*t/45000),f=x=>{let e=env*Math.sin(2*Math.PI*x/P);if(e<0)e*=Math.max(0,env-asym)/env;return e};
+ const e=f(t),outer=(e>0)===(k==='L'),inc=outer?e:f(t-120)*0.85,n=(Math.random()-.5)*1.6;
+ return[-(inc+n),(Math.random()-.5)*2,e*1.2,1000*Math.hypot(1,Math.tan(Math.min(60,Math.abs(e)*0.75)*D2R))+(Math.random()-.5)*80]}
+async function sensInit(){setInterval(sensUI,250);if(S.cfg.sim){BleSim.start();return}
+ if(navigator.bluetooth&&navigator.bluetooth.getDevices){try{const ds=await navigator.bluetooth.getDevices();
+  for(const k of SIDES){const c=S.cfg.sens[k],dev=c&&ds.find(d=>d.id===c.id);if(dev){Object.assign(SENS[k],{dev,name:dev.name||c.name,ad:BleWeb,want:1,tries:0});BleWeb.hook(dev);BleWeb.attach(SENS[k])}}}catch(e){}}}
+const ST_TXT={verbonden:'Verbonden',verbinden:'Verbinden…',opnieuw:'Opnieuw verbinden…','niet gevonden':'Niet gevonden',uit:'Niet verbonden'};
+function sensLine(s){if(s.st!=='verbonden')return ST_TXT[s.st]||s.st;
+ return['Verbonden',s.bat!=null?`batterij ${s.bat}%`:'',s.cal?'gekalibreerd':'niet gekalibreerd',`${s.lost} verloren`,s.raw?'raw':''].filter(Boolean).join(' · ')}
+function skiSVG(id){return`<svg class="ski" viewBox="-40 -36 80 52" aria-hidden="true"><line x1="-36" y1="11" x2="36" y2="11" stroke="#24314f" stroke-width="2"/><g id="${id}"><line x1="0" y1="0" x2="0" y2="-28" stroke="#8b98ad" stroke-width="7" stroke-linecap="round"/><rect x="-30" y="0" width="60" height="7" rx="3.5" fill="currentColor"/></g></svg>`}
+const rot=(id,a)=>{const e=document.getElementById(id);if(e)e.setAttribute('transform',`rotate(${Math.max(-80,Math.min(80,a)).toFixed(1)})`)};
+// wordt 4× per seconde aangeroepen: toont live waarden en tekent opnieuw als de status van een sensor wijzigt
+function sensUI(){
+ const sig=SIDES.map(k=>SENS[k].st+(SENS[k].ad===BleSim?'s':'')).join('|'),r=route().v;
+ if(sig!==SLAST){const was=SLAST;SLAST=sig;if(was&&(r==='instellingen'||(r==='live'&&T))&&!$('#sheet').classList.contains('open')){render();return}}
+ for(const k of SIDES){const s=SENS[k],inc=-s.roll,e=document.getElementById('sa-'+k);if(e)e.textContent=s.st==='verbonden'?Math.round(Math.abs(inc)):'–';
+  rot('ssk-'+k,s.st==='verbonden'?inc:0);const l=document.getElementById('ss-'+k);if(l)l.textContent=sensLine(s)}
+}
+function edgeCard(){return`<section class="card"><div class="chd"><h3>Kanthoek ski's</h3><span class="muted xs">${S.cfg.sim?'simulator':'schoensensoren'}</span></div>
+ <div class="edges"><div class="eb L">${skiSVG('lsk-L')}<div class="num"><span id="le-L">0</span>°</div><div class="lb">Linkerski</div></div>
+ <div class="eb"><div class="num ang"><span id="le-A">–</span>°</div><div class="lb">Angulatie</div><div class="muted xs">kanthoek − lean</div></div>
+ <div class="eb R">${skiSVG('lsk-R')}<div class="num"><span id="le-R">0</span>°</div><div class="lb">Rechterski</div></div></div>
+ <div class="lr2"><div><span class="dot l" style="margin-left:0"></span>Linksbochten<b id="le-l">–</b></div><div>Rechtsbochten<span class="dot r" style="margin-right:0"></span><b id="le-r">–</b></div></div></section>`}
+function edgeTick(s){if(!document.getElementById('le-L'))return;const set=(id,v)=>{const e=document.getElementById(id);if(e&&e.textContent!==String(v))e.textContent=v};
+ for(const k of SIDES){const inc=SENS[k].st==='verbonden'?-SENS[k].roll:0;set('le-'+k,Math.round(Math.abs(inc)));rot('lsk-'+k,inc)}
+ const e=Math.abs(T.edgeNow||0),l=Math.abs(T.lean);set('le-A',T.state==='afdaling'&&e>8&&l>3?Math.round(e-l):'–');
+ set('le-l',s.edge&&s.eL?`gem ${s.eL}° · max ${s.meL}°`:'–');set('le-r',s.edge&&s.eR?`gem ${s.eR}° · max ${s.meR}°`:'–')}
+function bluefyHTML(){return`<h3>Sensoren koppelen op iPhone</h3><p class="muted">Safari laat geen Bluetooth-sensoren toe. Met de gratis app Bluefy lukt het wel:</p>
+ <div class="tip"><b>1. Installeer Bluefy</b>Zoek "Bluefy – Web BLE Browser" in de App Store.</div>
+ <div class="tip"><b>2. Open Ski Coach in Bluefy</b>${esc(location.origin+location.pathname)}</div>
+ <div class="tip"><b>3. Instellingen › Schoensensoren › Verbinden</b>Kies SkiSense-L en daarna SkiSense-R.</div>
+ <p class="muted xs">Bluefy heeft eigen opslag. Zet je skidagen over met Back-up downloaden (in Safari) en Back-up terugzetten (in Bluefy).</p>
+ <button class="btn ghost w" data-act="sheet-close">Sluiten</button>`}
 
 // ---------- Skigebieden ----------
 const POP=[['Val Thorens','Frankrijk',45.2979,6.5800],['Tignes','Frankrijk',45.4685,6.9060],['Les Deux Alpes','Frankrijk',45.0076,6.1225],['Alpe d\'Huez','Frankrijk',45.0921,6.0700],['Sölden','Oostenrijk',46.9655,11.0076],['Ischgl','Oostenrijk',47.0127,10.2918],['Saalbach','Oostenrijk',47.3913,12.6364],['Zermatt','Zwitserland',46.0207,7.7491],['Val Gardena','Italië',46.5574,11.6760],['Livigno','Italië',46.5384,10.1357]];
@@ -315,7 +499,7 @@ async function finishSession(t){
  if(!s.areaId){const a=nearestArea(s.lat,s.lon,20000);s.areaId=a?a.id:null}
  if(t.demo)s.demo=1;
  S.sessions=S.sessions.filter(x=>x.id!==s.id);S.sessions.unshift(s);S.sessions.sort((a,b)=>b.start-a.start);save();
- await idbSet('trk-'+s.id,{pts:t.pts,turns:t.turns,runs:t.runs});await idbDel('active').catch(()=>{});
+ await idbSet('trk-'+s.id,{pts:t.pts,turns:t.turns,runs:t.runs,edg:t.edg||[]});await idbDel('active').catch(()=>{});
  go('#dag/'+s.id);
 }
 async function stopSession(){const t=T;stopSensors();T=null;LIVE=null;ME=null;pocket(false);await finishSession(t)}
@@ -332,7 +516,7 @@ function tick(){
  set('lv-runs',s.runs);set('lv-desc',nf(s.desc));set('lv-turns',s.turns);set('lv-ski',km(s.ski));set('lv-lifts',s.lifts);set('lv-mov',dur(s.moving));
  set('lv-src',T.gyroUsed?'gyroscoop + GPS':'alleen GPS');
  set('lv-gps',T.acc==null?'GPS zoeken…':`GPS-nauwkeurigheid ±${Math.round(T.acc)} m`);
- set('pk-v',nf(T.state==='stil'?0:T.v*3.6)+' km/u');set('pk-s',`${s.runs} afdalingen · ${nf(s.desc)} m ↓ · max lean ${Math.max(s.mL,s.mR)}°`);
+ edgeTick(s);set('pk-v',nf(T.state==='stil'?0:T.v*3.6)+' km/u');set('pk-s',`${s.runs} afdalingen · ${nf(s.desc)} m ↓ · max lean ${Math.max(s.mL,s.mR)}°`);
 }
 // Zakmodus: zwart scherm (spaart batterij), ontgrendelen door 2 s ingedrukt te houden
 let PKT=null;
@@ -353,8 +537,10 @@ function mkMap(el,center,z){
 }
 const SPC=[[20,'#5cc8ff','<20'],[40,'#4ade80','20–40'],[60,'#facc15','40–60'],[80,'#fb923c','60–80'],[1e9,'#f43f5e','80+']];
 const LNC=[[10,'#64748b','<10°'],[20,'#5cc8ff','10–20°'],[30,'#4ade80','20–30°'],[40,'#facc15','30–40°'],[1e9,'#f43f5e','40°+']];
-function colorFor(p,mode){const v=mode==='speed'?p[4]:Math.abs(p[5]);for(const c of(mode==='speed'?SPC:LNC))if(v<c[0])return c[1]}
-function legend(mode){return(mode==='speed'?SPC:LNC).map(c=>`<span><i style="background:${c[1]}"></i>${c[2]}${mode==='speed'?' km/u':''}</span>`).join('')+'<span><i style="background:#94a3b8"></i>lift</span>'}
+const EDC=[[15,'#64748b','<15°'],[30,'#5cc8ff','15–30°'],[45,'#4ade80','30–45°'],[55,'#facc15','45–55°'],[1e9,'#f43f5e','55°+']];
+const SCALE={speed:SPC,lean:LNC,edge:EDC};
+function colorFor(p,mode){const v=mode==='speed'?p[4]:mode==='edge'?(p[7]||0):Math.abs(p[5]);for(const c of SCALE[mode])if(v<c[0])return c[1]}
+function legend(mode){return SCALE[mode].map(c=>`<span><i style="background:${c[1]}"></i>${c[2]}${mode==='speed'?' km/u':''}</span>`).join('')+'<span><i style="background:#94a3b8"></i>lift</span>'}
 function drawTrack(map,pts,mode){
  const lay=L.layerGroup().addTo(map);let seg=null,col=null;
  const add=(s,c)=>{if(c==='lift')L.polyline(s,{color:'#94a3b8',weight:2,dashArray:'4 6'}).addTo(lay);else if(c==='stil')L.polyline(s,{color:'#94a3b8',weight:2,opacity:.5}).addTo(lay);else L.polyline(s,{color:c,weight:4,opacity:.95}).addTo(lay)};
@@ -376,18 +562,34 @@ function level(a){
 const leanOf=s=>s?Math.round(((s.aL*s.nL)+(s.aR*s.nR))/Math.max(1,s.nL+s.nR)):0;
 function tipsFor(s){
  if(!s)return[{t:'Ski je eerste dag',d:'Na je eerste sessie krijg je hier tips op basis van je eigen bochten.'}];
- const out=[],a=leanOf(s),diff=s.aL-s.aR,weak=diff>0?'rechts':'links',strong=diff>0?'links':'rechts';
+ const out=[],a=leanOf(s);
  if(s.nL+s.nR<10)out.push({t:'Te weinig bochten gemeten',d:'Draag je telefoon dicht bij je lichaam (binnenzak, rits dicht) en laat de app open met het scherm aan.'});
- if(Math.abs(diff)>=5&&s.nL>5&&s.nR>5)out.push({t:`Je bochten naar ${weak} zijn ${Math.abs(diff)}° minder diep`,d:`Bijna iedereen heeft een zwakke kant. Oefen "Slingers" alleen naar ${weak}, en kijk hoe je het naar ${strong} doet: zelfde druk op de buitenski, zelfde heup naar binnen.`});
- if(a<20)out.push({t:'Meer op de kant: Treinrails',d:'Op een brede, rustige piste: ski\'s op heupbreedte, alleen enkels en knieën kantelen, niet draaien. Je ski\'s trekken twee dunne lijnen in de sneeuw.'});
- else if(a<32)out.push({t:'Dieper in de bocht: binnenhand naar de sneeuw',d:'Laat je binnenhand richting de sneeuw zakken terwijl je schouders evenwijdig aan de helling blijven. Zo leer je hellen zonder om te vallen.'});
- else out.push({t:'Volgende stap: angulatie',d:'Je helt al mooi. Werk nu aan heupen naar binnen met een rechter bovenlichaam, zodat je kanthoek groter wordt dan je lichaamshoek.'});
- const tpk=s.ski>500?s.turns/(s.ski/1000):0;
- if(s.maxV>60&&tpk&&tpk<25)out.push({t:'Snel en weinig bochten',d:`Je maakte ${nf(tpk)} bochten per km bij een topsnelheid van ${nf(s.maxV)} km/u. Probeer snelheid te controleren met bochten in plaats van rechtdoor te gaan.`});
+ if(s.edge){
+  // met schoensensoren: één focuspunt tegelijk, in volgorde van belang
+  const d=s.eL-s.eR,weak=d<0?'links':'rechts',ang=Math.round((s.angL+s.angR)/2);
+  if(Math.abs(d)>=6)out.push({t:`Je kanthoek in ${weak}bochten is ${Math.abs(d)}° lager`,d:`Focus op je ${weak}bocht: rol je buitenknie (je ${weak==='links'?'rechter':'linker'}knie) en enkel vroeger naar binnen. Oefen Slingers alleen naar ${weak}.`});
+  if(s.par>=10)out.push({t:`Je binnenski staat ${s.par}° minder op de kant: A-frame`,d:'Druk je binnenknie mee naar binnen, zodat beide ski\'s evenwijdig kantelen. Oefening: Treinrails, en kijk of beide sporen even diep zijn.'});
+  if(ang<8)out.push({t:'Weinig angulatie',d:`Je lichaam helt bijna even veel als je ski (${ang}° verschil). Hou je bovenlichaam rechter en duw je heupen naar binnen. Oefening: Handen op je knieën.`});
+  if(s.tr>450)out.push({t:'Lange kantwissel',d:`Je ski's liggen gemiddeld ${nf(s.tr/1000,1)} s vlak tussen twee bochten. Rol sneller van kant naar kant. Oefening: Ritme-bochten.`});
+  if(s.bu>900)out.push({t:'Laat op de kant',d:`Je hebt ${nf(s.bu/1000,1)} s nodig om op de kant te komen. Kantel al bovenaan de bocht, nog voor de valrijn.`});
+  if(!out.length)out.push({t:'Mooi in balans',d:`Kanthoek L ${s.eL}° / R ${s.eR}°, angulatie ${ang}°. Volgende stap: haal je diepste kanthoek (${Math.max(s.meL,s.meR)}°) in meer bochten.`});
+ }else{
+  const diff=s.aL-s.aR,weak=diff>0?'rechts':'links',strong=diff>0?'links':'rechts';
+  if(Math.abs(diff)>=5&&s.nL>5&&s.nR>5)out.push({t:`Je bochten naar ${weak} zijn ${Math.abs(diff)}° minder diep`,d:`Bijna iedereen heeft een zwakke kant. Oefen "Slingers" alleen naar ${weak}, en kijk hoe je het naar ${strong} doet: zelfde druk op de buitenski, zelfde heup naar binnen.`});
+  if(a<20)out.push({t:'Meer op de kant: Treinrails',d:'Op een brede, rustige piste: ski\'s op heupbreedte, alleen enkels en knieën kantelen, niet draaien. Je ski\'s trekken twee dunne lijnen in de sneeuw.'});
+  else if(a<32)out.push({t:'Dieper in de bocht: binnenhand naar de sneeuw',d:'Laat je binnenhand richting de sneeuw zakken terwijl je schouders evenwijdig aan de helling blijven. Zo leer je hellen zonder om te vallen.'});
+  else out.push({t:'Volgende stap: angulatie',d:'Je helt al mooi. Werk nu aan heupen naar binnen met een rechter bovenlichaam, zodat je kanthoek groter wordt dan je lichaamshoek.'});
+  const tpk=s.ski>500?s.turns/(s.ski/1000):0;
+  if(s.maxV>60&&tpk&&tpk<25)out.push({t:'Snel en weinig bochten',d:`Je maakte ${nf(tpk)} bochten per km bij een topsnelheid van ${nf(s.maxV)} km/u. Probeer snelheid te controleren met bochten in plaats van rechtdoor te gaan.`});
+ }
  const g=S.cfg.goal,best=Math.max(s.mL,s.mR);
- out.push(best>=g?{t:`Doel ${g}° gehaald`,d:`Je diepste bocht was ${best}°. ${a>=g?`Ook je gemiddelde (${a}°) haalt je doel: zet het hoger in Instellingen.`:`Probeer nu je gemiddelde (${a}°) richting ${g}° te krijgen.`}`}:{t:`Nog ${g-best}° tot je doel`,d:`Je diepste bocht was ${best}°, je doel is ${g}°.`});
+ out.push(best>=g?{t:`Doel ${g}° lean gehaald`,d:`Je diepste bocht was ${best}°. ${a>=g?`Ook je gemiddelde (${a}°) haalt je doel: zet het hoger in Instellingen.`:`Probeer nu je gemiddelde (${a}°) richting ${g}° te krijgen.`}`}:{t:`Nog ${g-best}° tot je doel`,d:`Je diepste bocht was ${best}° lean, je doel is ${g}°.`});
  return out;
 }
+const tipH=t=>`<div class="tip"><b>${esc(t.t)}</b>${esc(t.d)}</div>`;
+const focusCard=t=>`<section class="focus"><div class="eyebrow">Jouw focus</div><h3 style="margin:4px 0 6px">${esc(t.t)}</h3><p class="sm" style="color:#c9d3e3;margin:0">${esc(t.d)}</p></section>`;
+function heroTiles(l,a,g){return l&&l.edge?`<div class="grid3" style="margin-top:12px">${tile(a,'°','Lean')}${tile(Math.round((l.eL+l.eR)/2),'°','Kanthoek')}${tile(Math.round((l.angL+l.angR)/2),'°','Angulatie')}</div>`
+ :`<div class="grid2" style="margin-top:12px">${tile(a,'°','Gem. lean angle')}${tile(g,'°','Jouw doel')}</div>`}
 const DRILLS=[
  ['Treinrails','Ski\'s op heupbreedte, alleen enkels en knieën kantelen, niet draaien. Je ski\'s maken twee dunne lijnen. Begin op een flauwe, brede piste.','Kanten zonder te slippen'],
  ['Slingers (garlands)','Zet een bocht in tot je ski\'s op de kant komen, laat los en ga terug naar rechtdoor, zonder de valrijn te kruisen. Herhaal 5 keer aan één kant.','Je zwakke kant trainen'],
@@ -422,6 +624,7 @@ function vLive(){
   return`<header class="top"><div><div class="eyebrow" id="lv-area">${esc(a?a.name:'Skigebied zoeken…')}</div><h1 id="lv-time">0:00</h1></div><span class="pill" id="lv-state">● Stilstand</span></header>
   <section class="card gaugecard">${gauge()}<div class="leanv"><span id="lv-lean">0</span>°</div><div class="muted sm">Lean angle (geschat) · <span id="lv-src">GPS</span></div>
   <div class="lr"><div><span class="dot l"></span>Links <b id="lv-l">–</b></div><div>Rechts <b id="lv-r">–</b><span class="dot r"></span></div></div></section>
+  ${sensOn()||S.cfg.sim?edgeCard():''}
   <div class="grid2">${tile('0','km/u','Snelheid','lv-v',1)}${tile('0','km/u','Topsnelheid','lv-max',1)}</div>
   <div class="grid3">${tile('0','','Afdalingen','lv-runs')}${tile('0','m','Hoogtemeters ↓','lv-desc')}${tile('0','','Bochten','lv-turns')}</div>
   <div class="grid3">${tile('0,0','km','Op de piste','lv-ski')}${tile('0','','Liften','lv-lifts')}${tile('0 min','','In beweging','lv-mov')}</div>
@@ -431,7 +634,7 @@ function vLive(){
  const last=S.sessions[0];
  let h=`<header class="top"><div><div class="eyebrow">${greet()}</div><h1>Ski Coach</h1></div><button class="ic" data-act="nav" data-h="#instellingen" aria-label="Instellingen">⚙︎</button></header>`;
  if(RECOVER)h+=`<section class="card" style="border:1px solid var(--ac)"><h3>Sessie nog bezig</h3><p class="muted">Gestart om ${ftime(RECOVER.start)}. De app werd afgesloten tijdens het meten.</p><div class="row" style="margin-top:10px"><button class="btn" data-act="rec-go">Verdergaan</button><button class="btn" data-act="rec-save">Bewaren</button></div><button class="btn ghost w" data-act="rec-drop">Weggooien</button></section>`;
- h+=`<section class="hero"><div class="hero-t">Klaar om te carven?</div><p class="muted">Start voor je eerste afdaling. De app herkent zelf afdalingen, liften en bochten.</p><button class="big" data-act="start">▶ Start sessie</button></section>`;
+ h+=`<section class="hero"><div class="hero-t">Klaar om te carven?</div><p class="muted">Start voor je eerste afdaling. De app herkent zelf afdalingen, liften en bochten.${sensOn()?' Schoensensoren verbonden ✓':''}</p><button class="big" data-act="start">▶ Start sessie</button></section>`;
  if(last)h+=`<h2>Laatste dag</h2>${sessItem(last)}`;
  h+=`<h2>Zo meet je het best</h2><div class="card sm">
  <div class="tip"><b>Telefoon in een binnenzak</b>Dicht tegen je lichaam, rits dicht. Een losse broekzak of rugzak geeft rommelige metingen.</div>
@@ -449,30 +652,63 @@ function vDagen(){
  return h;
 }
 function symCard(s){
- const g=S.cfg.goal,sc=x=>Math.min(100,x/60*100);
+ const g=S.cfg.goal,sc=x=>Math.min(100,x/60*100),a=leanOf(s),[lv,ld]=level(a),L='<span class="dot l" style="margin-left:0"></span>Links',R='<span class="dot r" style="margin-left:0"></span>Rechts';
+ if(s.edge){const c=(lb,x,y,u='°')=>`<span>${lb}</span><b class="${x<y-4?'lo':''}">${x}${u}</b><b class="${y<x-4?'lo':''}">${y}${u}</b>`;
+  return`<section class="card"><div class="chd"><h3>Links tegenover rechts</h3><span class="badge">${lv}</span></div><p class="muted sm">Gemiddelde per bochtrichting. Rood = je zwakkere kant.</p>
+  <div class="cmp"><span></span><span class="ch">${L}</span><span class="ch">${R}</span>${c('Kanthoek ski',s.eL,s.eR)}${c('Lean lichaam',s.aL,s.aR)}${c('Angulatie',s.angL,s.angR)}${c('Diepste kanthoek',s.meL,s.meR)}</div>
+  <p class="muted xs">Angulatie = kanthoek − lean: hoeveel schuiner je ski staat dan je lichaam. Hoe groter, hoe beter je carvet.</p></section>`}
  const row=(lb,col,av,mx)=>`<div class="symrow"><span>${lb}</span><div class="bar"><span style="width:${sc(mx)}%;background:${col};opacity:.35"></span><span style="width:${sc(av)}%;background:${col}"></span><i class="goal" style="left:${sc(g)}%"></i></div><b>${av}°</b></div>`;
- const a=leanOf(s),[lv,ld]=level(a);
- return`<section class="card"><div style="display:flex;justify-content:space-between;align-items:baseline"><h3>Lean angle</h3><span class="badge">${lv}</span></div><p class="muted sm">${ld}</p>
- ${row('<span class="dot l" style="margin-left:0"></span>Links','var(--L)',s.aL,s.mL)}${row('<span class="dot r" style="margin-left:0"></span>Rechts','var(--R)',s.aR,s.mR)}
+ return`<section class="card"><div class="chd"><h3>Lean angle</h3><span class="badge">${lv}</span></div><p class="muted sm">${ld}</p>
+ ${row(L,'var(--L)',s.aL,s.mL)}${row(R,'var(--R)',s.aR,s.mR)}
  <p class="muted xs">Volle balk = gemiddelde van je bochten · lichte balk = je diepste bocht (L ${s.mL}° / R ${s.mR}°) · witte streep = je doel ${g}°.${s.src==='gps'?' Gemeten met alleen GPS: minder nauwkeurig.':''}</p></section>`;
+}
+function techCard(s){return`<section class="card"><h3>Techniek</h3><div class="grid2" style="margin:10px 0 0">${tile(s.par,'°','Binnenski minder op de kant')}${tile(nf(s.bu/1000,2),'s','Tijd tot op de kant')}${tile(nf(s.tr/1000,2),'s','Kantwissel')}${tile(nf(s.g,1),'g','Max g-kracht')}</div>
+ <p class="muted xs">Binnenski: verschil tussen buiten- en binnenski (groot = A-frame) · Op de kant: van vlak tot 80% van je kanthoek (kort = vroeg op de kant) · Kantwissel: hoe lang beide ski's vlak liggen tussen twee bochten.</p></section>`}
+// grafiek: kanthoek van beide ski's in de tijd, per afdaling. Boven de nullijn = schuin naar rechts.
+let CURTR=null,CURE=null;
+function edgeChart(tr,i){
+ const r=tr.runs[i],el=$('#ecv');if(!el||!r)return;
+ const H=190,y0=H/2,ky=(H/2-14)/60,PX=14,b0=r.start*5,b1=r.end*5,W=Math.max(300,(r.end-r.start)*PX),X=b=>((b-b0)/5*PX).toFixed(1),Y=v=>(y0-v*ky).toFixed(1);
+ const P=[[],[]],M=[new Map(),new Map()];for(const e of tr.edg||[])if(e[0]>=b0&&e[0]<=b1){P[e[1]].push(X(e[0])+','+Y(e[2]));M[e[1]].set(e[0],e[2])}
+ let g='';for(const v of[-60,-30,30,60])g+=`<line x1="0" x2="${W}" y1="${Y(v)}" y2="${Y(v)}" stroke="#1c2740"/>`;
+ g+=`<line x1="0" x2="${W}" y1="${y0}" y2="${y0}" stroke="#3a4a6b"/>`;
+ for(let t=10;t<r.end-r.start;t+=10)g+=`<text x="${t*PX}" y="${H-2}" fill="#5d6b86" font-size="10" text-anchor="middle">${clock(t)}</text>`;
+ for(const t of tr.turns)if(t.length>2&&t[0]>=r.start&&t[0]<=r.end)g+=`<line x1="${(t[0]-r.start)*PX}" x2="${(t[0]-r.start)*PX}" y1="0" y2="5" stroke="#5d6b86" stroke-width="2"/>`;
+ CURE={b0,M,PX,r};
+ el.innerHTML=`<div class="eax" style="height:${H}px">${[60,30,0,30,60].map((v,j)=>`<span style="top:${y0-(60-30*j)*ky}px">${v}°</span>`).join('')}<em style="top:6px">R</em><em style="top:${H-12}px">L</em></div>
+ <div class="escr"><svg width="${W}" height="${H}" style="display:block;touch-action:pan-x" id="esvg">${g}
+ <polyline points="${P[0].join(' ')}" fill="none" stroke="var(--L)" stroke-width="2" stroke-linejoin="round"/><polyline points="${P[1].join(' ')}" fill="none" stroke="var(--R)" stroke-width="2" stroke-linejoin="round"/>
+ <line id="ecx" x1="-9" x2="-9" y1="0" y2="${H-12}" stroke="#e8eef7" stroke-width="1" opacity=".6"/><rect width="${W}" height="${H}" fill="transparent"/></svg></div>`;
+ $('#erd').textContent='Tik of schuif over de grafiek voor waarden';
+ document.querySelectorAll('#ech .chip').forEach((c,j)=>c.classList.toggle('on',j===i));
+ const sv=$('#esvg'),mv=e=>{const q=CURE;if(!q)return;const bx=sv.getBoundingClientRect(),px=e.clientX-bx.left,b=Math.round(q.b0+px/q.PX*5),near=m=>{for(let d=0;d<5;d++){if(m.has(b+d))return m.get(b+d);if(m.has(b-d))return m.get(b-d)}return null};
+  const l=near(q.M[0]),rr=near(q.M[1]);$('#ecx').setAttribute('x1',px);$('#ecx').setAttribute('x2',px);
+  const fm=v=>v==null?'–':`${Math.abs(v)}° ${v>0?'→':v<0?'←':''}`;$('#erd').innerHTML=`${clock(px/q.PX)} · <span class="dot l"></span>links ${fm(l)} · <span class="dot r"></span>rechts ${fm(rr)}`};
+ sv.addEventListener('pointermove',mv);sv.addEventListener('pointerdown',mv);
 }
 function vDag(id){
  const s=S.sessions.find(x=>x.id===id);if(!s)return`<header class="top"><button class="back" data-act="nav" data-h="#dagen">‹ Dagen</button></header><div class="empty">Sessie niet gevonden.</div>`;
- const a=areaOf(s),mode=S.cfg.mode;
- AFTER=async()=>{const tr=await idbGet('trk-'+id).catch(()=>null);if(!tr||route().id!==id)return;
+ const a=areaOf(s),tips=tipsFor(s);let mode=S.cfg.mode;if(mode==='edge'&&!s.edge)mode='lean';
+ AFTER=async()=>{const tr=await idbGet('trk-'+id).catch(()=>null);if(!tr||route().id!==id)return;CURTR=tr;
   const p=tr.pts[0];if(p&&mkMap($('#map'),[p[1],p[2]],14))drawTrack(MAP,tr.pts,mode);
   const B=[0,10,20,30,40,50],cnt=B.map((b,i)=>tr.turns.filter(t=>{const x=Math.abs(t[1]);return x>=b&&(i===B.length-1||x<B[i+1])}).length),mx=Math.max(1,...cnt);
-  const hi=$('#hist');if(hi)hi.innerHTML=cnt.map((c,i)=>`<div><span style="height:${c/mx*100}%"></span><em>${B[i]}${i===B.length-1?'+':'–'+B[i+1]}°</em><em>${c}</em></div>`).join('');
-  const ru=$('#runs');if(ru)ru.innerHTML=tr.runs.length?tr.runs.map((r,i)=>{const av=Math.round((r.sL+r.sR)/Math.max(1,r.nL+r.nR));return`<div class="it"><div class="val" style="min-width:34px;text-align:left">${i+1}</div><div class="grow"><div class="ti">${ftime(s.start+r.start*1000)} · ${dur(r.end-r.start)}</div><div class="su">${nf(r.drop)} m ↓ · ${km(r.dist)} km · ${nf(r.maxV*3.6)} km/u · ${r.nL+r.nR} bochten</div><div class="su">L ${r.nL?Math.round(r.sL/r.nL)+'°':'–'} · R ${r.nR?Math.round(r.sR/r.nR)+'°':'–'}</div></div><div class="val">${av}°</div></div>`}).join(''):'<div class="muted sm">Geen afdalingen herkend.</div>'};
+  const hi=$('#hist');if(hi)hi.innerHTML=cnt.map((c,i)=>`<div title="${c} bochten"><em>${c}</em><span style="height:${c/mx*100}%"></span><em>${B[i]}${i===B.length-1?'+':'–'+B[i+1]}°</em></div>`).join('');
+  const ru=$('#runs');if(ru)ru.innerHTML=tr.runs.length?tr.runs.map((r,i)=>{const st=turnStats(tr.turns.filter(t=>t[0]>=r.start&&t[0]<=r.end)),big=s.edge?Math.round((st.eL*st.nL+st.eR*st.nR)/Math.max(1,st.nL+st.nR)):Math.round((r.sL+r.sR)/Math.max(1,r.nL+r.nR));
+   return`<div class="it"><div class="val" style="min-width:30px;text-align:left">${i+1}</div><div class="grow"><div class="ti">${ftime(s.start+r.start*1000)} · ${dur(r.end-r.start)}</div><div class="su">${nf(r.drop)} m ↓ · ${km(r.dist)} km · ${nf(r.maxV*3.6)} km/u · ${r.nL+r.nR} bochten</div>
+   <div class="su">${s.edge?`Kanthoek L ${st.eL||'–'}° · R ${st.eR||'–'}° · angulatie ${Math.round((st.angL+st.angR)/2)}°`:`Lean L ${r.nL?Math.round(r.sL/r.nL)+'°':'–'} · R ${r.nR?Math.round(r.sR/r.nR)+'°':'–'}`}</div></div><div class="val">${big}°<div class="xs muted" style="font-family:Barlow;font-weight:500">${s.edge?'kanthoek':'lean'}</div></div></div>`}).join(''):'<div class="muted sm">Geen afdalingen herkend.</div>';
+  const ch=$('#ech');if(ch&&s.edge&&tr.runs.length){ch.innerHTML=tr.runs.map((r,i)=>`<button class="chip" data-act="erun" data-i="${i}">Afdaling ${i+1}</button>`).join('');edgeChart(tr,0)}};
+ const seg=[['lean','Lean'],...(s.edge?[['edge','Kanthoek']]:[]),['speed','Snelheid']];
  return`<header class="top"><button class="back" data-act="nav" data-h="#dagen">‹ Dagen</button><span class="muted sm">${ftime(s.start)}–${ftime(s.end)}</span></header>
- <h1 style="margin-bottom:2px">${esc(fdate(s.start))}</h1><p class="muted" style="margin-bottom:14px">${esc(a?a.name:'Onbekend gebied')}${s.demo?' · voorbeeld':''}</p>
+ <h1 style="margin-bottom:2px">${esc(fdate(s.start))}</h1><p class="muted" style="margin-bottom:14px">${esc(a?a.name:'Onbekend gebied')}${s.demo?' · voorbeeld':''}${s.edge?' · met schoensensoren':''}</p>
  <div class="grid3">${tile(s.runs,'','Afdalingen')}${tile(nf(s.desc),'m','Hoogte ↓')}${tile(nf(s.maxV),'km/u','Top')}</div>
  <div class="grid3">${tile(km(s.ski),'km','Op de piste')}${tile(dur(s.dur),'','Totale tijd')}${tile(s.turns,'','Bochten')}</div>
- ${symCard(s)}
- <section class="card mapcard"><div class="seg" style="margin:4px 4px 8px"><button class="${mode==='lean'?'on':''}" data-act="mode" data-m="lean">Lean angle</button><button class="${mode==='speed'?'on':''}" data-act="mode" data-m="speed">Snelheid</button></div><div id="map" class="map"></div><div class="legend">${legend(mode)}</div></section>
- <section class="card"><h3>Bochten per hoek</h3><p class="muted xs">Hoeveel bochten je maakte, per diepte van je lean angle.</p><div class="hist" id="hist"></div></section>
+ ${focusCard(tips[0])}
+ ${symCard(s)}${s.edge?techCard(s):''}
+ ${s.edge?`<section class="card"><h3>Kanthoek per afdaling</h3><div class="chips" id="ech" style="margin:8px 0"></div><div class="eleg"><span><i style="background:var(--L)"></i>Linkerski</span><span><i style="background:var(--R)"></i>Rechterski</span><span>boven de lijn = bocht naar rechts · streepjes = bochten</span></div><div class="ewrap" id="ecv"></div><p class="xs muted" id="erd" style="min-height:18px;margin-top:6px"></p></section>`:''}
+ <section class="card mapcard"><div class="seg" style="margin:4px 4px 8px">${seg.map(([m,l])=>`<button class="${mode===m?'on':''}" data-act="mode" data-m="${m}">${l}</button>`).join('')}</div><div id="map" class="map"></div><div class="legend">${legend(mode)}</div></section>
+ <section class="card"><h3>Bochten per lean angle</h3><p class="muted xs">Hoeveel bochten je maakte, per diepte van je lean angle.</p><div class="hist" id="hist"></div></section>
  <h2>Afdalingen</h2><div class="list" id="runs"><div class="muted sm">Laden…</div></div>
- <h2>Coach</h2><div class="card">${tipsFor(s).map(t=>`<div class="tip"><b>${esc(t.t)}</b>${esc(t.d)}</div>`).join('')}</div>
+ ${tips.length>1?`<h2>Meer tips</h2><div class="card">${tips.slice(1).map(tipH).join('')}</div>`:''}
  <button class="btn danger w" style="margin-top:10px" data-act="del-sess" data-id="${s.id}">Sessie verwijderen</button>`;
 }
 function vGebieden(){
@@ -500,23 +736,35 @@ function vLeren(){
  const last=S.sessions.find(s=>s.nL+s.nR>0),a=leanOf(last),[lv,ld]=level(a),g=S.cfg.goal;
  const hist=S.sessions.slice(0,8).reverse();
  let h=`<header class="top"><h1>Beter skiën</h1><button class="ic" data-act="nav" data-h="#instellingen" aria-label="Instellingen">⚙︎</button></header>`;
- h+=last?`<section class="hero"><div class="eyebrow">Jouw niveau (laatste dag)</div><div class="hero-t">${lv}</div><p class="muted">${ld}</p><div class="grid2" style="margin-top:12px">${tile(a,'°','Gem. lean angle')}${tile(g,'°','Jouw doel')}</div></section>`
+ h+=last?`<section class="hero"><div class="eyebrow">Jouw niveau (laatste dag)</div><div class="hero-t">${lv}</div><p class="muted">${ld}</p>${heroTiles(last,a,g)}</section>`
   :`<section class="hero"><div class="hero-t">Leer carven met je eigen data</div><p class="muted">Na je eerste skidag zie je hier je niveau, je zwakke kant en welke oefeningen je moet doen.</p></section>`;
- h+=`<h2>Tips voor jou</h2><div class="card">${tipsFor(last).map(t=>`<div class="tip"><b>${esc(t.t)}</b>${esc(t.d)}</div>`).join('')}</div>`;
- if(hist.length>1)h+=`<h2>Vooruitgang</h2><div class="card"><p class="muted xs">Gemiddelde lean angle per dag. Witte streep = je doel.</p>${hist.map(s=>{const x=leanOf(s);return`<div class="symrow"><span class="sm">${esc(fdate(s.start).replace(/^\S+\s/,''))}</span><div class="bar"><span style="width:${Math.min(100,x/60*100)}%;background:var(--ac)"></span><i class="goal" style="left:${Math.min(100,g/60*100)}%"></i></div><b>${x}°</b></div>`}).join('')}</div>`;
+ const tl=tipsFor(last);
+ h+=`<h2>Tips voor jou</h2>${focusCard(tl[0])}${tl.length>1?`<div class="card">${tl.slice(1).map(tipH).join('')}</div>`:''}`;
+if(hist.length>1)h+=`<h2>Vooruitgang</h2><div class="card"><p class="muted xs">Gemiddelde lean angle per dag. Witte streep = je doel.</p>${hist.map(s=>{const x=leanOf(s);return`<div class="symrow"><span class="sm">${esc(fdate(s.start).replace(/^\S+\s/,''))}</span><div class="bar"><span style="width:${Math.min(100,x/60*100)}%;background:var(--ac)"></span><i class="goal" style="left:${Math.min(100,g/60*100)}%"></i></div><b>${x}°</b></div>`}).join('')}</div>`;
  h+=`<h2>Oefeningen</h2>`+DRILLS.map(d=>`<details><summary>${esc(d[0])}<span class="muted sm" style="margin-left:8px;font-weight:400">${esc(d[2])}</span></summary><div class="bd">${esc(d[1])}</div></details>`).join('');
  h+=`<h2>Wat betekenen de cijfers?</h2><div class="card sm"><div class="tip"><b>Lean angle</b>De hoek waaronder je lichaam in de bocht naar binnen helt. De app berekent die uit je snelheid en hoe snel je draait (gyroscoop van je telefoon + GPS): hoek = atan(snelheid × draaisnelheid ÷ g).</div>
- <div class="tip"><b>Lean angle is niet je kanthoek</b>Je ski staat schuiner dan je lichaam, omdat je knieën en heupen naar binnen gaan. Voor de echte kanthoek van je ski heb je een sensor op je skischoen nodig (komt later).</div>
- <div class="tip"><b>Ruwe richtwaarden</b>onder 12°: gestuurde bochten · 12–22°: beginnend carven · 22–32°: carven · 32–42°: sterk · 42°+: expert/race.</div>
+ <div class="tip"><b>Kanthoek</b>Hoe schuin je ski op de sneeuw staat. Dat meet een sensor op je skischoen. Je ski staat schuiner dan je lichaam, omdat je knieën en heupen naar binnen gaan.</div>
+ <div class="tip"><b>Angulatie = kanthoek − lean</b>Het verschil tussen je ski en je lichaam, het kenmerk van goed carven. Lichaam 35° en ski 50°: 15° angulatie, mooi. Lichaam 35° en ski 35°: je helt "als één blok" en glijdt sneller weg.</div>
+ <div class="tip"><b>Binnenski, op de kant en kantwissel</b>Binnenski: hoeveel minder je binnenski kantelt (groot = A-frame). Op de kant: hoe snel je na de kantwissel 80% van je kanthoek haalt. Kantwissel: hoe lang je ski's vlak liggen tussen twee bochten.</div>
+<div class="tip"><b>Ruwe richtwaarden</b>onder 12°: gestuurde bochten · 12–22°: beginnend carven · 22–32°: carven · 32–42°: sterk · 42°+: expert/race.</div>
  <div class="tip"><b>Links tegenover rechts</b>Een verschil van meer dan 5° wijst op een zwakke kant. Dat is het makkelijkste punt om aan te werken.</div></div>`;
  return h;
 }
+function sensRow(k){const s=SENS[k],sim=s.ad===BleSim,busy=['verbonden','verbinden','opnieuw'].includes(s.st);
+ return`<div class="srow"><span class="sdot ${s.st==='verbonden'?'on':busy?'wait':''}"></span><div class="grow"><div class="ti">${k==='L'?'Linkerschoen':'Rechterschoen'} <span class="muted sm">${esc(s.name)}</span></div><div class="su" id="ss-${k}">${esc(sensLine(s))}</div></div>
+ <div class="sval ${k}">${skiSVG('ssk-'+k)}<b><span id="sa-${k}">–</span>°</b></div></div>
+ ${sim?'':`<button class="btn w sm2" data-act="${busy?'s-off':'s-conn'}" data-k="${k}">${busy?'Ontkoppelen':s.dev?'Opnieuw verbinden':'Verbinden'}</button>`}`}
 function vSet(){
- const bt='bluetooth' in navigator;
+ const bt='bluetooth' in navigator,sim=!!S.cfg.sim;
  return`<header class="top"><button class="back" data-act="nav" data-h="#leren">‹ Terug</button></header><h1 style="margin-bottom:14px">Instellingen</h1>
  <div class="set"><div><div>Doel lean angle</div><div class="muted xs">Je mikpunt voor je diepste bochten</div></div><div class="step"><button data-act="goal" data-d="-5">−</button><b>${S.cfg.goal}°</b><button data-act="goal" data-d="5">+</button></div></div>
  <div class="set"><div><div>Scherm aanhouden</div><div class="muted xs">Nodig: anders stopt Safari met meten</div></div><button class="tog ${S.cfg.wake?'on':''}" data-act="wake" aria-label="Scherm aanhouden"></button></div>
- <h2>Bluetooth-sensor</h2><div class="card sm"><p>${bt?'✓ Deze browser kan met Bluetooth-sensoren verbinden.':'✗ Safari op iPhone kan geen Bluetooth-sensoren koppelen. Wil je later een sensor op je skischoen gebruiken, open de app dan in de gratis app <b>Bluefy</b>.'}</p><p class="muted">De koppeling met een sensor op je skischoen (voor de echte kanthoek) komt in een volgende versie.</p></div>
+ <h2>Schoensensoren</h2><p class="muted sm" style="margin:-4px 0 10px">Een sensor op elke skischoen meet de echte kanthoek van je ski's.</p>
+ ${!bt&&!sim?`<div class="card note sm"><b>Safari kan geen Bluetooth</b><p>Open de app in de gratis iPhone-app Bluefy om sensoren te koppelen. Zonder sensor test je alles met de gesimuleerde sensor hieronder.</p><button class="btn w" data-act="bluefy">Hoe werkt dat?</button></div>`:''}
+ <div class="card">${sensRow('L')}<div class="sep"></div>${sensRow('R')}
+ <div class="row" style="margin-top:14px"><button class="btn" data-act="s-cal">Kalibreren</button><button class="btn" data-act="s-swap">⇄ Wissel L/R</button></div></div>
+ <div class="set"><div><div>Gesimuleerde sensor</div><div class="muted xs">Test alles zonder hardware</div></div><button class="tog ${sim?'on':''}" data-act="sim" aria-label="Gesimuleerde sensor"></button></div>
+ ${sim?`<div class="set"><div><div>Verschil links/rechts</div><div class="muted xs">Zoveel minder kanthoek in linksbochten</div></div><div class="step"><button data-act="simasym" data-d="-2">−</button><b>${S.cfg.simAsym}°</b><button data-act="simasym" data-d="2">+</button></div></div>`:''}
  <h2>Gegevens</h2>
  <button class="btn w" style="margin-bottom:8px" data-act="demo">Voorbeeldsessie toevoegen</button>
  <button class="btn w" style="margin-bottom:8px" data-act="export">Back-up downloaden</button>
@@ -558,7 +806,7 @@ document.addEventListener('click',async e=>{
  case'rec-save':{const t=RECOVER;RECOVER=null;await finishSession(t);break}
  case'rec-drop':confirmSheet('Sessie weggooien?','De metingen van deze sessie gaan verloren.','Weggooien',async()=>{RECOVER=null;await idbDel('active');render()},true);break;
  case'demo':{const d0=new Date();d0.setDate(d0.getDate()-1);d0.setHours(10,0,0,0);const t=demoTrack(d0.getTime());t.demo=1;
-  const a=addArea({name:'Val Thorens',country:'Frankrijk',lat:45.2979,lon:6.58});t.areaId=a.id;await finishSession(t);toast('Voorbeeldsessie toegevoegd');break}
+  const a=addArea({name:'Val Thorens',country:'Frankrijk',lat:45.2979,lon:6.58});t.areaId=a.id;await finishSession(t);toast('Voorbeeldsessie met schoensensoren toegevoegd');break}
  case'mode':S.cfg.mode=d.m;save();render();break;
  case'del-sess':confirmSheet('Sessie verwijderen?','Dit kan niet ongedaan gemaakt worden.','Verwijderen',async()=>{S.sessions=S.sessions.filter(s=>s.id!==d.id);save();await idbDel('trk-'+d.id);go('#dagen')},true);break;
  case'del-area':confirmSheet('Gebied verwijderen?','Je skidagen blijven bewaard, maar zonder gebied.','Verwijderen',()=>{S.areas=S.areas.filter(a=>a.id!==d.id);S.sessions.forEach(s=>{if(s.areaId===d.id)s.areaId=null});save();go('#gebieden')},true);break;
@@ -574,6 +822,17 @@ document.addEventListener('click',async e=>{
  case'wake':S.cfg.wake=S.cfg.wake?0:1;save();render();break;
  case'export':exportData();break;
  case'wipe':confirmSheet('Alles wissen?','Alle skidagen, gebieden en instellingen worden verwijderd.','Alles wissen',async()=>{for(const s of S.sessions)await idbDel('trk-'+s.id);S=def();save();go('#live',true)},true);break;
+ case'erun':if(CURTR)edgeChart(CURTR,+d.i);break;
+ case'bluefy':openSheet(bluefyHTML());break;
+ case's-conn':{const s=SENS[d.k];if(!BleWeb.ok()){openSheet(bluefyHTML());break}if(s.dev){s.want=1;s.tries=0;BleWeb.attach(s)}else BleWeb.pick(d.k);break}
+ case's-off':{BleWeb.off(SENS[d.k]);SENS[d.k]=mkSens(d.k);delete S.cfg.sens[d.k];save();render();break}
+ case's-cal':{const ss=SIDES.map(k=>SENS[k]).filter(s=>s.st==='verbonden');if(!ss.length){toast('Verbind eerst een sensor');break}
+  openSheet(`<h3>Kalibreren</h3><p class="muted">Sta 3 seconden stil op een vlakke ondergrond, met je ski's plat en evenwijdig.</p><div class="calc" id="calc">3</div>`);
+  ss.forEach(s=>s.ad.cmd(s,[3]));let n=3;const iv=setInterval(()=>{n--;const e=$('#calc');if(n>0){if(e)e.textContent=n}else{clearInterval(iv);if(e)e.textContent='✓';setTimeout(()=>{closeSheet();toast('Gekalibreerd')},900)}},1000);break}
+ case's-swap':{const a=SENS.L,b=SENS.R;a.side='R';b.side='L';SENS={L:b,R:a};const c=S.cfg.sens;S.cfg.sens={};if(c.R)S.cfg.sens.L=c.R;if(c.L)S.cfg.sens.R=c.L;save();
+  for(const s of[a,b])if(s.st==='verbonden'&&s.ad)s.ad.cmd(s,[0x10,s.side==='R'?1:0]);toast('Links en rechts gewisseld');render();break}
+ case'sim':S.cfg.sim=S.cfg.sim?0:1;save();S.cfg.sim?BleSim.start():BleSim.stop();SLAST='';render();break;
+ case'simasym':S.cfg.simAsym=Math.max(0,Math.min(16,S.cfg.simAsym+ +d.d));save();render();break;
  case'conf':{const f=CONF;CONF=null;closeSheet();f&&f();break}
  case'sheet-close':closeSheet();break;
  }
@@ -588,7 +847,7 @@ async function checkUpdate(){if(T||location.protocol!=='https:')return;try{const
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){if(T)wakeOn();else checkUpdate()}});
 window.addEventListener('hashchange',render);
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
-(async()=>{try{const a=await idbGet('active');if(a&&a.start&&!T)RECOVER=a}catch(e){}render();checkUpdate()})();
+sensInit();(async()=>{try{const a=await idbGet('active');if(a&&a.start&&!T)RECOVER=a}catch(e){}render();checkUpdate()})();
 </script>
 </body>
 </html>

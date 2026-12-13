@@ -1,6 +1,6 @@
 /* Ski Coach – offline: eerst het netwerk, na 3,5 s of zonder internet de bewaarde versie.
    Kaarttegels en zoekdiensten gaan altijd rechtstreeks naar het netwerk. */
-const C='skicoach-v1';
+const C='skicoach-v2';
 const SHELL=['./','./index.html','./manifest.json','./icon-180.png','./icon-512.png','https://unpkg.com/leaflet@1.9.4/dist/leaflet.css','https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(SHELL)).catch(()=>{}))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C&&k.startsWith('skicoach')).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
