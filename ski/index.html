@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Ski Coach">
+<meta name="theme-color" content="#0b1220">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png?v=1">
+<title>Ski Coach</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+:root{--bg:#0b1220;--card:#131c2e;--card2:#1a2540;--line:#24314f;--tx:#e8eef7;--mu:#8b98ad;--ac:#5cc8ff;--L:#5cc8ff;--R:#ffb35c;--ok:#4ade80;--bad:#f43f5e;--sat:env(safe-area-inset-top);--sab:env(safe-area-inset-bottom)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 Barlow,system-ui,sans-serif}
+body{padding:calc(var(--sat) + 8px) 16px calc(var(--sab) + 84px);max-width:560px;margin:0 auto}
+h1,h2,h3,.num{font-family:'Barlow Condensed',sans-serif;font-weight:700;letter-spacing:.3px;margin:0}
+h1{font-size:30px}h2{font-size:22px;margin:22px 0 10px}h3{font-size:22px;margin:0 0 8px}
+p{margin:6px 0}
+.muted{color:var(--mu)}.sm{font-size:14px}.xs{font-size:12px}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+input{font:inherit;font-size:16px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0 14px;min-height:48px}
+.eyebrow{color:var(--mu);font-size:14px}
+.ic{width:44px;height:44px;border-radius:12px;background:var(--card);font-size:20px;display:grid;place-items:center}
+.back{color:var(--ac);font-weight:600;min-height:44px;padding:0 4px 0 0;font-size:17px}
+.card{background:var(--card);border-radius:18px;padding:16px;margin-bottom:12px}
+.hero{background:linear-gradient(160deg,#16325a,#131c2e 70%);border-radius:22px;padding:22px 18px;margin-bottom:12px}
+.hero-t{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:30px;line-height:1.05}
+.big{display:block;width:100%;min-height:56px;border-radius:16px;background:var(--ac);color:#04121f;font-weight:700;font-size:19px;margin-top:14px}
+.big.danger{background:var(--bad);color:#fff}
+.btn{min-height:48px;padding:0 16px;border-radius:14px;background:var(--card2);font-weight:600}
+.btn.danger{background:#3a1420;color:#ff8da1}
+.btn.ghost{background:transparent;color:var(--mu)}
+.btn.w,.w{width:100%}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.grid2,.grid3{display:grid;gap:10px;margin-bottom:10px}
+.grid2{grid-template-columns:1fr 1fr}.grid3{grid-template-columns:1fr 1fr 1fr}
+.tile{background:var(--card);border-radius:16px;padding:12px 12px 10px}
+.tile .num{font-size:30px;line-height:1}
+.tile .num small{font-size:15px;color:var(--mu);margin-left:2px}
+.tile .lb{color:var(--mu);font-size:13px;margin-top:4px}
+.tile.xl .num{font-size:52px}
+.pill{padding:6px 12px;border-radius:99px;background:var(--card2);font-weight:600;font-size:14px;white-space:nowrap}
+.pill.afdaling{background:#123d2a;color:var(--ok)}.pill.lift{background:#2a2350;color:#b4a6ff}
+.gaugecard{text-align:center;padding-bottom:12px}
+.gauge{width:100%;max-width:340px;display:block;margin:0 auto -8px}
+#ndl{transition:transform .25s ease-out}
+.leanv{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:64px;line-height:1}
+.lr{display:flex;justify-content:space-between;margin-top:10px;font-size:15px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin:0 6px}
+.dot.l{background:var(--L)}.dot.r{background:var(--R)}
+.map{height:280px;border-radius:14px;overflow:hidden;background:#1a2540}
+.mapcard{padding:8px}
+.seg{display:flex;background:var(--card2);border-radius:12px;padding:3px;margin:8px 0}
+.seg button{flex:1;min-height:40px;border-radius:10px;font-weight:600;color:var(--mu)}
+.seg button.on{background:var(--ac);color:#04121f}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--mu);padding:4px 4px 2px}
+.legend i{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:4px;vertical-align:middle}
+.list .it{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:16px;padding:14px;margin-bottom:8px;min-height:64px;width:100%;text-align:left}
+.it .ti{font-weight:600}.it .su{color:var(--mu);font-size:14px}
+.it .grow{flex:1;min-width:0}
+.it .val{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:24px;text-align:right}
+.chev{color:var(--mu)}
+.bar{height:12px;border-radius:6px;background:var(--card2);position:relative;overflow:hidden}
+.bar>span{position:absolute;left:0;top:0;bottom:0;border-radius:6px}
+.symrow{display:grid;grid-template-columns:78px 1fr 44px;white-space:nowrap;align-items:center;gap:8px;margin:8px 0}
+.symrow b{text-align:right;font-family:'Barlow Condensed',sans-serif;font-size:20px}
+.goal{position:absolute;top:-3px;bottom:-3px;width:2px;background:#fff;opacity:.7}
+.tip{border-left:3px solid var(--ac);padding:2px 0 2px 12px;margin:12px 0}
+.tip b{display:block}
+details{background:var(--card);border-radius:16px;margin-bottom:8px;padding:0 14px}
+summary{min-height:56px;display:flex;align-items:center;font-weight:600;list-style:none;cursor:pointer}
+summary::-webkit-details-marker{display:none}
+summary::after{content:'+';margin-left:auto;color:var(--mu);font-size:22px}
+details[open] summary::after{content:'–'}
+details .bd{padding:0 0 14px;color:#c9d3e3}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:40px;padding:0 14px;border-radius:99px;background:var(--card2);font-weight:500}
+.hist{display:flex;align-items:flex-end;gap:6px;height:110px;margin-top:8px}
+.hist div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:11px;color:var(--mu)}
+.hist span{width:100%;background:var(--ac);border-radius:4px 4px 0 0;min-height:2px}
+.hist em{font-style:normal;margin-top:4px}
+.set{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--card);border-radius:16px;padding:12px 14px;margin-bottom:8px;min-height:60px}
+.step{display:flex;align-items:center;gap:6px}.step button{width:44px;height:44px;border-radius:12px;background:var(--card2);font-size:22px}
+.step b{min-width:48px;text-align:center;font-family:'Barlow Condensed',sans-serif;font-size:24px}
+.tog{width:54px;height:32px;border-radius:99px;background:var(--card2);position:relative;flex:none}
+.tog::after{content:'';position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:.2s}
+.tog.on{background:var(--ac)}.tog.on::after{left:25px}
+nav{position:fixed;left:0;right:0;bottom:0;background:rgba(11,18,32,.94);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:var(--sab);z-index:500}
+nav .in{display:flex;width:100%;max-width:560px}
+.tab{flex:1;min-height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--mu);font-size:12px;font-weight:600}
+.tab svg{width:24px;height:24px}
+.tab.on{color:var(--ac)}
+#sheet{position:fixed;inset:0;z-index:900;pointer-events:none}
+#sheet .bg{position:absolute;inset:0;background:rgba(0,0,0,.55);opacity:0;transition:.2s}
+#sheet .pn{position:absolute;left:0;right:0;bottom:0;max-width:560px;margin:0 auto;background:#121a2b;border-radius:22px 22px 0 0;padding:10px 16px calc(var(--sab) + 18px);transform:translateY(100%);transition:.25s;max-height:85vh;overflow:auto}
+#sheet.open{pointer-events:auto}#sheet.open .bg{opacity:1}#sheet.open .pn{transform:none}
+.grip{width:40px;height:5px;border-radius:3px;background:#34415e;margin:0 auto 12px}
+.field{display:flex;gap:8px;margin:8px 0}
+.field input{flex:1;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--tx);padding:0 12px}
+#toast{position:fixed;left:50%;bottom:calc(var(--sab) + 80px);transform:translateX(-50%) translateY(20px);background:#22304d;padding:12px 18px;border-radius:14px;opacity:0;transition:.25s;z-index:950;max-width:90%;text-align:center;pointer-events:none}
+#toast.on{opacity:1;transform:translateX(-50%)}
+#pocket{position:fixed;inset:0;background:#000;z-index:990;display:none;flex-direction:column;align-items:center;justify-content:center;color:#3b4a66;user-select:none;-webkit-user-select:none;touch-action:none}
+#pocket.on{display:flex}
+#pocket .num{font-size:48px;color:#4a5a7a}
+#pocket .ring{margin-top:40px;width:120px;height:120px;border-radius:50%;border:2px solid #1d2638;display:grid;place-items:center;text-align:center;font-size:13px;padding:10px;background:conic-gradient(#2f6a8f var(--p,0%),transparent 0)}
+.leaflet-container{background:#1a2540;font:12px Barlow,sans-serif}
+.empty{text-align:center;padding:30px 10px;color:var(--mu)}
+.badge{display:inline-block;padding:3px 10px;border-radius:99px;background:#16325a;color:var(--ac);font-size:13px;font-weight:600}
+</style>
+</head>
+<body>
+<main id="main"></main>
+<nav><div class="in">
+ <button class="tab" data-act="nav" data-h="#live"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 12l4-4"/><path d="M12 3v2M3 12h2M19 12h2"/></svg>Live</button>
+ <button class="tab" data-act="nav" data-h="#dagen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Dagen</button>
+ <button class="tab" data-act="nav" data-h="#gebieden"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M2 20l7-12 4 6 3-4 6 10z"/><path d="M7.5 10.5l1.5 1 1.5-1"/></svg>Gebieden</button>
+ <button class="tab" data-act="nav" data-h="#leren"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg>Leren</button>
+</div></nav>
+<div id="sheet"><div class="bg" data-act="sheet-close"></div><div class="pn"><div class="grip" data-act="sheet-close"></div><div class="sh-body"></div></div></div>
+<div id="toast"></div>
+<div id="pocket"><div class="xs">ZAKMODUS · scherm blijft aan</div><div class="num" id="pk-v">0 km/u</div><div class="xs" id="pk-s"></div><div class="ring" id="pk-ring">Houd 2 s ingedrukt om te ontgrendelen</div></div>
+<script>
+'use strict';
+/*ENGINE*/
+// ---------- Meetmotor: GPS + gyroscoop -> snelheid, afdalingen, liften, bochten en lean angle ----------
+const G=9.81,R2D=180/Math.PI,D2R=Math.PI/180;
+function hav(a,b,c,d){const R=6371000,x=(c-a)*D2R,y=(d-b)*D2R,s=Math.sin(x/2)**2+Math.cos(a*D2R)*Math.cos(c*D2R)*Math.sin(y/2)**2;return 2*R*Math.asin(Math.sqrt(s))}
+function brg(a,b,c,d){const y=Math.sin((d-b)*D2R)*Math.cos(c*D2R),x=Math.cos(a*D2R)*Math.sin(c*D2R)-Math.sin(a*D2R)*Math.cos(c*D2R)*Math.cos((d-b)*D2R);return(Math.atan2(y,x)*R2D+360)%360}
+const wrap=a=>((a%360)+540)%360-180;
+function newTrack(t0){return{id:'s'+t0,start:t0,end:t0,pts:[],turns:[],runs:[],last:null,lastPt:null,head:null,v:0,gpsW:0,
+ altS:null,altRef:null,altBuf:[],vz:0,state:'stil',lastMove:null,cand:null,candT:0,run:null,
+ gyroT:0,gyroSum:0,gyroN:0,gyroUsed:0,yaw:0,corr:0,sign:1,lean:0,peak:0,turn:null,
+ dist:0,ski:0,moving:0,maxV:0,desc:0,lifts:0,acc:null,areaId:null}}
+// f = {t (ms), lat, lon, alt, acc, spd (m/s), head (graden)}
+function feedFix(T,f){
+ T.acc=f.acc;
+ if(f.acc!=null&&f.acc>40)return;
+ const L=T.last;
+ if(!L){T.last=f;T.end=f.t;if(f.alt!=null){T.altS=f.alt;T.altRef=f.alt}pushPt(T,f,0);return}
+ const dt=(f.t-L.t)/1000;if(dt<=0.2)return;
+ const d=hav(L.lat,L.lon,f.lat,f.lon);
+ let v=(f.spd!=null&&f.spd>=0)?f.spd:d/dt;
+ if(v>45||(dt<10&&d/dt>60))return; // GPS-sprong
+ const h=(f.head!=null&&f.head>=0&&v>2)?f.head:(d>2?brg(L.lat,L.lon,f.lat,f.lon):T.head);
+ let dh=0;if(h!=null&&T.head!=null&&v>2&&dt<5)dh=wrap(h-T.head)/dt;
+ T.head=h;T.gpsW=v>2?T.gpsW*0.4+dh*0.6:0;
+ const gyro=f.t-T.gyroT<1500&&T.gyroN>0;
+ if(gyro&&v>3&&Math.abs(dh)>3){T.corr=T.corr*0.98+(T.gyroSum/T.gyroN)*dh;if(T.corr>300)T.sign=1;else if(T.corr<-300)T.sign=-1}
+ T.gyroSum=0;T.gyroN=0;T.v=v;
+ if(f.alt!=null){
+  if(T.altS==null){T.altS=f.alt;T.altRef=f.alt}
+  T.altS+=0.3*(f.alt-T.altS);T.altBuf.push([f.t,T.altS]);
+  while(T.altBuf.length>2&&f.t-T.altBuf[0][0]>20000)T.altBuf.shift();
+  const b=T.altBuf[0],sp=(f.t-b[0])/1000;if(sp>6)T.vz=(T.altS-b[1])/sp;
+  if(T.altS<T.altRef){if(T.state==='afdaling')T.desc+=T.altRef-T.altS;T.altRef=T.altS}else if(T.altS>T.altRef+5)T.altRef=T.altS;
+ }
+ let raw=T.state;
+ if(v<0.7)raw='stil';else if(T.vz>0.4)raw='lift';else if(T.vz<-0.25&&v>2.5)raw='afdaling';
+ if(raw!==T.state){if(T.cand!==raw){T.cand=raw;T.candT=f.t}else if(f.t-T.candT>=(raw==='afdaling'?5000:raw==='lift'?15000:20000))setState(T,raw,f.t)}else T.cand=null;
+ if(T.state==='afdaling'){T.ski+=d;if(v>T.maxV)T.maxV=v;const r=T.run;if(r){r.dist+=d;if(v>r.maxV)r.maxV=v;r.endT=f.t;r.altEnd=T.altS}}
+ T.dist+=d;if(v>0.7)T.moving+=dt;
+ if(!gyro)leanFrom(T,f.t,T.gpsW*D2R);
+ T.last=f;T.end=f.t;
+ if(!T.lastPt||f.t-T.lastPt.t>=2000||hav(T.lastPt.lat,T.lastPt.lon,f.lat,f.lon)>10)pushPt(T,f,v);
+}
+function pushPt(T,f,v){T.pts.push([Math.max(0,Math.round((f.t-T.start)/1000)),+f.lat.toFixed(6),+f.lon.toFixed(6),f.alt==null?null:Math.round(f.alt),Math.round(v*36)/10,Math.round(T.peak),T.state==='lift'?1:T.state==='afdaling'?2:0]);T.peak=0;T.lastPt=f}
+// y = draaisnelheid rond de verticale as (graden/s), ongeacht hoe de telefoon in je zak zit
+function feedYaw(T,t,y){
+ T.gyroSum+=y;T.gyroN++;T.gyroUsed=1;
+ const dt=T.gyroT?Math.min(.2,Math.max(0,(t-T.gyroT)/1000)):.02;T.gyroT=t;
+ T.yaw+=(1-Math.exp(-dt/0.25))*(y*T.sign-T.yaw);
+ leanFrom(T,t,T.yaw*D2R);
+}
+// lean angle = atan(v * omega / g): de hoek waaronder je lichaam in evenwicht is in de bocht
+function leanFrom(T,t,w){
+ let l=0;if(T.state==='afdaling'&&T.v>4){l=Math.atan(T.v*w/G)*R2D;l=Math.max(-70,Math.min(70,l))}
+ T.lean=l;if(Math.abs(l)>Math.abs(T.peak))T.peak=l;
+ const a=Math.abs(l),s=l<0?-1:1,TH=8;
+ if(T.turn){if(s===T.turn.s&&a>TH*0.5){if(a>T.turn.max)T.turn.max=a}else endTurn(T,t)}
+ if(!T.turn&&a>TH)T.turn={s,t0:t,max:a};
+}
+function endTurn(T,t){const u=T.turn;T.turn=null;if(!u||t-u.t0<600)return;
+ T.turns.push([Math.round((u.t0-T.start)/1000),Math.round(u.s*u.max)]);
+ const r=T.run;if(r){if(u.s<0){r.nL++;r.sL+=u.max;r.mL=Math.max(r.mL,u.max)}else{r.nR++;r.sR+=u.max;r.mR=Math.max(r.mR,u.max)}}}
+function setState(T,s,t){
+ T.state=s;T.cand=null;
+ if(s!=='afdaling'&&T.turn)endTurn(T,t);
+ if(s==='lift'){if(T.run)closeRun(T);if(T.lastMove!=='lift')T.lifts++}
+ if(s==='afdaling'&&!T.run)T.run={start:Math.round((t-T.start)/1000),startT:t,endT:t,alt0:T.altS,altEnd:T.altS,dist:0,maxV:0,nL:0,sL:0,mL:0,nR:0,sR:0,mR:0};
+ if(s!=='stil')T.lastMove=s;
+}
+function closeRun(T){if(T.turn)endTurn(T,T.end);const r=T.run;T.run=null;if(!r)return;
+ r.end=Math.round((r.endT-T.start)/1000);r.drop=Math.round((r.alt0??0)-(r.altEnd??0));
+ if(r.drop>=20&&r.end-r.start>=20){delete r.startT;delete r.endT;T.runs.push(r)}}
+function finalizeTrack(T){if(T.turn)endTurn(T,T.end);if(T.run)closeRun(T)}
+function summarize(T){
+ const L=[],R=[];for(const x of T.turns)(x[1]<0?L:R).push(Math.abs(x[1]));
+ const avg=a=>a.length?Math.round(a.reduce((s,x)=>s+x,0)/a.length):0,mx=a=>a.reduce((m,x)=>x>m?x:m,0);
+ const p0=T.pts[0]||[0,0,0];
+ const open=T.run&&(T.run.alt0??0)-(T.altS??0)>=20?1:0;
+ return{id:T.id,start:T.start,end:T.end,dur:Math.round((T.end-T.start)/1000),moving:Math.round(T.moving),dist:Math.round(T.dist),ski:Math.round(T.ski),
+  desc:Math.round(T.desc),maxV:Math.round(T.maxV*36)/10,runs:T.runs.length+open,lifts:T.lifts,turns:T.turns.length,
+  nL:L.length,nR:R.length,aL:avg(L),aR:avg(R),mL:mx(L),mR:mx(R),src:T.gyroUsed?'gyro':'gps',lat:p0[1],lon:p0[2],areaId:T.areaId}
+}
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+// Voorbeeldsessie: 4 afdalingen met liften, door dezelfde meetmotor gestuurd
+function demoTrack(t0){
+ let t=t0;const T=newTrack(t);const lat0=45.2985,lon0=6.5835;let x=0,y=0,alt=3000;
+ const mLat=111320,mLon=111320*Math.cos(lat0*D2R),r=rng(7);
+ const fix=(v,h)=>feedFix(T,{t,lat:lat0+y/mLat,lon:lon0+x/mLon,alt:alt+(r()-.5)*4,acc:5,spd:v,head:((h%360)+360)%360});
+ for(let i=0;i<30;i++){t+=1000;fix(0,0)}
+ for(let k=0;k<4;k++){
+  const x0=x,y0=y,a0=alt,base=195+k*12,P=4+k*0.4,A=22+k*3;let h=base;
+  for(let i=0;i<3600;i++){const ts=i/10,ph=2*Math.PI*ts/P;let w=A*2*Math.PI/P*Math.cos(ph);if(w>0)w*=0.82;
+   w-=0.3*(h-base);const v=11+k*1.5+2*Math.sin(ts/30);h+=w*0.1;
+   x+=v*Math.sin(h*D2R)*0.1;y+=v*Math.cos(h*D2R)*0.1;alt-=v*0.12*0.1;t+=100;
+   feedYaw(T,t,-w+(r()-.5)*4);if(i%10===9)fix(v,h)}
+  for(let i=0;i<30;i++){t+=1000;fix(0,h)}
+  const x1=x,y1=y,a1=alt,N=600,hh=brg(0,0,(y0-y1)/mLat,(x0-x1)/mLon),sp=Math.hypot(x0-x1,y0-y1)/N;
+  for(let i=1;i<=N;i++){t+=1000;x=x1+(x0-x1)*i/N;y=y1+(y0-y1)*i/N;alt=a1+(a0-a1)*i/N;fix(sp,hh)}
+ }
+ for(let i=0;i<20;i++){t+=1000;fix(0,0)}
+ finalizeTrack(T);return T;
+}
+/*END*/
+
+const APPV='2026-12-13a';
+const KEY='skicoach-v1';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nf=(x,d=0)=>(+x||0).toLocaleString('nl-BE',{maximumFractionDigits:d,minimumFractionDigits:d});
+const km=m=>nf((m||0)/1000,1);
+function dur(s){s=Math.round(s||0);const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?`${h}u${String(m).padStart(2,'0')}`:`${m} min`}
+function clock(s){s=Math.max(0,Math.round(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')}
+const fdate=t=>new Date(t).toLocaleDateString('nl-BE',{weekday:'short',day:'numeric',month:'short'});
+const ftime=t=>new Date(t).toLocaleTimeString('nl-BE',{hour:'2-digit',minute:'2-digit'});
+
+// ---------- Opslag ----------
+function def(){return{areas:[],sessions:[],cfg:{goal:35,wake:1,mode:'lean'}}}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s){const d=def();return{...d,...s,cfg:{...d.cfg,...s.cfg}}}}catch(e){}return def()}
+let S=load();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Opslaan mislukt: geheugen vol?')}}
+let dbp;
+function db(){return dbp||(dbp=new Promise((res,rej)=>{const r=indexedDB.open('skicoach',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}))}
+async function idb(mode,fn){const d=await db();return new Promise((res,rej)=>{const tx=d.transaction('kv',mode),st=tx.objectStore('kv');const r=fn(st);tx.oncomplete=()=>res(r&&r.result);tx.onerror=()=>rej(tx.error)})}
+const idbGet=k=>idb('readonly',s=>s.get(k));
+const idbSet=(k,v)=>idb('readwrite',s=>{s.put(v,k)});
+const idbDel=k=>idb('readwrite',s=>{s.delete(k)});
+
+// ---------- Skigebieden ----------
+const POP=[['Val Thorens','Frankrijk',45.2979,6.5800],['Tignes','Frankrijk',45.4685,6.9060],['Les Deux Alpes','Frankrijk',45.0076,6.1225],['Alpe d\'Huez','Frankrijk',45.0921,6.0700],['Sölden','Oostenrijk',46.9655,11.0076],['Ischgl','Oostenrijk',47.0127,10.2918],['Saalbach','Oostenrijk',47.3913,12.6364],['Zermatt','Zwitserland',46.0207,7.7491],['Val Gardena','Italië',46.5574,11.6760],['Livigno','Italië',46.5384,10.1357]];
+function distTo(a,lat,lon){return hav(a.lat,a.lon,lat,lon)}
+function nearestArea(lat,lon,max){let best=null,bd=max;for(const a of S.areas){const d=distTo(a,lat,lon);if(d<bd){bd=d;best=a}}return best}
+function addArea(o){const ex=S.areas.find(a=>distTo(a,o.lat,o.lon)<3000);if(ex)return ex;const a={id:'a'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),name:o.name,country:o.country||'',lat:+o.lat,lon:+o.lon};S.areas.push(a);save();return a}
+const areaOf=s=>s&&s.areaId?S.areas.find(a=>a.id===s.areaId):null;
+async function findAreas(lat,lon){
+ const out=[];
+ try{const q=`[out:json][timeout:20];(way["landuse"="winter_sports"](around:8000,${lat},${lon});relation["landuse"="winter_sports"](around:8000,${lat},${lon}););out tags center 15;`;
+  const r=await fetch('https://overpass-api.de/api/interpreter?data='+encodeURIComponent(q));const j=await r.json();
+  for(const e of j.elements||[]){const n=e.tags&&(e.tags['name:nl']||e.tags.name);const c=e.center||e;if(n&&c.lat)out.push({name:n,lat:c.lat,lon:c.lon,country:''})}}catch(e){}
+ if(!out.length){try{const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=10&accept-language=nl&lat=${lat}&lon=${lon}`);const j=await r.json();const a=j.address||{};const n=a.village||a.town||a.city||a.municipality||j.name;if(n)out.push({name:n,lat,lon,country:a.country||''})}catch(e){}}
+ const seen=new Set();return out.filter(o=>!seen.has(o.name)&&seen.add(o.name)).sort((a,b)=>hav(a.lat,a.lon,lat,lon)-hav(b.lat,b.lon,lat,lon)).slice(0,8);
+}
+
+// ---------- Live meten ----------
+let T=null,RECOVER=null,WATCH=null,TICK=null,SAVE=null,WAKE=null,GV=null,MAP=null,LIVE=null,ME=null,AREA_TRY=0;
+function onMotion(e){
+ if(!T)return;const rr=e.rotationRate,ag=e.accelerationIncludingGravity;
+ if(!rr||rr.alpha==null||!ag||ag.x==null)return;
+ if(!GV)GV={x:ag.x,y:ag.y,z:ag.z};else{const k=0.006;GV.x+=k*(ag.x-GV.x);GV.y+=k*(ag.y-GV.y);GV.z+=k*(ag.z-GV.z)}
+ const n=Math.hypot(GV.x,GV.y,GV.z)||1;
+ feedYaw(T,Date.now(),(rr.beta*GV.x+rr.gamma*GV.y+rr.alpha*GV.z)/n);
+}
+function onPos(p){
+ if(!T)return;const c=p.coords;
+ feedFix(T,{t:p.timestamp||Date.now(),lat:c.latitude,lon:c.longitude,alt:c.altitude,acc:c.accuracy,spd:c.speed,head:c.heading});
+ if(!T.areaId&&AREA_TRY<2&&c.accuracy<100){AREA_TRY++;ensureArea(c.latitude,c.longitude)}
+ if(MAP&&typeof L!=='undefined'){const ll=[c.latitude,c.longitude];if(!LIVE){LIVE=L.polyline([],{color:'#5cc8ff',weight:4}).addTo(MAP);ME=L.circleMarker(ll,{radius:7,color:'#fff',fillColor:'#5cc8ff',fillOpacity:1,weight:2}).addTo(MAP);MAP.setView(ll,15)}
+  LIVE.addLatLng(ll);ME.setLatLng(ll);if(!MAP.getBounds().pad(-0.2).contains(ll))MAP.panTo(ll)}
+}
+function onPosErr(e){const el=$('#lv-gps');if(el)el.textContent=e.code===1?'Geen toegang tot je locatie. Zet Locatie aan voor Safari (Instellingen › Privacy › Locatievoorzieningen).':'GPS zoeken…'}
+async function ensureArea(lat,lon){
+ let a=nearestArea(lat,lon,15000);
+ if(!a){const c=await findAreas(lat,lon);if(c.length&&T){a=addArea(c[0]);toast('Skigebied herkend: '+a.name)}}
+ if(a&&T){T.areaId=a.id;const el=$('#lv-area');if(el)el.textContent=a.name}
+}
+async function wakeOn(){if(!S.cfg.wake||!('wakeLock' in navigator))return;try{WAKE=await navigator.wakeLock.request('screen')}catch(e){}}
+function wakeOff(){try{WAKE&&WAKE.release()}catch(e){}WAKE=null}
+function startSensors(motion){
+ WATCH=navigator.geolocation.watchPosition(onPos,onPosErr,{enableHighAccuracy:true,maximumAge:0,timeout:30000});
+ if(motion)window.addEventListener('devicemotion',onMotion);
+ wakeOn();clearInterval(TICK);TICK=setInterval(tick,250);clearInterval(SAVE);SAVE=setInterval(saveActive,15000);
+}
+function stopSensors(){if(WATCH!=null)navigator.geolocation.clearWatch(WATCH);WATCH=null;window.removeEventListener('devicemotion',onMotion);clearInterval(TICK);clearInterval(SAVE);wakeOff();GV=null}
+async function askMotion(){try{if(window.DeviceMotionEvent&&typeof DeviceMotionEvent.requestPermission==='function')return(await DeviceMotionEvent.requestPermission())==='granted';return!!window.DeviceMotionEvent}catch(e){return false}}
+async function startSession(){
+ if(!navigator.geolocation){toast('Dit toestel heeft geen GPS');return}
+ const motion=await askMotion();
+ T=newTrack(Date.now());AREA_TRY=0;startSensors(motion);RECOVER=null;idbDel('active').catch(()=>{});go('#live',true);
+ if(!motion)toast('Zonder bewegingssensor: lean angle alleen via GPS');
+}
+function saveActive(){if(T)idbSet('active',T).catch(()=>{})}
+async function finishSession(t){
+ finalizeTrack(t);
+ if(t.pts.length<10||t.end-t.start<60000){await idbDel('active').catch(()=>{});toast('Sessie te kort om te bewaren');render();return}
+ const s=summarize(t);
+ if(!s.areaId){const a=nearestArea(s.lat,s.lon,20000);s.areaId=a?a.id:null}
+ if(t.demo)s.demo=1;
+ S.sessions=S.sessions.filter(x=>x.id!==s.id);S.sessions.unshift(s);S.sessions.sort((a,b)=>b.start-a.start);save();
+ await idbSet('trk-'+s.id,{pts:t.pts,turns:t.turns,runs:t.runs});await idbDel('active').catch(()=>{});
+ go('#dag/'+s.id);
+}
+async function stopSession(){const t=T;stopSensors();T=null;LIVE=null;ME=null;pocket(false);await finishSession(t)}
+function tick(){
+ if(!T)return;const s=summarize(T),set=(id,v)=>{const e=document.getElementById(id);if(e&&e.textContent!==String(v))e.textContent=v};
+ set('lv-time',clock((Date.now()-T.start)/1000));
+ const st=$('#lv-state');if(st){st.className='pill '+T.state;st.textContent=T.state==='afdaling'?'▼ Afdaling':T.state==='lift'?'▲ Lift':'● Stilstand'}
+ set('lv-lean',Math.round(Math.abs(T.lean)));
+ const n=$('#ndl');if(n)n.style.transform=`rotate(${T.lean}deg)`;
+ const mk=(id,a)=>{const e=document.getElementById(id);if(e){e.style.display=a?'':'none';e.setAttribute('transform',`rotate(${a})`)}};
+ mk('mkL',-s.mL);mk('mkR',s.mR);
+ set('lv-l',s.nL?`gem ${s.aL}° · max ${s.mL}°`:'–');set('lv-r',s.nR?`gem ${s.aR}° · max ${s.mR}°`:'–');
+ set('lv-v',nf(T.state==='stil'?0:T.v*3.6));set('lv-max',nf(s.maxV));
+ set('lv-runs',s.runs);set('lv-desc',nf(s.desc));set('lv-turns',s.turns);set('lv-ski',km(s.ski));set('lv-lifts',s.lifts);set('lv-mov',dur(s.moving));
+ set('lv-src',T.gyroUsed?'gyroscoop + GPS':'alleen GPS');
+ set('lv-gps',T.acc==null?'GPS zoeken…':`GPS-nauwkeurigheid ±${Math.round(T.acc)} m`);
+ set('pk-v',nf(T.state==='stil'?0:T.v*3.6)+' km/u');set('pk-s',`${s.runs} afdalingen · ${nf(s.desc)} m ↓ · max lean ${Math.max(s.mL,s.mR)}°`);
+}
+// Zakmodus: zwart scherm (spaart batterij), ontgrendelen door 2 s ingedrukt te houden
+let PKT=null;
+function pocket(on){$('#pocket').classList.toggle('on',on);if(on)wakeOn()}
+(()=>{const p=$('#pocket'),ring=$('#pk-ring');let st=0,raf=0;
+ const down=e=>{e.preventDefault();st=performance.now();const f=()=>{const q=Math.min(1,(performance.now()-st)/2000);ring.style.setProperty('--p',q*100+'%');if(q>=1){end();pocket(false)}else raf=requestAnimationFrame(f)};raf=requestAnimationFrame(f)};
+ const end=()=>{cancelAnimationFrame(raf);ring.style.setProperty('--p','0%')};
+ p.addEventListener('pointerdown',down);p.addEventListener('pointerup',end);p.addEventListener('pointercancel',end);p.addEventListener('pointerleave',end)})();
+
+// ---------- Kaart ----------
+function killMap(){if(MAP){MAP.remove();MAP=null}LIVE=null;ME=null}
+function mkMap(el,center,z){
+ killMap();if(typeof L==='undefined'||!el){if(el)el.innerHTML='<div class="empty">Kaart niet beschikbaar zonder internet</div>';return null}
+ MAP=L.map(el,{zoomControl:false,attributionControl:true}).setView(center,z);
+ L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{maxZoom:17,subdomains:'abc',attribution:'© OpenStreetMap · OpenTopoMap'}).addTo(MAP);
+ L.tileLayer('https://tiles.opensnowmap.org/pistes/{z}/{x}/{y}.png',{maxZoom:18,attribution:'pistes © OpenSnowMap'}).addTo(MAP);
+ return MAP;
+}
+const SPC=[[20,'#5cc8ff','<20'],[40,'#4ade80','20–40'],[60,'#facc15','40–60'],[80,'#fb923c','60–80'],[1e9,'#f43f5e','80+']];
+const LNC=[[10,'#64748b','<10°'],[20,'#5cc8ff','10–20°'],[30,'#4ade80','20–30°'],[40,'#facc15','30–40°'],[1e9,'#f43f5e','40°+']];
+function colorFor(p,mode){const v=mode==='speed'?p[4]:Math.abs(p[5]);for(const c of(mode==='speed'?SPC:LNC))if(v<c[0])return c[1]}
+function legend(mode){return(mode==='speed'?SPC:LNC).map(c=>`<span><i style="background:${c[1]}"></i>${c[2]}${mode==='speed'?' km/u':''}</span>`).join('')+'<span><i style="background:#94a3b8"></i>lift</span>'}
+function drawTrack(map,pts,mode){
+ const lay=L.layerGroup().addTo(map);let seg=null,col=null;
+ const add=(s,c)=>{if(c==='lift')L.polyline(s,{color:'#94a3b8',weight:2,dashArray:'4 6'}).addTo(lay);else if(c==='stil')L.polyline(s,{color:'#94a3b8',weight:2,opacity:.5}).addTo(lay);else L.polyline(s,{color:c,weight:4,opacity:.95}).addTo(lay)};
+ for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],c=b[6]===1?'lift':b[6]===0?'stil':colorFor(b,mode);
+  if(seg&&c===col)seg.push([b[1],b[2]]);else{if(seg)add(seg,col);seg=[[a[1],a[2]],[b[1],b[2]]];col=c}}
+ if(seg)add(seg,col);
+ if(pts.length>1)map.fitBounds(L.latLngBounds(pts.map(p=>[p[1],p[2]])),{padding:[20,20]});
+ return lay;
+}
+
+// ---------- Coaching ----------
+function level(a){
+ if(a<12)return['Sturen','Je draait je bochten nog vooral met je ski\'s (geslipte bochten).'];
+ if(a<22)return['Beginnend carven','Je ski\'s komen op de kant, maar je kantelt nog voorzichtig.'];
+ if(a<32)return['Carver','Je carvet echt: je bochten lopen op de kant van je ski.'];
+ if(a<42)return['Sterke carver','Diepe, mooie bochten. Hier zit je in de buurt van goede clubskiërs.'];
+ return['Expert','Race-niveau hellingen. Let op je veiligheid en je knieën.'];
+}
+const leanOf=s=>s?Math.round(((s.aL*s.nL)+(s.aR*s.nR))/Math.max(1,s.nL+s.nR)):0;
+function tipsFor(s){
+ if(!s)return[{t:'Ski je eerste dag',d:'Na je eerste sessie krijg je hier tips op basis van je eigen bochten.'}];
+ const out=[],a=leanOf(s),diff=s.aL-s.aR,weak=diff>0?'rechts':'links',strong=diff>0?'links':'rechts';
+ if(s.nL+s.nR<10)out.push({t:'Te weinig bochten gemeten',d:'Draag je telefoon dicht bij je lichaam (binnenzak, rits dicht) en laat de app open met het scherm aan.'});
+ if(Math.abs(diff)>=5&&s.nL>5&&s.nR>5)out.push({t:`Je bochten naar ${weak} zijn ${Math.abs(diff)}° minder diep`,d:`Bijna iedereen heeft een zwakke kant. Oefen "Slingers" alleen naar ${weak}, en kijk hoe je het naar ${strong} doet: zelfde druk op de buitenski, zelfde heup naar binnen.`});
+ if(a<20)out.push({t:'Meer op de kant: Treinrails',d:'Op een brede, rustige piste: ski\'s op heupbreedte, alleen enkels en knieën kantelen, niet draaien. Je ski\'s trekken twee dunne lijnen in de sneeuw.'});
+ else if(a<32)out.push({t:'Dieper in de bocht: binnenhand naar de sneeuw',d:'Laat je binnenhand richting de sneeuw zakken terwijl je schouders evenwijdig aan de helling blijven. Zo leer je hellen zonder om te vallen.'});
+ else out.push({t:'Volgende stap: angulatie',d:'Je helt al mooi. Werk nu aan heupen naar binnen met een rechter bovenlichaam, zodat je kanthoek groter wordt dan je lichaamshoek.'});
+ const tpk=s.ski>500?s.turns/(s.ski/1000):0;
+ if(s.maxV>60&&tpk&&tpk<25)out.push({t:'Snel en weinig bochten',d:`Je maakte ${nf(tpk)} bochten per km bij een topsnelheid van ${nf(s.maxV)} km/u. Probeer snelheid te controleren met bochten in plaats van rechtdoor te gaan.`});
+ const g=S.cfg.goal,best=Math.max(s.mL,s.mR);
+ out.push(best>=g?{t:`Doel ${g}° gehaald`,d:`Je diepste bocht was ${best}°. ${a>=g?`Ook je gemiddelde (${a}°) haalt je doel: zet het hoger in Instellingen.`:`Probeer nu je gemiddelde (${a}°) richting ${g}° te krijgen.`}`}:{t:`Nog ${g-best}° tot je doel`,d:`Je diepste bocht was ${best}°, je doel is ${g}°.`});
+ return out;
+}
+const DRILLS=[
+ ['Treinrails','Ski\'s op heupbreedte, alleen enkels en knieën kantelen, niet draaien. Je ski\'s maken twee dunne lijnen. Begin op een flauwe, brede piste.','Kanten zonder te slippen'],
+ ['Slingers (garlands)','Zet een bocht in tot je ski\'s op de kant komen, laat los en ga terug naar rechtdoor, zonder de valrijn te kruisen. Herhaal 5 keer aan één kant.','Je zwakke kant trainen'],
+ ['Handen op je knieën','Ski enkele bochten met je handen op je knieën. Zo blijf je naar voren en drukken je schenen in je schoenen.','Houding naar voren'],
+ ['Binnenski optillen','Til in de bocht je binnenski een paar centimeter op. Lukt dat, dan staat je gewicht goed op je buitenski.','Druk op de buitenski'],
+ ['Binnenhand naar de sneeuw','Laat in de bocht je binnenhand richting de sneeuw zakken, schouders evenwijdig aan de helling.','Meer lean angle'],
+ ['Ritme-bochten','Kies een vast ritme (bv. elke 2 seconden een bocht) en hou dat een hele afdaling vol. Telt hardop mee.','Controle en snelheid beheersen'],
+ ['Javelin-bochten','Til je binnenski op en kruis hem over je buitenski. Moeilijk: dwingt je bovenlichaam naar de valrijn.','Gevorderd: stabiel bovenlichaam'],
+];
+
+// ---------- Weergaven ----------
+const VIEWS={live:vLive,dagen:vDagen,dag:vDag,gebieden:vGebieden,gebied:vGebied,leren:vLeren,instellingen:vSet};
+const TABOF={dag:'dagen',gebied:'gebieden',instellingen:'leren'};
+function route(){const h=decodeURIComponent(location.hash.slice(1))||'live';const[v,id]=h.split('/');return{v:VIEWS[v]?v:'live',id}}
+function go(h,force){if(location.hash===h){if(force)render()}else location.hash=h}
+let AFTER=null;
+function render(){killMap();AFTER=null;const r=route();$('#main').innerHTML=VIEWS[r.v](r.id);
+ document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.h==='#'+(TABOF[r.v]||r.v)));
+ window.scrollTo(0,0);if(AFTER)AFTER();if(T)tick()}
+const tile=(v,u,l,id,xl)=>`<div class="tile${xl?' xl':''}"><div class="num"><span${id?` id="${id}"`:''}>${v}</span>${u?`<small>${u}</small>`:''}</div><div class="lb">${l}</div></div>`;
+function greet(){const h=new Date().getHours();return h<12?'Goeiemorgen':h<18?'Goeiemiddag':'Goeienavond'}
+function gauge(){
+ let tk='';for(let a=-60;a<=60;a+=15){const r1=a%30===0?62:68;const s=Math.sin(a*D2R),c=Math.cos(a*D2R);tk+=`<line x1="${100+r1*s}" y1="${104-r1*c}" x2="${100+78*s}" y2="${104-78*c}" stroke="#3a4a6b" stroke-width="${a%30===0?3:2}"/>`;if(a&&a%30===0)tk+=`<text x="${100+50*s}" y="${108-50*c}" fill="#5d6b86" font-size="10" text-anchor="middle">${Math.abs(a)}</text>`}
+ return`<svg class="gauge" viewBox="0 0 200 118"><path d="M22 104 A78 78 0 0 1 178 104" stroke="#1e2a44" stroke-width="12" fill="none" stroke-linecap="round"/>${tk}
+ <g transform="translate(100 104)"><g id="mkL" style="display:none"><circle cx="0" cy="-78" r="5" fill="var(--L)"/></g><g id="mkR" style="display:none"><circle cx="0" cy="-78" r="5" fill="var(--R)"/></g></g>
+ <g id="ndl" style="transform-origin:100px 104px"><line x1="100" y1="104" x2="100" y2="34" stroke="#e8eef7" stroke-width="4" stroke-linecap="round"/><circle cx="100" cy="34" r="6" fill="var(--ac)"/></g>
+ <circle cx="100" cy="104" r="7" fill="#e8eef7"/><text x="14" y="117" fill="var(--L)" font-size="11" font-weight="700">L</text><text x="180" y="117" fill="var(--R)" font-size="11" font-weight="700">R</text></svg>`;
+}
+function vLive(){
+ if(T){const a=S.areas.find(x=>x.id===T.areaId);
+  AFTER=()=>{const p=T.pts[T.pts.length-1];mkMap($('#map'),p?[p[1],p[2]]:[46.5,8],p?15:6);if(MAP&&T.pts.length){LIVE=L.polyline(T.pts.map(p=>[p[1],p[2]]),{color:'#5cc8ff',weight:4}).addTo(MAP);ME=L.circleMarker([p[1],p[2]],{radius:7,color:'#fff',fillColor:'#5cc8ff',fillOpacity:1,weight:2}).addTo(MAP)}};
+  return`<header class="top"><div><div class="eyebrow" id="lv-area">${esc(a?a.name:'Skigebied zoeken…')}</div><h1 id="lv-time">0:00</h1></div><span class="pill" id="lv-state">● Stilstand</span></header>
+  <section class="card gaugecard">${gauge()}<div class="leanv"><span id="lv-lean">0</span>°</div><div class="muted sm">Lean angle (geschat) · <span id="lv-src">GPS</span></div>
+  <div class="lr"><div><span class="dot l"></span>Links <b id="lv-l">–</b></div><div>Rechts <b id="lv-r">–</b><span class="dot r"></span></div></div></section>
+  <div class="grid2">${tile('0','km/u','Snelheid','lv-v',1)}${tile('0','km/u','Topsnelheid','lv-max',1)}</div>
+  <div class="grid3">${tile('0','','Afdalingen','lv-runs')}${tile('0','m','Hoogtemeters ↓','lv-desc')}${tile('0','','Bochten','lv-turns')}</div>
+  <div class="grid3">${tile('0,0','km','Op de piste','lv-ski')}${tile('0','','Liften','lv-lifts')}${tile('0 min','','In beweging','lv-mov')}</div>
+  <div class="card mapcard"><div id="map" class="map"></div></div>
+  <div class="row"><button class="btn" data-act="pocket">🌙 Zakmodus</button><button class="btn danger" data-act="stop">■ Stoppen</button></div>
+  <p class="muted sm" id="lv-gps" style="text-align:center;margin-top:10px">GPS zoeken…</p>`}
+ const last=S.sessions[0];
+ let h=`<header class="top"><div><div class="eyebrow">${greet()}</div><h1>Ski Coach</h1></div><button class="ic" data-act="nav" data-h="#instellingen" aria-label="Instellingen">⚙︎</button></header>`;
+ if(RECOVER)h+=`<section class="card" style="border:1px solid var(--ac)"><h3>Sessie nog bezig</h3><p class="muted">Gestart om ${ftime(RECOVER.start)}. De app werd afgesloten tijdens het meten.</p><div class="row" style="margin-top:10px"><button class="btn" data-act="rec-go">Verdergaan</button><button class="btn" data-act="rec-save">Bewaren</button></div><button class="btn ghost w" data-act="rec-drop">Weggooien</button></section>`;
+ h+=`<section class="hero"><div class="hero-t">Klaar om te carven?</div><p class="muted">Start voor je eerste afdaling. De app herkent zelf afdalingen, liften en bochten.</p><button class="big" data-act="start">▶ Start sessie</button></section>`;
+ if(last)h+=`<h2>Laatste dag</h2>${sessItem(last)}`;
+ h+=`<h2>Zo meet je het best</h2><div class="card sm">
+ <div class="tip"><b>Telefoon in een binnenzak</b>Dicht tegen je lichaam, rits dicht. Een losse broekzak of rugzak geeft rommelige metingen.</div>
+ <div class="tip"><b>Laat de app open</b>Safari stopt met meten als je scherm uitgaat. De app houdt het scherm aan; gebruik <b style="display:inline">Zakmodus</b> om batterij te sparen en tikken te voorkomen.</div>
+ <div class="tip"><b>Neem een powerbank mee</b>GPS met scherm aan kost ongeveer 10–15% batterij per uur. Kou maakt dat erger.</div>
+ <div class="tip"><b>Geef toegang</b>Tik bij de start op Sta toe voor Locatie en Beweging en richting.</div></div>`;
+ return h;
+}
+function sessItem(s){const a=areaOf(s),m=Math.max(s.mL,s.mR);return`<button class="it" data-act="nav" data-h="#dag/${s.id}"><div class="grow"><div class="ti">${esc(fdate(s.start))}${s.demo?' <span class="badge">voorbeeld</span>':''}</div><div class="su">${esc(a?a.name:'Onbekend gebied')} · ${s.runs} afdalingen · ${nf(s.desc)} m ↓ · ${nf(s.maxV)} km/u</div></div><div class="val">${m}°</div><span class="chev">›</span></button>`}
+function vDagen(){
+ let h=`<header class="top"><h1>Dagen</h1></header>`;
+ if(!S.sessions.length)return h+`<div class="card empty">Nog geen skidagen.<br>Start een sessie op Live, of bekijk eerst een voorbeeld.<button class="big" data-act="demo">Voorbeeldsessie bekijken</button></div>`;
+ const tot=S.sessions.reduce((a,s)=>({d:a.d+s.desc,r:a.r+s.runs,k:a.k+s.ski}),{d:0,r:0,k:0});
+ h+=`<div class="grid3">${tile(S.sessions.length,'','Dagen')}${tile(tot.r,'','Afdalingen')}${tile(nf(tot.d/1000,1),'km','Hoogte ↓')}</div><div class="list">`+S.sessions.map(sessItem).join('')+'</div>';
+ return h;
+}
+function symCard(s){
+ const g=S.cfg.goal,sc=x=>Math.min(100,x/60*100);
+ const row=(lb,col,av,mx)=>`<div class="symrow"><span>${lb}</span><div class="bar"><span style="width:${sc(mx)}%;background:${col};opacity:.35"></span><span style="width:${sc(av)}%;background:${col}"></span><i class="goal" style="left:${sc(g)}%"></i></div><b>${av}°</b></div>`;
+ const a=leanOf(s),[lv,ld]=level(a);
+ return`<section class="card"><div style="display:flex;justify-content:space-between;align-items:baseline"><h3>Lean angle</h3><span class="badge">${lv}</span></div><p class="muted sm">${ld}</p>
+ ${row('<span class="dot l" style="margin-left:0"></span>Links','var(--L)',s.aL,s.mL)}${row('<span class="dot r" style="margin-left:0"></span>Rechts','var(--R)',s.aR,s.mR)}
+ <p class="muted xs">Volle balk = gemiddelde van je bochten · lichte balk = je diepste bocht (L ${s.mL}° / R ${s.mR}°) · witte streep = je doel ${g}°.${s.src==='gps'?' Gemeten met alleen GPS: minder nauwkeurig.':''}</p></section>`;
+}
+function vDag(id){
+ const s=S.sessions.find(x=>x.id===id);if(!s)return`<header class="top"><button class="back" data-act="nav" data-h="#dagen">‹ Dagen</button></header><div class="empty">Sessie niet gevonden.</div>`;
+ const a=areaOf(s),mode=S.cfg.mode;
+ AFTER=async()=>{const tr=await idbGet('trk-'+id).catch(()=>null);if(!tr||route().id!==id)return;
+  const p=tr.pts[0];if(p&&mkMap($('#map'),[p[1],p[2]],14))drawTrack(MAP,tr.pts,mode);
+  const B=[0,10,20,30,40,50],cnt=B.map((b,i)=>tr.turns.filter(t=>{const x=Math.abs(t[1]);return x>=b&&(i===B.length-1||x<B[i+1])}).length),mx=Math.max(1,...cnt);
+  const hi=$('#hist');if(hi)hi.innerHTML=cnt.map((c,i)=>`<div><span style="height:${c/mx*100}%"></span><em>${B[i]}${i===B.length-1?'+':'–'+B[i+1]}°</em><em>${c}</em></div>`).join('');
+  const ru=$('#runs');if(ru)ru.innerHTML=tr.runs.length?tr.runs.map((r,i)=>{const av=Math.round((r.sL+r.sR)/Math.max(1,r.nL+r.nR));return`<div class="it"><div class="val" style="min-width:34px;text-align:left">${i+1}</div><div class="grow"><div class="ti">${ftime(s.start+r.start*1000)} · ${dur(r.end-r.start)}</div><div class="su">${nf(r.drop)} m ↓ · ${km(r.dist)} km · ${nf(r.maxV*3.6)} km/u · ${r.nL+r.nR} bochten</div><div class="su">L ${r.nL?Math.round(r.sL/r.nL)+'°':'–'} · R ${r.nR?Math.round(r.sR/r.nR)+'°':'–'}</div></div><div class="val">${av}°</div></div>`}).join(''):'<div class="muted sm">Geen afdalingen herkend.</div>'};
+ return`<header class="top"><button class="back" data-act="nav" data-h="#dagen">‹ Dagen</button><span class="muted sm">${ftime(s.start)}–${ftime(s.end)}</span></header>
+ <h1 style="margin-bottom:2px">${esc(fdate(s.start))}</h1><p class="muted" style="margin-bottom:14px">${esc(a?a.name:'Onbekend gebied')}${s.demo?' · voorbeeld':''}</p>
+ <div class="grid3">${tile(s.runs,'','Afdalingen')}${tile(nf(s.desc),'m','Hoogte ↓')}${tile(nf(s.maxV),'km/u','Top')}</div>
+ <div class="grid3">${tile(km(s.ski),'km','Op de piste')}${tile(dur(s.dur),'','Totale tijd')}${tile(s.turns,'','Bochten')}</div>
+ ${symCard(s)}
+ <section class="card mapcard"><div class="seg" style="margin:4px 4px 8px"><button class="${mode==='lean'?'on':''}" data-act="mode" data-m="lean">Lean angle</button><button class="${mode==='speed'?'on':''}" data-act="mode" data-m="speed">Snelheid</button></div><div id="map" class="map"></div><div class="legend">${legend(mode)}</div></section>
+ <section class="card"><h3>Bochten per hoek</h3><p class="muted xs">Hoeveel bochten je maakte, per diepte van je lean angle.</p><div class="hist" id="hist"></div></section>
+ <h2>Afdalingen</h2><div class="list" id="runs"><div class="muted sm">Laden…</div></div>
+ <h2>Coach</h2><div class="card">${tipsFor(s).map(t=>`<div class="tip"><b>${esc(t.t)}</b>${esc(t.d)}</div>`).join('')}</div>
+ <button class="btn danger w" style="margin-top:10px" data-act="del-sess" data-id="${s.id}">Sessie verwijderen</button>`;
+}
+function vGebieden(){
+ const st=a=>{const ss=S.sessions.filter(s=>s.areaId===a.id);return{n:ss.length,d:ss.reduce((x,s)=>x+s.desc,0),m:ss.reduce((x,s)=>Math.max(x,s.mL,s.mR),0)}};
+ let h=`<header class="top"><h1>Skigebieden</h1></header><div class="row" style="margin-bottom:12px"><button class="btn" data-act="area-search">🔍 Zoeken</button><button class="btn" data-act="area-here">📍 Hier ben ik</button></div>`;
+ h+=S.areas.length?'<div class="list">'+S.areas.map(a=>{const x=st(a);return`<button class="it" data-act="nav" data-h="#gebied/${a.id}"><div class="grow"><div class="ti">${esc(a.name)}</div><div class="su">${esc(a.country||'')}${a.country?' · ':''}${x.n} ${x.n===1?'dag':'dagen'} · ${nf(x.d)} m ↓</div></div><div class="val">${x.m?x.m+'°':''}</div><span class="chev">›</span></button>`}).join('')+'</div>':`<div class="card empty">Nog geen skigebieden. Zoek er een, of start gewoon een sessie: de app herkent het gebied zelf.</div>`;
+ const pop=POP.map((p,i)=>[p,i]).filter(([p])=>!S.areas.some(a=>distTo(a,p[2],p[3])<3000));
+ if(pop.length)h+=`<h2>Snel toevoegen</h2><div class="chips">${pop.map(([p,i])=>`<button class="chip" data-act="area-pop" data-i="${i}">+ ${esc(p[0])}</button>`).join('')}</div>`;
+ return h;
+}
+function vGebied(id){
+ const a=S.areas.find(x=>x.id===id);if(!a)return`<header class="top"><button class="back" data-act="nav" data-h="#gebieden">‹ Gebieden</button></header><div class="empty">Gebied niet gevonden.</div>`;
+ const ss=S.sessions.filter(s=>s.areaId===id);
+ AFTER=async()=>{if(!mkMap($('#map'),[a.lat,a.lon],13))return;L.circleMarker([a.lat,a.lon],{radius:6,color:'#fff',fillColor:'#5cc8ff',fillOpacity:1}).addTo(MAP);
+  for(const s of ss.slice(0,5)){const tr=await idbGet('trk-'+s.id).catch(()=>null);if(tr&&MAP)drawTrack(MAP,tr.pts,'lean')}};
+ const best=ss.reduce((x,s)=>Math.max(x,s.mL,s.mR),0),v=ss.reduce((x,s)=>Math.max(x,s.maxV),0);
+ return`<header class="top"><button class="back" data-act="nav" data-h="#gebieden">‹ Gebieden</button></header><h1>${esc(a.name)}</h1><p class="muted" style="margin-bottom:14px">${esc(a.country||'')}</p>
+ <div class="card mapcard"><div id="map" class="map"></div><div class="legend">Pistes van OpenSnowMap · jouw sporen gekleurd per lean angle</div></div>
+ <div class="grid3">${tile(ss.length,'','Dagen')}${tile(nf(ss.reduce((x,s)=>x+s.desc,0)),'m','Hoogte ↓')}${tile(ss.reduce((x,s)=>x+s.runs,0),'','Afdalingen')}</div>
+ <div class="grid2">${tile(best,'°','Diepste bocht')}${tile(nf(v),'km/u','Topsnelheid')}</div>
+ <h2>Dagen hier</h2><div class="list">${ss.length?ss.map(sessItem).join(''):'<div class="muted sm">Nog niet geskied in dit gebied.</div>'}</div>
+ <button class="btn danger w" style="margin-top:10px" data-act="del-area" data-id="${a.id}">Gebied verwijderen</button>`;
+}
+function vLeren(){
+ const last=S.sessions.find(s=>s.nL+s.nR>0),a=leanOf(last),[lv,ld]=level(a),g=S.cfg.goal;
+ const hist=S.sessions.slice(0,8).reverse();
+ let h=`<header class="top"><h1>Beter skiën</h1><button class="ic" data-act="nav" data-h="#instellingen" aria-label="Instellingen">⚙︎</button></header>`;
+ h+=last?`<section class="hero"><div class="eyebrow">Jouw niveau (laatste dag)</div><div class="hero-t">${lv}</div><p class="muted">${ld}</p><div class="grid2" style="margin-top:12px">${tile(a,'°','Gem. lean angle')}${tile(g,'°','Jouw doel')}</div></section>`
+  :`<section class="hero"><div class="hero-t">Leer carven met je eigen data</div><p class="muted">Na je eerste skidag zie je hier je niveau, je zwakke kant en welke oefeningen je moet doen.</p></section>`;
+ h+=`<h2>Tips voor jou</h2><div class="card">${tipsFor(last).map(t=>`<div class="tip"><b>${esc(t.t)}</b>${esc(t.d)}</div>`).join('')}</div>`;
+ if(hist.length>1)h+=`<h2>Vooruitgang</h2><div class="card"><p class="muted xs">Gemiddelde lean angle per dag. Witte streep = je doel.</p>${hist.map(s=>{const x=leanOf(s);return`<div class="symrow"><span class="sm">${esc(fdate(s.start).replace(/^\S+\s/,''))}</span><div class="bar"><span style="width:${Math.min(100,x/60*100)}%;background:var(--ac)"></span><i class="goal" style="left:${Math.min(100,g/60*100)}%"></i></div><b>${x}°</b></div>`}).join('')}</div>`;
+ h+=`<h2>Oefeningen</h2>`+DRILLS.map(d=>`<details><summary>${esc(d[0])}<span class="muted sm" style="margin-left:8px;font-weight:400">${esc(d[2])}</span></summary><div class="bd">${esc(d[1])}</div></details>`).join('');
+ h+=`<h2>Wat betekenen de cijfers?</h2><div class="card sm"><div class="tip"><b>Lean angle</b>De hoek waaronder je lichaam in de bocht naar binnen helt. De app berekent die uit je snelheid en hoe snel je draait (gyroscoop van je telefoon + GPS): hoek = atan(snelheid × draaisnelheid ÷ g).</div>
+ <div class="tip"><b>Lean angle is niet je kanthoek</b>Je ski staat schuiner dan je lichaam, omdat je knieën en heupen naar binnen gaan. Voor de echte kanthoek van je ski heb je een sensor op je skischoen nodig (komt later).</div>
+ <div class="tip"><b>Ruwe richtwaarden</b>onder 12°: gestuurde bochten · 12–22°: beginnend carven · 22–32°: carven · 32–42°: sterk · 42°+: expert/race.</div>
+ <div class="tip"><b>Links tegenover rechts</b>Een verschil van meer dan 5° wijst op een zwakke kant. Dat is het makkelijkste punt om aan te werken.</div></div>`;
+ return h;
+}
+function vSet(){
+ const bt='bluetooth' in navigator;
+ return`<header class="top"><button class="back" data-act="nav" data-h="#leren">‹ Terug</button></header><h1 style="margin-bottom:14px">Instellingen</h1>
+ <div class="set"><div><div>Doel lean angle</div><div class="muted xs">Je mikpunt voor je diepste bochten</div></div><div class="step"><button data-act="goal" data-d="-5">−</button><b>${S.cfg.goal}°</b><button data-act="goal" data-d="5">+</button></div></div>
+ <div class="set"><div><div>Scherm aanhouden</div><div class="muted xs">Nodig: anders stopt Safari met meten</div></div><button class="tog ${S.cfg.wake?'on':''}" data-act="wake" aria-label="Scherm aanhouden"></button></div>
+ <h2>Bluetooth-sensor</h2><div class="card sm"><p>${bt?'✓ Deze browser kan met Bluetooth-sensoren verbinden.':'✗ Safari op iPhone kan geen Bluetooth-sensoren koppelen. Wil je later een sensor op je skischoen gebruiken, open de app dan in de gratis app <b>Bluefy</b>.'}</p><p class="muted">De koppeling met een sensor op je skischoen (voor de echte kanthoek) komt in een volgende versie.</p></div>
+ <h2>Gegevens</h2>
+ <button class="btn w" style="margin-bottom:8px" data-act="demo">Voorbeeldsessie toevoegen</button>
+ <button class="btn w" style="margin-bottom:8px" data-act="export">Back-up downloaden</button>
+ <label class="btn w" style="display:flex;align-items:center;justify-content:center;margin-bottom:8px">Back-up terugzetten<input type="file" accept="application/json,.json" id="imp" hidden></label>
+ <button class="btn danger w" data-act="wipe">Alles wissen</button>
+ <p class="muted xs" style="text-align:center;margin-top:18px">Ski Coach · versie ${APPV}<br>Kaarten © OpenStreetMap, OpenTopoMap, OpenSnowMap</p>`;
+}
+
+// ---------- Menu's en meldingen ----------
+let CONF=null,RES=[];
+function openSheet(h){$('#sheet .sh-body').innerHTML=h;$('#sheet').classList.add('open')}
+function closeSheet(){$('#sheet').classList.remove('open')}
+function confirmSheet(t,d,b,fn,danger){CONF=fn;openSheet(`<h3>${esc(t)}</h3><p class="muted">${esc(d)}</p><button class="big ${danger?'danger':''}" data-act="conf">${esc(b)}</button><button class="btn ghost w" style="margin-top:6px" data-act="sheet-close">Annuleren</button>`)}
+let TT;function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(TT);TT=setTimeout(()=>e.classList.remove('on'),2600)}
+function resList(){return RES.length?'<div class="list">'+RES.map((r,i)=>`<button class="it" data-act="area-add" data-i="${i}"><div class="grow"><div class="ti">${esc(r.name)}</div><div class="su">${esc(r.country||'')}${r.sub?' · '+esc(r.sub):''}</div></div><span class="chev">+</span></button>`).join('')+'</div>':''}
+async function searchAreas(q){
+ const out=$('#res');if(!q.trim())return;out.innerHTML='<p class="muted">Zoeken…</p>';
+ try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=8&accept-language=nl&q='+encodeURIComponent(q));const j=await r.json();
+  RES=j.map(x=>({name:x.name||x.display_name.split(',')[0],country:(x.address||{}).country||'',sub:(x.address||{}).state||'',lat:+x.lat,lon:+x.lon}));
+  out.innerHTML=RES.length?resList():'<p class="muted">Niets gevonden. Probeer de naam van het dorp.</p>'}catch(e){out.innerHTML='<p class="muted">Zoeken lukt niet zonder internet.</p>'}
+}
+function exportData(){
+ Promise.all(S.sessions.map(s=>idbGet('trk-'+s.id).then(t=>[s.id,t]).catch(()=>[s.id,null]))).then(tr=>{
+  const blob=new Blob([JSON.stringify({app:'skicoach',v:1,S,tracks:Object.fromEntries(tr)})],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='ski-coach-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)});
+}
+document.addEventListener('change',async e=>{if(e.target.id!=='imp')return;const f=e.target.files[0];if(!f)return;
+ try{const j=JSON.parse(await f.text());if(j.app!=='skicoach')throw 0;const d=def();S={...d,...j.S,cfg:{...d.cfg,...j.S.cfg}};save();for(const[k,v]of Object.entries(j.tracks||{}))if(v)await idbSet('trk-'+k,v);toast('Back-up teruggezet');render()}catch(x){toast('Dit is geen geldige back-up')}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='q'){e.preventDefault();searchAreas(e.target.value)}});
+
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('[data-act]');if(!b)return;const d=b.dataset;
+ switch(d.act){
+ case'nav':closeSheet();go(d.h);break;
+ case'start':startSession();break;
+ case'stop':confirmSheet('Sessie stoppen?','Je skidag wordt bewaard met alle afdalingen en bochten.','Stoppen en bewaren',()=>stopSession(),true);break;
+ case'pocket':pocket(true);break;
+ case'rec-go':{T=RECOVER;RECOVER=null;const m=await askMotion();startSensors(m);render();break}
+ case'rec-save':{const t=RECOVER;RECOVER=null;await finishSession(t);break}
+ case'rec-drop':confirmSheet('Sessie weggooien?','De metingen van deze sessie gaan verloren.','Weggooien',async()=>{RECOVER=null;await idbDel('active');render()},true);break;
+ case'demo':{const d0=new Date();d0.setDate(d0.getDate()-1);d0.setHours(10,0,0,0);const t=demoTrack(d0.getTime());t.demo=1;
+  const a=addArea({name:'Val Thorens',country:'Frankrijk',lat:45.2979,lon:6.58});t.areaId=a.id;await finishSession(t);toast('Voorbeeldsessie toegevoegd');break}
+ case'mode':S.cfg.mode=d.m;save();render();break;
+ case'del-sess':confirmSheet('Sessie verwijderen?','Dit kan niet ongedaan gemaakt worden.','Verwijderen',async()=>{S.sessions=S.sessions.filter(s=>s.id!==d.id);save();await idbDel('trk-'+d.id);go('#dagen')},true);break;
+ case'del-area':confirmSheet('Gebied verwijderen?','Je skidagen blijven bewaard, maar zonder gebied.','Verwijderen',()=>{S.areas=S.areas.filter(a=>a.id!==d.id);S.sessions.forEach(s=>{if(s.areaId===d.id)s.areaId=null});save();go('#gebieden')},true);break;
+ case'area-search':RES=[];openSheet(`<h3>Skigebied zoeken</h3><div class="field"><input id="q" type="search" placeholder="bv. Val Thorens, Sölden" autocomplete="off" enterkeyhint="search"><button class="btn" data-act="area-go">Zoek</button></div><div id="res"></div>`);setTimeout(()=>$('#q')&&$('#q').focus(),300);break;
+ case'area-go':searchAreas($('#q').value);break;
+ case'area-here':
+  if(!navigator.geolocation){toast('Geen GPS');break}
+  openSheet('<h3>Skigebied in de buurt</h3><div id="res"><p class="muted">Locatie bepalen…</p></div>');
+  navigator.geolocation.getCurrentPosition(async p=>{const c=p.coords;$('#res').innerHTML='<p class="muted">Skigebieden zoeken…</p>';RES=await findAreas(c.latitude,c.longitude);$('#res').innerHTML=RES.length?resList():'<p class="muted">Geen skigebied gevonden binnen 8 km.</p>'},()=>{$('#res').innerHTML='<p class="muted">Geen toegang tot je locatie.</p>'},{enableHighAccuracy:true,timeout:20000});break;
+ case'area-add':{const a=addArea(RES[+d.i]);closeSheet();toast(a.name+' toegevoegd');render();break}
+ case'area-pop':{const p=POP[+d.i];addArea({name:p[0],country:p[1],lat:p[2],lon:p[3]});toast(p[0]+' toegevoegd');render();break}
+ case'goal':S.cfg.goal=Math.max(10,Math.min(60,S.cfg.goal+ +d.d));save();render();break;
+ case'wake':S.cfg.wake=S.cfg.wake?0:1;save();render();break;
+ case'export':exportData();break;
+ case'wipe':confirmSheet('Alles wissen?','Alle skidagen, gebieden en instellingen worden verwijderd.','Alles wissen',async()=>{for(const s of S.sessions)await idbDel('trk-'+s.id);S=def();save();go('#live',true)},true);break;
+ case'conf':{const f=CONF;CONF=null;closeSheet();f&&f();break}
+ case'sheet-close':closeSheet();break;
+ }
+});
+// veeg het menu naar beneden om te sluiten
+(()=>{const p=$('#sheet .pn');let y0=null;p.addEventListener('touchstart',e=>{if(p.scrollTop<=0)y0=e.touches[0].clientY},{passive:true});
+ p.addEventListener('touchmove',e=>{if(y0==null)return;const dy=e.touches[0].clientY-y0;if(dy>0)p.style.transform=`translateY(${dy}px)`},{passive:true});
+ p.addEventListener('touchend',e=>{if(y0==null)return;const dy=e.changedTouches[0].clientY-y0;p.style.transform='';y0=null;if(dy>90)closeSheet()})})();
+
+// ---------- Opstarten en updates ----------
+async function checkUpdate(){if(T||location.protocol!=='https:')return;try{const r=await fetch('./index.html?u='+Date.now(),{cache:'no-store'});const m=(await r.text()).match(/const APPV='([^']+)'/);if(m&&m[1]!==APPV)location.replace('./?v='+m[1]+location.hash)}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){if(T)wakeOn();else checkUpdate()}});
+window.addEventListener('hashchange',render);
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+(async()=>{try{const a=await idbGet('active');if(a&&a.start&&!T)RECOVER=a}catch(e){}render();checkUpdate()})();
+</script>
+</body>
+</html>
