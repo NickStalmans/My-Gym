@@ -172,6 +172,13 @@ details[open] .chev{transform:rotate(90deg)}
 .exb{padding:0 12px 14px}
 .exb .prev{margin:0 4px 8px}
 .rx{margin:0 4px 6px;font-size:14px;font-weight:600}
+.qkh{display:flex;align-items:baseline;justify-content:space-between;gap:10px}.qkh .sec{margin-right:0}
+.qkedit{border:0;background:none;color:var(--acct);font-weight:600;font-size:14px;min-height:44px;padding:0 2px;cursor:pointer}
+.qkr{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;margin-bottom:10px}.qkr .qks2{width:34px;height:34px;border-radius:11px}
+.qkr input{min-width:0;min-height:48px;font-size:16px;border-radius:14px;border:1px solid var(--line);background:var(--field);color:var(--ink);padding:0 12px}
+.exnote{display:flex;gap:8px;align-items:flex-start;width:100%;text-align:left;border:1px dashed rgba(var(--rgb),.45);background:rgba(var(--rgb),.07);color:var(--ink);border-radius:14px;padding:9px 12px;margin:0 0 10px;font-size:14px;line-height:1.35;cursor:pointer;white-space:pre-wrap;overflow-wrap:anywhere}
+.exnote svg{width:16px;height:16px;flex:none;margin-top:1px;color:var(--acct)}
+.ntxt{display:block;width:100%;font:inherit;font-size:16px;line-height:1.4;border-radius:14px;border:1px solid var(--line);background:var(--field);color:var(--ink);padding:12px;margin:0 0 12px;resize:vertical;outline:none}
 .sugg{background:var(--accs);color:var(--acct);border-radius:14px;padding:10px 12px;font-weight:600;font-size:15px;margin:0 0 10px}
 .tools{display:flex;gap:8px;overflow-x:auto;margin:0 -12px 10px;padding:0 12px 2px;scrollbar-width:none}
 .tools .chip{white-space:nowrap;flex:none}
@@ -966,8 +973,8 @@ function homeHTML(){const ph=phaseOf(),wk=weekStart(Date.now()),wk0=dstr(new Dat
   if(tw.length){const w=tw[0],n=w.ex.reduce((a,e)=>a+e.sets.length,0),d=w.ex.reduce((a,e)=>a+e.sets.filter(s=>s.done).length,0);
     h+=`<section class="card rec"><span class="tag">Bezig</span><h3>${esc(w.name)}</h3><p class="sub">${d} van ${n} sets klaar</p><button class="btn pri big" data-act="nav" data-h="#actief">Verder ›</button></section>`}
   else if(!fin.length){const r=dayRec(),t=qkTpl(r.k),ex=t?t.ex:DP[r.k+' A'].slice(0,6),l=t&&lastOf(t),fake={ex};
-    h+=`<section class="card rec"><span class="tag">${r.wknd?'Weekend · inhalen?':'Vandaag aanbevolen'}</span><h3>${r.k}</h3><p class="sub">${r.wknd?'Rustdag, of haal deze nog in van deze week. ':''}${ex.length} oefeningen · ± ${estMin(fake)} min · ${l?'laatst '+esc(fmtDate(l.start)):'nog niet gedaan'}</p>
-    <div class="btns2"><button class="btn pri" data-act="qk" data-k="${r.k}">Start ${r.k}</button><button class="btn ghost" data-act="qkdates" data-k="${r.k}">Andere dag</button></div></section>`}
+    h+=`<section class="card rec"><span class="tag">${r.wknd?'Weekend · inhalen?':'Vandaag aanbevolen'}</span><h3>${esc(qkN(r.k))}</h3><p class="sub">${r.wknd?'Rustdag, of haal deze nog in van deze week. ':''}${ex.length} oefeningen · ± ${estMin(fake)} min · ${l?'laatst '+esc(fmtDate(l.start)):'nog niet gedaan'}</p>
+    <div class="btns2"><button class="btn pri" data-act="qk" data-k="${r.k}">${qkN(r.k).length<=12?'Start '+esc(qkN(r.k)):'Start training'}</button><button class="btn ghost" data-act="qkdates" data-k="${r.k}">Andere dag</button></div></section>`}
   h+=recHTML();
   {const t=nutT();if(t&&S.cfg.nut){const tot=fTot(today()),left=t.kcal-tot.k;h+=`<button class="wkr" data-act="nav" data-h="#voeding"><span class="wki"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7c-1.5-1.6-5-1.8-6.5.6S5 15 7 18s3.5 3 5 2c1.5 1 3 1 5-2s2-8 .5-10.4S13.5 5.4 12 7z"/><path d="M12 7c0-2 1-3.5 3-4"/></svg></span><span class="wkt2"><b>${fmtN(Math.round(tot.k))} / ${fmtN(t.kcal)} kcal</b><small>${left>=0?'Nog '+fmtN(Math.round(left))+' kcal vandaag':fmtN(Math.round(-left))+' kcal te veel'+(t.goal==='af'?' · cardio-tip ± '+Math.round(-left/kcalMin(5))+' min wandelen':'')}</small></span><span class="chev">›</span></button>`}}
   return h+qkHTML()+lastHTML()}
@@ -977,15 +984,20 @@ const QK=[['Push','Push A','Borst, schouders, triceps','#ff7a3d,#ff3d74','<path 
  ['Legs','Legs A','Quadriceps, hamstrings, billen','#22c55e,#14b8a6','<path d="M9 3v7l-3 5v6h3.5"/><path d="M15 3v7l3 5v6h-3.5"/>'],
  ['Upper','Upper A','Hele bovenlichaam','#a855f7,#ec4899','<path d="M6 19v-2a6 6 0 0 1 12 0v2"/><circle cx="12" cy="7" r="3.2"/><path d="M3.5 12.5 6 10M20.5 12.5 18 10"/>'],
  ['Lower','Lower A','Benen, billen, kuiten','#06b6d4,#3b82f6','<path d="M5 17c0-4 1.5-9 3.5-12H12v6.5c2.5 1 6.5 1.2 7.5 3.5.4 1 .5 2 .5 3H5z"/><path d="M5 20h15"/>']];
-const qkTpl=k=>S.templates.find(t=>t.name.toLowerCase()===k.toLowerCase())||S.templates.find(t=>t.name.toLowerCase().startsWith(k.toLowerCase()+' '));
-function qkHTML(){return `<h2 class="sec">Andere trainingen</h2><div class="qks">${QK.map(([k,,sub,c,ic])=>{const t=qkTpl(k),l=t&&lastOf(t);
+const qkTpl=k=>{let t=S.templates.find(x=>x.qk===k);if(t)return t;const l=k.toLowerCase();t=S.templates.find(x=>!x.qk&&x.name.toLowerCase()===l)||S.templates.find(x=>!x.qk&&x.name.toLowerCase().startsWith(l+' '));if(t)t.qk=k;return t};
+const qkN=k=>{const t=qkTpl(k);return t?t.name:k};
+/* eigen namen voor de 5 vaste trainingen (wens van Nick): t.qk blijft de koppeling, t.name is vrij */
+function qkRen(){QK.forEach(q=>qkEnsure(q[0]));openSheet(`<h3>Je trainingen</h3><p class="sub">Geef je vaste trainingen een eigen naam. Laat leeg voor de standaardnaam.</p>${QK.map(([k,,,c])=>{const t=qkTpl(k);return `<div class="qkr"><span class="qki qks2" style="background:linear-gradient(135deg,${c})"></span><input data-qk="${k}" value="${esc(t.name)}" placeholder="${k}" maxlength="24" autocomplete="off" aria-label="Naam voor ${k}"><button class="chip sm" data-act="tpledit" data-id="${esc(t.id)}">Oefeningen</button></div>`}).join('')}<button class="btn pri full" data-act="qkrsave" style="margin-top:6px">Opslaan</button>`)}
+function qkRSave(){document.querySelectorAll('[data-qk]').forEach(i=>{const k=i.dataset.qk,t=qkTpl(k),n=(i.value||'').trim().slice(0,24)||k;if(!t||t.name===n)return;t.name=n;
+  S.workouts.forEach(w=>{if(w.tid===t.id&&!w.end){w.name=n;saveWorkout(w)}})});saveTemplates()}
+function qkHTML(){return `<div class="qkh"><h2 class="sec">Andere trainingen</h2><button class="qkedit" data-act="qkren">Namen aanpassen</button></div><div class="qks">${QK.map(([k,,sub0,c,ic])=>{const t=qkTpl(k),l=t&&lastOf(t),nm=t?t.name:k,own=nm.toLowerCase()!==k.toLowerCase()&&!nm.toLowerCase().startsWith(k.toLowerCase()+' '),sub=own&&t.ex.length?t.ex.slice(0,3).join(', '):sub0;
   return `<button class="qk" data-act="qk" data-k="${k}"><span class="qki" style="background:linear-gradient(135deg,${c})"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${ic}</svg></span>
-   <span class="qkt"><b>${k}</b><small>${sub}${l?' · laatst '+esc(fmtDate(l.start)):''}</small></span><span class="chev">›</span></button>`}).join('')}</div>`}
+   <span class="qkt"><b>${esc(nm)}</b><small>${esc(sub)}${l?' · laatst '+esc(fmtDate(l.start)):''}</small></span><span class="chev">›</span></button>`}).join('')}</div>`}
 /* aanbeveling volgens weekdag: ma Push, di Pull, wo Legs, do Upper, vr Lower; weekend: eerste die deze week nog niet gedaan is */
 const WKD={1:'Push',2:'Pull',3:'Legs',4:'Upper',5:'Lower'};
-function dayRec(){const d=new Date().getDay();if(WKD[d])return{k:WKD[d]};const wk=weekStart(Date.now()),done=new Set(doneWs().filter(w=>w.start>=wk).map(w=>w.name.toLowerCase().split(' ')[0]));
+function dayRec(){const d=new Date().getDay();if(WKD[d])return{k:WKD[d]};const wk=weekStart(Date.now()),done=new Set(doneWs().filter(w=>w.start>=wk).map(w=>{const t=w.tid&&S.templates.find(x=>x.id===w.tid);return((t&&t.qk)||w.name.split(' ')[0]).toLowerCase()}));
   return{k:QK.map(q=>q[0]).find(k=>!done.has(k.toLowerCase()))||'Push',wknd:1}}
-function qkEnsure(k){const q=QK.find(x=>x[0]===k);if(!q)return null;let t=qkTpl(k);if(!t){t={id:uid(),name:k,ex:DP[q[1]].slice(0,6)};S.templates.push(t);saveTemplates()}return t}
+function qkEnsure(k){const q=QK.find(x=>x[0]===k);if(!q)return null;let t=qkTpl(k);if(!t){t={id:uid(),name:k,qk:k,ex:DP[q[1]].slice(0,6)};S.templates.push(t);saveTemplates()}return t}
 function qkGo(k){const t=qkEnsure(k);if(!t)return;
   const ex=todayWs().find(w=>w.tid===t.id&&!w.end);if(ex){aSel=ex.id;go('#actief');return}
   checkin({t:t.id,day:today()})}
@@ -1069,12 +1081,13 @@ function setHTML(s,i,j,q,rx,k,e,w){const kgF=isBW(e.name)&&bwNow()?stpHTML(s,i,j
 function exCardHTML(w,e,i,open){const t=setsTxt(e.sets),nx=w.ex[i+1];
   const head=`<button class="exhd" data-act="exopen" data-i="${i}" aria-expanded="${open}"><div><b>${esc(e.name)}</b><span class="sum" id="sum-${i}">${esc(sumOf(w,e))}</span></div><span class="chev">›</span></button>`;
   if(!open)return `<section class="exc${t?' ok':''}" id="ex-${i}">${head}</section>`;
-  const p=prevOf(w,e),rx=rxOf(e.name,w),sg=suggOf(w,e),qs=qOf(w,e);let k=0;
+  const p=prevOf(w,e),rx=rxOf(e.name,w),sg=suggOf(w,e),qs=qOf(w,e),note=(S.cfg.exn||{})[e.name];let k=0;
   return `<section class="exc open${t?' ok':''}" id="ex-${i}">${head}<div class="exb">
    ${p?(t?'<p class="prev">Vorige keer ('+esc(fmtDate(p.h.w.start))+'): '+esc(setsTxt(p.ps))+'</p>':''):'<p class="prev">Eerste keer: kies een gewicht waarmee je ongeveer '+rx.hi+' reps haalt.</p>'}
    ${sg?`<div class="sugg">Vandaag: ${esc(sg.t)}</div>`:''}
    ${plateau(w,e)?`<div class="plat"><b>Al 3 keer geen vooruitgang</b><span>Dat is normaal en gaat over. Probeer deze keer ± 10% lichter met 2–3 reps meer, of tik op Wissel voor een variant. Volgende keer ga je weer zwaarder.</span></div>`:''}
-   <div class="tools"><button class="chip sm" data-act="tip" data-i="${i}">Uitleg</button><button class="chip sm" data-act="swapsh" data-i="${i}">Wissel</button><button class="chip sm" data-act="plates" data-i="${i}">Schijven</button><button class="chip sm" data-act="later" data-i="${i}">Bezet? Later doen</button></div>
+   ${note?`<button class="exnote" data-act="exnote" data-i="${i}" aria-label="Opmerking aanpassen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg><span>${esc(note)}</span></button>`:''}
+   <div class="tools"><button class="chip sm" data-act="tip" data-i="${i}">Uitleg</button>${note?'':`<button class="chip sm" data-act="exnote" data-i="${i}">+ Opmerking</button>`}<button class="chip sm" data-act="swapsh" data-i="${i}">Wissel</button><button class="chip sm" data-act="plates" data-i="${i}">Schijven</button><button class="chip sm" data-act="later" data-i="${i}">Bezet? Later doen</button></div>
    ${qs.some((q,j)=>q&&!hasVal(e.sets[j]))?`<button class="btn small full" data-act="fillall" data-i="${i}" style="margin-bottom:10px">Alle sets invullen zoals ${p?'vorige keer':'voorgesteld'}</button>`:''}
    ${e.sets.map((s,j)=>setHTML(s,i,j,qs[j],rx,s.drop||s.warm?k:++k,e,w)).join('')}
    <p class="addl">Set toevoegen</p><div class="addrow"><button class="adb" data-act="addset" data-i="${i}"><b>+ Set</b><small>gewone set</small></button><button class="adb" data-act="dropset" data-i="${i}"><b>+ Drop set</b><small>lichter, geen rust</small></button><button class="adb" data-act="ssadd" data-i="${i}"><b>+ Superset</b><small>met 2e oefening</small></button></div>
@@ -1927,6 +1940,9 @@ const TIPS={
 'Pallof press':['Kabel op borsthoogte, zijwaarts staan','Duw je handen recht vooruit','Laat je niet draaien door de kabel']};
 const TIPG={c:['Begin met een gewicht waarmee je de laatste reps nog netjes doet','Rustig zakken (± 2 seconden), krachtig omhoog','Adem in voor de zware fase, uit tijdens het duwen of trekken'],
  i:['Licht gewicht, de spier doet het werk','Volledige beweging, gecontroleerd','Even pauzeren op het zwaarste punt']};
+function noteSheet(name){const v=(S.cfg.exn||{})[name]||'';
+  openSheet(`<h3>Opmerking</h3><p class="sub">${esc(name)} · blijft staan voor de volgende keer.</p><textarea id="exn" class="ntxt" maxlength="300" rows="4" placeholder="bv. Bankje op stand 3, zadel op 5">${esc(v)}</textarea>
+   <button class="btn pri full" data-act="exnsave" data-n="${esc(name)}">Opslaan</button>${v?`<button class="btn ghost full" data-act="exnsave" data-n="${esc(name)}" data-del="1" style="margin-top:8px">Verwijderen</button>`:''}`)}
 function tipSheet(name){const x=exInfo(name)||{},tips=TIPS[name]||TIPG[x.c===false||x.c===0?'i':'c'];
   const mus=[x.m&&MUS[x.m]].concat((x.m2||[]).map(m=>MUS[m])).filter(Boolean);
   openSheet(`<span class="tag">Uitleg</span><h3>${esc(name)}</h3>${mus.length?`<p class="sub">Spieren: <b>${esc(mus[0])}</b>${mus.length>1?', ook '+esc(mus.slice(1).join(', ').toLowerCase()):''}</p>`:''}
@@ -2128,7 +2144,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');i
   /* workout aanmaken */
   case 'tplnew':tplEditor();break;
   case 'tpllist':QK.forEach(q=>qkEnsure(q[0]));openSheet(`<h3>Mijn workouts</h3><p class="sub">Tik op een workout om de oefeningen aan te passen.</p>${S.templates.map(t=>`<button class="opt" data-act="tpledit" data-id="${esc(t.id)}"><b>${esc(t.name)}</b><small>${esc(t.ex.join(' · ')||'Nog geen oefeningen')}</small></button>`).join('')}<button class="btn add" data-act="tplnew">+ Nieuwe workout</button>`);break;
-  case 'tpledit':tplEditor(b.dataset.id);break;
+  case 'tpledit':if($('[data-qk]'))qkRSave();tplEditor(b.dataset.id);break;
   case 'tplsug':$('#tname').value=b.dataset.n;document.querySelectorAll('[data-act=tplsug]').forEach(c=>c.classList.toggle('on',c===b));break;
   case 'tplnext':tplNext();break;
   case 'tplback':tpl.step=1;tplDraw();break;
@@ -2176,6 +2192,10 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');i
   case 'ssany':picker({mode:'ss',i});break;
   case 'celx':celClose();break;
   case 'tip':if(e)tipSheet(e.name);break;
+  case 'exnote':if(e)noteSheet(e.name);break;
+  case 'exnsave':{const n=b.dataset.n,v=b.dataset.del?'':(($('#exn')||{}).value||'').trim().slice(0,300);S.cfg.exn={...(S.cfg.exn||{})};if(v)S.cfg.exn[n]=v;else delete S.cfg.exn[n];saveCfg();closeSheet();rerender();toast(v?'Opmerking bewaard':'Opmerking verwijderd');break}
+  case 'qkren':qkRen();break;
+  case 'qkrsave':qkRSave();closeSheet();renderWorkout();toast('Namen bewaard');break;
   case 'bkon':bkOn();break;
   case 'bkcode':bkCode();break;
   case 'bkshare':{const c=bkFmt(S.cfg.bk.code),t='Mijn My Gym herstelcode: '+c;if(navigator.share)navigator.share({title:'My Gym herstelcode',text:t}).catch(()=>{});else{try{navigator.clipboard.writeText(c);toast('Code gekopieerd')}catch(x){}}break}
@@ -2358,7 +2378,7 @@ autoFinish();setInterval(autoFinish,6e4);document.addEventListener('visibilitych
 view();
 if(!S.cfg.onb&&!S.workouts.length&&!S.profile.age&&!S.profile.name)onbStart();else setTimeout(wkMotiv,700);
 /* automatisch bijwerken: haal de nieuwste versie op (cache omzeild); verschilt APPV, herlaad met ?v=<nieuw> zodat ook de CDN-cache vers is */
-const APPV='2026-12-11a';
+const APPV='2026-12-16a';
 function chkUpd(){if(location.protocol!=='https:'||!navigator.onLine)return;
   fetch(location.pathname+'?u='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const APPV='([^']+)'/);if(!m||m[1]===APPV)return;
     if(sessionStorage.getItem('mygym-upd')===m[1])return;sessionStorage.setItem('mygym-upd',m[1]);cache();location.replace(location.pathname+'?v='+encodeURIComponent(m[1])+location.hash)}).catch(()=>{})}
