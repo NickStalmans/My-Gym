@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="nl"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="My Gym">
@@ -31,6 +31,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
   background:radial-gradient(110% 55% at 50% -12%,rgba(var(--rgb),var(--glow)),transparent 62%),radial-gradient(80% 40% at 100% 0%,rgba(255,61,116,.10),transparent 60%),var(--bg)}
 h1,h2,h3,.num{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;margin:0}
 button,input,select{font:inherit;color:inherit}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}*{touch-action:manipulation}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .wrap{max-width:640px;margin:0 auto;padding:0 16px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -579,7 +580,15 @@ a.btn.full{display:flex;align-items:center;justify-content:center;width:100%;tex
 .wglas{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.wglas i{width:22px;height:30px;border-radius:4px 4px 8px 8px;border:2px solid var(--line);background:transparent;transition:background .3s}.wglas i.on{background:var(--grad);border-color:transparent}
 .water .mealh .num{font-size:20px;color:var(--mute)}.water .btn:disabled{opacity:.4}
 .fcopy{display:flex;flex-direction:column;align-items:center;margin-top:8px}.fcopy small{font-weight:500;color:var(--mute);font-size:12px}
-.fmr{display:flex;gap:6px;align-items:center}.fmr .opt{flex:1}
+.fmr{display:flex;gap:4px;align-items:center}.fmr .opt{flex:1;min-width:0}
+.fav{flex:none;width:40px;height:44px;border:0;background:transparent;color:var(--mute);display:grid;place-items:center;padding:0;cursor:pointer;opacity:.75}.fav svg{width:19px;height:19px}
+.fav.on{color:var(--acct);opacity:1}.fav.on svg{fill:currentColor}.fi .fav{width:34px}
+.famh{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}.famh h3{margin-right:0}
+.rcnote{background:var(--card2);border-radius:14px;padding:10px 12px;font-size:14px;line-height:1.4;white-space:pre-wrap;margin:0 0 12px;color:var(--ink)}
+.rci{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line)}.rci>div{flex:1;min-width:0}.rci b{display:block;font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rci small{color:var(--mute);font-size:13px}
+.rcg{display:flex;align-items:center;gap:4px;background:var(--field);border:1px solid var(--line);border-radius:12px;padding:0 8px 0 0}.rcg input{width:62px;height:42px;border:0;background:transparent;text-align:right;font-size:16px;outline:none;padding:0 2px}.rcg span{color:var(--mute);font-size:14px}
+.rcpor{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px}.rcpor small{display:block;color:var(--mute);font-size:13px}.rcst{display:flex;align-items:center;gap:10px}.rcst .pm{width:44px}.rcst b{font:700 24px "Barlow Condensed",sans-serif;min-width:24px;text-align:center}
+.rcrow{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:transparent;color:var(--ink);padding:10px 0;min-height:52px;cursor:pointer}.rcrow>div{flex:1;min-width:0}.rcrow b{display:block;font-weight:600}.rcrow small{color:var(--mute);font-size:13px}.rcrow .chev{color:var(--mute);font-size:22px}
 /* back-up */
 .bkst{background:var(--card2);border-radius:16px;padding:12px 14px;margin:8px 0 10px}.bkst b{display:block}.bkst span{font-size:14px;color:var(--mute)}.bkst.on{background:var(--accs)}.bkst.on b{color:var(--acct)}
 .bkc{font-size:34px;text-align:center;letter-spacing:.08em;background:var(--card2);border-radius:18px;padding:16px 8px;margin:6px 0 14px;user-select:all;-webkit-user-select:all}
@@ -671,13 +680,13 @@ EXL.forEach(([n,g,m,m2,t,st,f])=>{EXI[n]={n,g,m,m2:m2?m2.split(' '):[],c:t==='c'
 const DEF={theme:'dark',cycle:{on:true,start:null},rest:true,restC:150,restI:90,sound:true,wake:true,checkin:true,bar:20,steps:{},goalW:'opbouwen',wMin:.25,wMax:.5,badges:null};
 let S={profile:{weights:[]},workouts:[],templates:[],active:null,cfg:{...DEF},custom:[]};
 const LS='setlog-v1';
-try{const r=localStorage.getItem(LS);if(r){const o=JSON.parse(r);S={profile:o.profile||{weights:[]},workouts:o.workouts||[],templates:o.templates||[],active:o.active||null,cfg:{...DEF,...(o.cfg||{})},custom:o.custom||[],food:o.food||{},foods:o.foods||[],meals:o.meals||[],water:o.water||{}}}}catch(e){}
+try{const r=localStorage.getItem(LS);if(r){const o=JSON.parse(r);S={profile:o.profile||{weights:[]},workouts:o.workouts||[],templates:o.templates||[],active:o.active||null,cfg:{...DEF,...(o.cfg||{})},custom:o.custom||[],food:o.food||{},foods:o.foods||[],meals:o.meals||[],water:o.water||{},favs:o.favs||[],recipes:o.recipes||[],myFoods:o.myFoods||[]}}}catch(e){}
 function fixS(){if(!S.profile||typeof S.profile!=='object')S.profile={};if(!Array.isArray(S.profile.weights))S.profile.weights=[];if(!Array.isArray(S.profile.waists))S.profile.waists=[];
   if(!S.cfg||typeof S.cfg!=='object')S.cfg={...DEF};
   if(!S.cfg.cycle||typeof S.cfg.cycle!=='object')S.cfg.cycle={on:true,start:null};
   if(!S.cfg.cycle.start)S.cfg.cycle.start=dstr(new Date(weekStart(Date.now())));
   if(!S.cfg.steps||typeof S.cfg.steps!=='object')S.cfg.steps={};
-  if(!Array.isArray(S.custom))S.custom=[];if(!S.food||typeof S.food!=='object')S.food={};if(!Array.isArray(S.foods))S.foods=[];if(!Array.isArray(S.meals))S.meals=[];if(!S.water||typeof S.water!=='object')S.water={};
+  if(!Array.isArray(S.custom))S.custom=[];if(!S.food||typeof S.food!=='object')S.food={};if(!Array.isArray(S.foods))S.foods=[];if(!Array.isArray(S.meals))S.meals=[];fixFood();if(!S.water||typeof S.water!=='object')S.water={};
   S.workouts.forEach(w=>{if(!Array.isArray(w.ex))w.ex=[];w.ex.forEach(e=>{if(!Array.isArray(e.sets))e.sets=[]})})}
 fixS();
 const filled=sets=>(sets||[]).filter(s=>!s.warm&&(String(s.kg??'')!==''||String(s.reps??'')!==''));
@@ -692,6 +701,9 @@ const OPEN={}; /* per workout: index van de opengeklapte oefening (-1 = alles di
 let calSel=today(),calM=new Date(new Date().getFullYear(),new Date().getMonth(),1);
 
 /* ---------- opslag: lokaal (+ claude.ai-account indien beschikbaar) ---------- */
+/* voeding: favorieten, recepten, eigen producten; oude 'vaste maaltijden' worden recepten */
+function fixFood(){['favs','recipes','myFoods'].forEach(k=>{if(!Array.isArray(S[k]))S[k]=[]});
+  if(S.meals&&S.meals.length){S.meals.forEach(m=>{if(!S.recipes.some(r=>r.id===m.id))S.recipes.push({id:m.id,n:m.n,notes:'',por:1,items:m.items||[]})});S.meals=[]}}
 function cache(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}bkSoon()}
 cache();
 const pend={},busy={},tmr={};
@@ -1486,8 +1498,27 @@ const FOODDB=[['Ei',143,12.6,.7,9.5,60,'1 ei'],['Banaan',89,1.1,22.8,.3,120,'1 b
  ['Pindakaas',588,25,20,50,15,'1 portie'],['Amandelen',579,21,22,50,30,'1 handje'],['Olijfolie',884,0,0,100,10,'1 eetlepel'],['Hummus',166,8,14,10,50,'portie'],['Proteïneshake (poeder)',380,75,8,5,30,'1 schep'],
  ['Pizza margherita',266,11,33,10,300,'1 pizza'],['Spaghetti bolognese',130,7,15,4.5,400,'1 bord'],['Chocolade (melk)',535,7.7,59,30,25,'1 stuk'],
  ['Cola',42,0,10.6,0,330,'1 blik'],['Bier (pils)',43,.5,3.6,0,250,'1 glas'],['Wijn (rood)',85,.1,2.6,0,150,'1 glas'],['Koffie (zwart)',2,.3,0,0,150,'1 tas']].map(([n,k,p,c,f,s,sn])=>({n,k,p,c,f,s,sn}));
+const FOODDB2=[
+['Ei (gekookt)',155,13,1.1,11,60,'1 ei'],['Eiwit (van ei)',52,11,.7,.2,33,'1 eiwit'],['Omelet (2 eieren)',154,11,.6,12,130,'1 omelet'],['Roerei',149,10,1.6,11,120,'portie'],
+['Peer',57,.4,15,.1,170,'1 peer'],['Kiwi',61,1.1,15,.5,75,'1 kiwi'],['Mandarijn',53,.8,13,.3,70,'1 stuk'],['Druiven',69,.7,18,.2,100,'trosje'],['Aardbeien',32,.7,7.7,.3,150,'bakje'],['Blauwe bessen',57,.7,14,.3,100,'portie'],['Frambozen',52,1.2,12,.7,100,'portie'],['Ananas',50,.5,13,.1,150,'portie'],['Mango',60,.8,15,.4,150,'halve'],['Watermeloen',30,.6,7.6,.2,250,'1 schijf'],['Meloen',34,.8,8,.2,200,'portie'],['Pruimen',46,.7,11,.3,60,'1 stuk'],['Perzik',39,.9,10,.3,150,'1 stuk'],['Kersen',63,1.1,16,.2,100,'portie'],['Rozijnen',299,3.1,79,.5,30,'handje'],['Gedroogde abrikozen',241,3.4,63,.5,30,'handje'],['Dadels',282,2.5,75,.4,24,'3 stuks'],['Appelmoes',68,.2,17,.1,100,'portie'],
+['Tomaat',18,.9,3.9,.2,100,'1 tomaat'],['Komkommer',15,.7,3.6,.1,100,'portie'],['Paprika',31,1,6,.3,150,'1 paprika'],['Wortel',41,.9,10,.2,100,'portie'],['Sla',15,1.4,2.9,.2,50,'portie'],['Spinazie',23,2.9,3.6,.4,200,'portie'],['Bloemkool',25,1.9,5,.3,200,'portie'],['Spruitjes',43,3.4,9,.3,200,'portie'],['Prinsessenbonen',31,1.8,7,.2,200,'portie'],['Champignons',22,3.1,3.3,.3,100,'portie'],['Courgette',17,1.2,3.1,.3,200,'portie'],['Ui',40,1.1,9.3,.1,80,'1 ui'],['Witloof',17,.9,4,.1,200,'portie'],['Prei',61,1.5,14,.3,150,'portie'],['Erwten',81,5.4,14,.4,150,'portie'],['Mais (blik)',86,3.3,19,1.2,100,'portie'],['Rode kool',31,1.4,7,.2,200,'portie'],['Asperges',20,2.2,3.9,.1,200,'portie'],['Groentesoep',30,1.2,4.5,.8,250,'1 kom'],['Tomatensoep',35,1,6,.8,250,'1 kom'],['Pompoensoep',40,1,6,1.5,250,'1 kom'],
+['Kidneybonen',127,8.7,23,.5,100,'portie'],['Kikkererwten',164,8.9,27,2.6,100,'portie'],['Linzen (gekookt)',116,9,20,.4,150,'portie'],['Witte bonen in tomatensaus',90,5,15,.5,200,'portie'],['Tofu',144,15,3,8.7,100,'portie'],['Tempeh',192,20,7.6,11,100,'portie'],['Vegaburger',220,17,9,13,90,'1 burger'],
+['Kippendij (gebakken)',209,26,0,11,130,'portie'],['Kippenbout',215,27,0,12,150,'1 bout'],['Kipgehakt',143,17,0,8,125,'portie'],['Kalkoenfilet',135,30,0,1,150,'portie'],['Biefstuk',190,29,0,8,150,'1 steak'],['Varkenshaasje',143,26,0,4,150,'portie'],['Varkenskotelet',231,27,0,14,150,'1 kotelet'],['Spek',540,37,1.4,42,30,'2 plakjes'],['Gehakt half-om-half (gebakken)',260,24,0,18,125,'portie'],['Hamburger (vlees)',254,17,0,20,100,'1 burger'],['Braadworst',300,14,1,27,100,'1 worst'],['Frikandel',260,12,8,20,70,'1 frikandel'],['Stoofvlees',170,20,6,7,250,'portie'],['Vol-au-vent',130,9,7,7,300,'portie'],['Balletjes in tomatensaus',150,10,7,9,300,'portie'],['Kipnuggets',260,15,16,15,100,'6 stuks'],['Shoarma',220,20,2,15,150,'portie'],['Döner kebab',215,15,17,10,350,'1 broodje'],
+['Kabeljauw',82,18,0,.7,150,'1 filet'],['Tilapia',96,20,0,1.7,150,'1 filet'],['Garnalen',99,24,0,.3,100,'portie'],['Grijze garnalen',95,21,0,1.3,50,'portie'],['Mosselen',86,12,3.7,2.2,400,'portie (zonder schelp)'],['Gerookte zalm',117,18,0,4.3,50,'2 plakjes'],['Makreel',205,19,0,14,100,'1 filet'],['Haring',158,18,0,9,80,'1 haring'],['Sardines in olie',208,25,0,11,90,'1 blikje'],['Vissticks',210,13,18,9,100,'4 stuks'],['Tonijnsalade',220,12,3,18,50,'portie'],
+['Kipfilet (beleg)',105,22,1,1.5,20,'1 plak'],['Kalkoenfilet (beleg)',100,21,1,1.5,20,'1 plak'],['Salami',400,23,1,34,10,'1 plakje'],['Préparé (américain)',220,16,2,16,40,'portie'],['Paté',300,13,3,26,30,'portie'],['Kipcurry (beleg)',230,9,5,19,30,'portie'],['Gekookte ham',110,19,1,3.5,25,'1 plak'],['Rauwe ham',250,28,0,15,15,'1 plak'],['Smeerkaas',230,10,5,19,20,'portie'],['Brie',334,21,0,28,30,'portie'],['Mozzarella',254,18,2,19,60,'halve bol'],['Feta',264,14,4,21,30,'portie'],['Geraspte kaas',380,27,0,30,30,'handje'],['Parmezaan',392,36,0,26,10,'1 eetlepel'],['Cottage cheese',98,11,3.4,4.3,150,'portie'],['Platte kaas (mager)',48,8,4,.2,150,'portie'],['Skyr',63,11,4,.2,150,'portie'],['Volle yoghurt',61,3.5,4.7,3.3,150,'portie'],['Magere yoghurt',36,4.3,4.2,.1,150,'portie'],['Fruityoghurt',90,3.5,14,2,125,'1 potje'],['Pudding',110,3,18,3,150,'1 potje'],['Volle melk',63,3.3,4.7,3.5,250,'1 glas'],['Magere melk',35,3.5,4.9,.1,250,'1 glas'],['Chocolademelk',75,3.3,10,2,250,'1 glas'],['Sojamelk',39,3.3,2.5,1.8,250,'1 glas'],['Havermelk',46,1,6.7,1.5,250,'1 glas'],['Amandelmelk',13,.4,0,1.1,250,'1 glas'],['Boter',740,.7,.6,82,10,'voor 1 snee'],['Margarine/halvarine',360,0,0,40,10,'voor 1 snee'],['Room (kookroom)',195,2.5,3.5,19,50,'scheutje'],['Slagroom',340,2,3,35,30,'portie'],['Mayonaise',680,1,1.5,75,15,'1 eetlepel'],['Ketchup',110,1.2,25,.1,15,'1 eetlepel'],['Andalousesaus',450,1,10,45,20,'portie'],['Pesto',450,5,6,45,15,'1 eetlepel'],['Pastasaus (tomaat)',50,1.5,8,1.2,125,'portie'],['Bolognesesaus',95,6,5,5.5,150,'portie'],['Currysaus',110,1,12,6,50,'portie'],['Vinaigrette',350,0,8,35,15,'1 eetlepel'],
+['Choco (hazelnootpasta)',540,6,57,31,15,'voor 1 snee'],['Speculoospasta',580,3,57,38,15,'voor 1 snee'],['Confituur',245,.4,60,.1,15,'voor 1 snee'],['Honing',304,.3,82,0,10,'1 theelepel'],['Hagelslag',480,5,70,20,15,'voor 1 snee'],['Siroop (Luikse)',260,1,63,0,15,'voor 1 snee'],['Suiker',400,0,100,0,5,'1 klontje'],
+['Bruin brood',250,9,43,3.5,35,'1 snee'],['Meergranenbrood',260,10,40,5,35,'1 snee'],['Stokbrood',270,9,55,1.5,60,'stuk van 10 cm'],['Pistolet',285,9,56,2,50,'1 pistolet'],['Croissant',406,8,45,21,45,'1 croissant'],['Chocoladebroodje',420,7,47,22,70,'1 stuk'],['Sandwich (zacht broodje)',300,9,52,6,40,'1 sandwich'],['Wrap (tortilla)',300,8,50,7,60,'1 wrap'],['Pita',275,9,56,1.2,60,'1 pita'],['Beschuit',410,10,75,6,10,'1 beschuit'],['Knäckebröd',350,10,70,2,12,'1 cracker'],['Crackers',430,9,70,12,8,'1 cracker'],['Muesli',370,10,60,8,50,'portie'],['Granola',450,9,64,17,50,'portie'],['Cruesli',440,8,65,15,50,'portie'],['Pannenkoek',230,6,30,9,80,'1 pannenkoek'],['Wafel (Brusselse)',290,6,35,14,60,'1 wafel'],['Luikse wafel',440,6,55,22,90,'1 wafel'],
+['Volkorenpasta (gekookt)',150,6,27,1.5,200,'portie'],['Zilvervliesrijst (gekookt)',123,2.7,26,1,180,'portie'],['Basmatirijst (gekookt)',121,3.5,25,.4,180,'portie'],['Noedels (gekookt)',138,4.5,25,2,200,'portie'],['Couscous (gekookt)',112,3.8,23,.2,180,'portie'],['Quinoa (gekookt)',120,4.4,21,1.9,180,'portie'],['Bulgur (gekookt)',83,3.1,19,.2,180,'portie'],['Gnocchi',150,3.5,33,.3,200,'portie'],['Lasagne',150,8,13,7,350,'portie'],['Puree',90,2,14,3,200,'portie'],['Gebakken aardappelen',150,2.5,20,7,200,'portie'],['Kroketten',190,3,22,10,100,'4 stuks'],['Rijstpap',115,3,19,3,200,'kom'],['Rauwe havermout (vlokken)',372,13.5,58.7,7,40,'portie'],
+['Walnoten',654,15,14,65,30,'handje'],['Cashewnoten',553,18,30,44,30,'handje'],['Hazelnoten',628,15,17,61,30,'handje'],['Pinda\'s (gezouten)',600,26,12,50,30,'handje'],['Gemengde noten',600,18,18,52,30,'handje'],['Chiazaad',486,17,42,31,15,'1 eetlepel'],['Lijnzaad',534,18,29,42,10,'1 eetlepel'],['Zonnebloempitten',584,21,20,51,15,'1 eetlepel'],
+['Proteïnereep',360,30,35,10,60,'1 reep'],['Proteïnepudding',75,10,6,1.5,200,'1 potje'],['Proteïne yoghurtdrink',60,8,5,.5,330,'1 fles'],['Granenreep',420,6,65,15,25,'1 reep'],['Rijstwafel met chocolade',490,7,63,23,17,'1 wafel'],
+['Chips (naturel)',536,6,52,34,30,'handje'],['Popcorn (zout)',480,9,57,24,25,'portie'],['Nootjesmix (borrel)',520,16,40,33,30,'handje'],['Snoep (winegums)',330,6,77,0,30,'handje'],['Snoepreep (chocolade)',490,6,60,24,50,'1 reep'],['Pure chocolade',550,7,32,42,20,'2 blokjes'],['Witte chocolade',540,6,59,31,20,'2 blokjes'],['Praline',520,6,50,32,12,'1 praline'],['Speculoos (koekje)',484,5,72,19,8,'1 koekje'],['Koekje (droog)',450,6,72,15,10,'1 koekje'],['Chocoladekoek',500,6,63,25,15,'1 koek'],['Cake',400,6,50,20,50,'1 plak'],['Muffin',380,5,50,18,80,'1 muffin'],['Donut',420,5,50,22,60,'1 donut'],['Taart (fruit)',260,3,38,11,100,'1 stuk'],['Tiramisu',290,5,30,17,100,'portie'],['IJs (vanille)',200,3.5,24,10,100,'2 bolletjes'],['Waterijsje',80,0,20,0,60,'1 ijsje'],['Chocomousse',230,5,25,12,100,'potje'],
+['Pizza (salami)',280,12,30,12,350,'1 pizza'],['Pizza (diepvries)',250,10,30,10,350,'1 pizza'],['Hamburger (fastfood)',250,13,28,10,200,'1 burger'],['Cheeseburger',265,14,28,11,120,'1 burger'],['Grote frietjes',312,3.4,41,15,180,'grote portie'],['Frietsaus/mayo (portie)',650,1,6,70,30,'1 potje'],['Kip curry met rijst',140,9,17,4,400,'1 bord'],['Wok met kip en groenten',110,9,8,5,400,'1 bord'],['Nasi goreng',160,6,22,5,400,'1 bord'],['Sushi',150,6,28,1.5,200,'8 stukjes'],['Caesarsalade',140,8,6,10,300,'portie'],['Broodje kaas-hamsla (smos)',230,11,25,9,250,'1 broodje'],['Broodje gezond',190,9,24,6,250,'1 broodje'],['Croque monsieur',280,15,25,13,150,'1 croque'],['Spaghetti carbonara',200,8,22,9,400,'1 bord'],['Chili con carne',115,8,10,4.5,350,'1 bord'],['Stoemp',100,2.5,12,4.5,300,'portie'],['Witloof met ham en kaas',120,8,4,8,350,'portie'],['Quiche',260,9,18,17,150,'1 stuk'],
+['Sinaasappelsap',45,.7,10,.2,200,'1 glas'],['Appelsap',46,.1,11,.1,200,'1 glas'],['Smoothie',55,.7,12,.3,250,'1 fles'],['Cola zero',0.3,0,0,0,330,'1 blik'],['Frisdrank (limonade)',40,0,10,0,330,'1 blik'],['Ice tea',28,0,7,0,330,'1 blik'],['Energiedrank',45,0,11,0,250,'1 blik'],['Sportdrank',26,0,6.5,0,500,'1 fles'],['Thee (zonder suiker)',1,0,.2,0,250,'1 tas'],['Cappuccino',40,2,3.5,2,150,'1 tas'],['Latte macchiato',45,2.5,4,2,250,'1 glas'],['Warme chocolademelk',85,3.5,11,3,250,'1 tas'],['Bier (zwaar, trappist)',75,.6,5,0,330,'1 flesje'],['Witbier',45,.5,4.5,0,250,'1 glas'],['Alcoholvrij bier',23,.3,5,0,250,'1 glas'],['Wijn (wit)',82,.1,2.6,0,150,'1 glas'],['Cava/prosecco',75,.2,1.5,0,125,'1 glas'],['Sterke drank',230,0,0,0,35,'1 glaasje'],['Cocktail (zoet)',180,0,20,0,200,'1 glas'],
+['Kokosolie',892,0,0,99,10,'1 eetlepel'],['Zonnebloemolie',884,0,0,100,10,'1 eetlepel']
+].map(([n,k,p,c,f,s,sn])=>({n,k,p,c,f,s,sn}));
+FOODDB.push(...FOODDB2.filter(x=>!FOODDB.some(y=>y.n===x.n)));
 const MEALS=[['ontbijt','Ontbijt'],['lunch','Lunch'],['diner','Avondeten'],['snack','Tussendoor']];
-let fDay=null,fMeal='ontbijt',fSel=null,fOnline=[],fQ='',fT=null,QR=null;
+let fDay=null,fMeal='ontbijt',fSel=null,fOnline=[],fQ='',fT=null,QR=null,fMode='day',RCP=null;
 const fItems=d=>S.food[d]||(S.food[d]=[]);
 const fTot=d=>(S.food[d]||[]).reduce((a,x)=>{const m=x.g/100;a.k+=x.k*m;a.p+=x.p*m;a.c+=x.c*m;a.f+=x.f*m;return a},{k:0,p:0,c:0,f:0});
 const kcalMin=k=>Math.round(k*(energy().w||75)/75);
@@ -1511,33 +1542,79 @@ function renderFood(){const el=$('#v-voeding');if(!el)return;if(!fDay)fDay=today
    :`<section class="card"><h3>Stel je doel in</h3><p class="sub">Vul je gegevens en je doel in, dan weet de app hoeveel calorieën je per dag mag eten.</p><a class="btn pri full" href="#meer">Naar Meer → Je doel</a></section>${waterHTML(fDay)}`}
    ${MEALS.map(([k,l])=>{const it=fItems(fDay).map((x,i)=>({...x,i})).filter(x=>x.m===k),kc=it.reduce((a,x)=>a+x.k*x.g/100,0),yd=(S.food[addDays(fDay,-1)]||[]).filter(x=>x.m===k),ykc=yd.reduce((a,x)=>a+x.k*x.g/100,0);
     return `<section class="card meal"><div class="mealh"><h3>${l}</h3><b class="num">${fmtN(Math.round(kc))} kcal</b></div>
-     ${it.map(x=>`<div class="fi"><div><b>${esc(x.n)}</b><small>${fmtN(Math.round(x.g))} g · ${Math.round(x.p*x.g/100)} g eiwit</small></div><span>${fmtN(Math.round(x.k*x.g/100))}</span><button class="fx" data-act="fdel" data-i="${x.i}" aria-label="${esc(x.n)} verwijderen">✕</button></div>`).join('')}
+     ${it.map(x=>`<div class="fi"><div><b>${esc(x.n)}</b><small>${fmtN(Math.round(x.g))} g · ${Math.round(x.p*x.g/100)} g eiwit</small></div><span>${fmtN(Math.round(x.k*x.g/100))}</span>${heartB(x,'day',x.i)}<button class="fx" data-act="fdel" data-i="${x.i}" aria-label="${esc(x.n)} verwijderen">✕</button></div>`).join('')}
      ${!it.length&&yd.length?`<button class="btn small full fcopy" data-act="fcopy" data-m="${k}">Zelfde als gisteren <small>${yd.length} ${yd.length===1?'item':'items'} · ${fmtN(Math.round(ykc))} kcal</small></button>`:''}
-     <div class="${it.length>=2?'fbtns':''}" style="margin-top:8px"><button class="btn small ghost full" data-act="fadd" data-m="${k}">+ Toevoegen</button>${it.length>=2?`<button class="btn small ghost full" data-act="fsave" data-m="${k}">Bewaar als maaltijd</button>`:''}</div></section>`}).join('')}`}
-function fList(arr,src){return arr.map((x,i)=>`<button class="opt fopt" data-act="fpick" data-src="${src}" data-i="${i}"><b>${esc(x.n)}</b><small>${Math.round(x.k)} kcal · ${String(Math.round(x.p*10)/10).replace('.',',')} g eiwit per 100 g${x.s?' · '+esc(x.sn||'portie')+' '+Math.round(x.s)+' g':''}</small></button>`).join('')}
-function fCands(){const q=fQ.trim().toLowerCase();if(!q)return{rec:S.foods.slice(0,12),loc:[],on:[]};const m=x=>x.n.toLowerCase().includes(q);return{rec:S.foods.filter(m),loc:FOODDB.filter(m),on:fOnline}}
-function fSheet(){const c=fCands();window._fc=c;
-  const ml=!fQ.trim()?S.meals:S.meals.filter(x=>x.n.toLowerCase().includes(fQ.trim().toLowerCase()));
-  const body=`${ml.length?`<p class="lbl">Mijn maaltijden</p>${ml.map(x=>{const kc=x.items.reduce((a,y)=>a+y.k*y.g/100,0);return `<div class="fmr"><button class="opt fopt" data-act="fmeal" data-id="${esc(x.id)}"><b>${esc(x.n)}</b><small>${x.items.length} items · ${fmtN(Math.round(kc))} kcal · ${esc(x.items.map(y=>y.n).join(', '))}</small></button><button class="fx" data-act="fmealdel" data-id="${esc(x.id)}" aria-label="${esc(x.n)} verwijderen">✕</button></div>`}).join('')}`:''}${c.rec.length?`<p class="lbl">${fQ?'Eerder gegeten':'Recent'}</p>${fList(c.rec,'rec')}`:''}${c.loc.length?`<p class="lbl">Basisvoeding</p>${fList(c.loc,'loc')}`:''}${fQ.trim().length>=2?`<p class="lbl">Open Food Facts</p>${c.on.length?fList(c.on,'on'):'<p class="note" id="fonst">Zoeken…</p>'}`:''}${!fQ&&!c.rec.length?'<p class="note">Typ wat je gegeten hebt, scan een barcode of geef het zelf in.</p>':''}`;
+     <div class="${it.length>=2?'fbtns':''}" style="margin-top:8px"><button class="btn small ghost full" data-act="fadd" data-m="${k}">+ Toevoegen</button>${it.length>=2?`<button class="btn small ghost full" data-act="fsave" data-m="${k}">Bewaar als recept</button>`:''}</div></section>`}).join('')}${rcHTML()}`}
+const nrm=v=>String(v||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const fMatch=q=>{const w=nrm(q).split(/\s+/).filter(Boolean);return x=>{const n=nrm(x.n);return w.every(t=>n.includes(t))}};
+const isFav=x=>!!x&&S.favs.some(y=>y.n===x.n);
+const HEART='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20s-7.5-4.6-7.5-10.2A4.2 4.2 0 0 1 12 7.3a4.2 4.2 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20z"/></svg>';
+const heartB=(x,src,i)=>`<button class="fav${isFav(x)?' on':''}" data-act="ffav" data-src="${src}" data-i="${i}" aria-pressed="${isFav(x)}" aria-label="${isFav(x)?'Uit favorieten halen':'Bij favorieten zetten'}">${HEART}</button>`;
+const fInfo=x=>`${Math.round(x.k)} kcal · ${String(Math.round(x.p*10)/10).replace('.',',')} g eiwit per 100 g${x.s?' · '+esc(x.sn||'portie')+' '+Math.round(x.s)+' g':''}`;
+function fList(arr,src){return arr.map((x,i)=>`<div class="fmr"><button class="opt fopt" data-act="fpick" data-src="${src}" data-i="${i}"><b>${esc(x.n)}</b><small>${fInfo(x)}</small></button>${heartB(x,src,i)}</div>`).join('')}
+/* recept → voedingsobject per 100 g, portie = totaal / porties */
+const rcTot=r=>r.items.reduce((a,x)=>{const m=(+x.g||0)/100;a.g+=+x.g||0;a.k+=x.k*m;a.p+=x.p*m;a.c+=x.c*m;a.f+=x.f*m;return a},{g:0,k:0,p:0,c:0,f:0});
+function rcFood(r){const t=rcTot(r),g=t.g||1,f=100/g;return{n:r.n,k:t.k*f,p:t.p*f,c:t.c*f,f:t.f*f,s:g/(r.por||1),sn:'portie',rc:r.id}}
+function rcList(arr){return arr.map(r=>{const t=rcTot(r),pp=r.por||1;return `<div class="fmr"><button class="opt fopt" data-act="rcpick" data-id="${esc(r.id)}"><b>${esc(r.n)}</b><small>${fmtN(Math.round(t.k/pp))} kcal per portie · ${r.items.length} ingrediënt${r.items.length===1?'':'en'}</small></button><button class="fx" data-act="rcedit" data-id="${esc(r.id)}" aria-label="${esc(r.n)} aanpassen"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button></div>`}).join('')}
+function fCands(){const q=fQ.trim(),rc=fMode==='day';if(!q)return{fav:S.favs,rcp:rc?S.recipes:[],rec:S.foods.filter(x=>!isFav(x)).slice(0,12),my:[],loc:[],on:[]};const m=fMatch(q),seen=new Set(S.favs.map(x=>x.n));
+  const uniq=arr=>arr.filter(x=>m(x)&&!seen.has(x.n)&&seen.add(x.n));
+  return{fav:S.favs.filter(m),rcp:rc?S.recipes.filter(m):[],rec:uniq(S.foods),my:uniq(S.myFoods),loc:uniq(FOODDB).slice(0,30),on:fOnline.filter(x=>!seen.has(x.n))}}
+function fSheet(){const c=fCands();window._fc=c;const q=fQ.trim();
+  const body=`${c.fav.length?`<p class="lbl">Favorieten</p>${fList(c.fav,'fav')}`:''}${c.rcp.length?`<p class="lbl">Mijn recepten</p>${rcList(c.rcp)}`:''}${c.rec.length?`<p class="lbl">${q?'Eerder gegeten':'Recent'}</p>${fList(c.rec,'rec')}`:''}${c.my.length?`<p class="lbl">Mijn producten</p>${fList(c.my,'my')}`:''}${c.loc.length?`<p class="lbl">Basisvoeding</p>${fList(c.loc,'loc')}`:''}${q.length>=2?`<p class="lbl">Producten uit de winkel</p>${c.on.length?fList(c.on,'on'):'<p class="note" id="fonst">Zoeken…</p>'}`:''}${!q&&!c.rec.length&&!c.fav.length?'<p class="note">Typ wat je gegeten hebt, scan een barcode of geef het zelf in. Tik op het hartje om iets bij je favorieten te zetten.</p>':''}`;
   if($('#fres')){$('#fres').innerHTML=body;return}
-  openSheet(`<h3>${MEALS.find(m=>m[0]===fMeal)[1]}: toevoegen</h3><input class="srch" id="fq" type="search" placeholder="Zoek bv. banaan, kipfilet, yoghurt…" value="${esc(fQ)}" autocomplete="off" enterkeyhint="search">
+  const ttl=fMode==='rc'?'Ingrediënt toevoegen':MEALS.find(m=>m[0]===fMeal)[1]+': toevoegen';
+  openSheet(`${fMode==='rc'?'<button class="back" data-act="rcback"><b>‹</b> Recept</button>':''}<h3>${ttl}</h3><input class="srch" id="fq" type="search" placeholder="Zoek bv. banaan, kipfilet, Danone…" value="${esc(fQ)}" autocomplete="off" enterkeyhint="search">
    <div class="fbtns"><button class="btn small" data-act="fscan">Scan barcode</button><button class="btn small" data-act="fman">Zelf ingeven</button></div>
    <div id="fres">${body}</div>`)}
+/* online: Open Food Facts (miljoenen producten uit alle winkels), Belgische en Nederlandse producten eerst */
+const SAL='https://search.openfoodfacts.org/search?langs=nl,fr,en&fields=code,product_name,product_name_nl,product_name_fr,brands,nutriments,serving_quantity&page_size=';
+async function offFind(q){const get=u=>fetch(u).then(r=>r.ok?r.json():null).catch(()=>null),e=encodeURIComponent;
+  const [a,b]=await Promise.all([get(SAL+'24&q='+e(q+' (countries:"en:belgium" OR countries:"en:netherlands")')),get(SAL+'16&q='+e(q))]);
+  let hits=[...((a&&a.hits)||[]),...((b&&b.hits)||[])];
+  if(!hits.length){const c=await get('https://world.openfoodfacts.org/cgi/search.pl?search_terms='+e(q)+'&search_simple=1&action=process&json=1&page_size=20&fields=code,product_name,product_name_nl,brands,nutriments,serving_quantity');hits=(c&&c.products)||[]}
+  const seen=new Set();return hits.map(offMap).filter(x=>{if(!x)return false;const k=x.code||x.n;if(seen.has(k))return false;seen.add(k);return true}).slice(0,30)}
 function fSearch(q){fQ=q;fOnline=[];fSheet();clearTimeout(fT);if(q.trim().length<2)return;
-  fT=setTimeout(async()=>{try{const r=await fetch('https://world.openfoodfacts.org/cgi/search.pl?search_terms='+encodeURIComponent(q.trim())+'&search_simple=1&action=process&json=1&page_size=15&fields=code,product_name,product_name_nl,brands,nutriments,serving_quantity');const j=await r.json();
-    if(fQ!==q||!$('#fres'))return;fOnline=(j.products||[]).map(offMap).filter(Boolean);if(!fOnline.length){const e=$('#fonst');if(e)e.textContent='Niets gevonden in Open Food Facts.';return}if($('#fres'))fSheet()}catch(e){const el=$('#fonst');if(el)el.textContent='Online zoeken lukt niet (geen internet?).'}},600)}
-function offMap(p){const n=p.nutriments||{},k=n['energy-kcal_100g']!=null?n['energy-kcal_100g']:(n.energy_100g?n.energy_100g/4.184:null);const nm=p.product_name_nl||p.product_name;if(!nm||k==null)return null;
-  return{n:nm+(p.brands?' · '+String(p.brands).split(',')[0]:''),k:+k,p:+(n.proteins_100g||0),c:+(n.carbohydrates_100g||0),f:+(n.fat_100g||0),s:+p.serving_quantity||0,sn:'portie',code:p.code}}
-function fAmt(x){fSel=x;const g=x.s||100,ml=MEALS.find(m=>m[0]===fMeal)[1].toLowerCase();openSheet(`<button class="back" data-act="fback"><b>‹</b> Zoeken</button><h3>${esc(x.n)}</h3><p class="sub">${Math.round(x.k)} kcal per 100 g</p>
+  fT=setTimeout(async()=>{const r=await offFind(q.trim());if(fQ!==q||!$('#fres'))return;fOnline=r;
+    if(!r.length){const e=$('#fonst');if(e)e.textContent=navigator.onLine?'Niets gevonden. Scan de barcode of geef het zelf in.':'Online zoeken lukt niet (geen internet?).';return}fSheet()},450)}
+function offMap(p){const n=p.nutriments||{},kj=n['energy-kj_100g']!=null?n['energy-kj_100g']:n.energy_100g,k=n['energy-kcal_100g']!=null?n['energy-kcal_100g']:(kj!=null?kj/4.184:null);
+  const nm=String(p.product_name_nl||p.product_name||p.product_name_fr||'').trim();if(!nm||k==null||isNaN(+k))return null;
+  let br=Array.isArray(p.brands)?p.brands[0]:String(p.brands||'').split(',')[0];br=String(br||'').replace(/^[a-z]{2}:/,'').replace(/-/g,' ').trim();if(br)br=br[0].toUpperCase()+br.slice(1);
+  return{n:nm+(br&&!nrm(nm).includes(nrm(br))?' · '+br:''),k:+k,p:+(n.proteins_100g||0),c:+(n.carbohydrates_100g||0),f:+(n.fat_100g||0),s:+p.serving_quantity||0,sn:'portie',code:p.code?String(p.code):''}}
+function fAmt(x){fSel=x;const g=x.s||100,ml=MEALS.find(m=>m[0]===fMeal)[1].toLowerCase(),r=x.rc&&S.recipes.find(y=>y.id===x.rc);openSheet(`<button class="back" data-act="fback"><b>‹</b> Zoeken</button><div class="famh"><h3>${esc(x.n)}</h3>${x.rc?'':heartB(x,'sel',0)}</div><p class="sub">${Math.round(x.k)} kcal per 100 g${r?' · '+fmtN(Math.round(x.k*x.s/100))+' kcal per portie':''}</p>${r&&r.notes?`<p class="rcnote">${esc(r.notes)}</p>`:''}
    <div class="famt"><button class="pm" data-act="fgs" data-d="-1" aria-label="Minder">−</button><div><input id="fg" inputmode="decimal" value="${Math.round(g)}" aria-label="Hoeveelheid in gram"><span>gram</span></div><button class="pm" data-act="fgs" data-d="1" aria-label="Meer">+</button></div>
    <div class="rep" style="justify-content:center;margin:10px 0 12px">${x.s?`<button class="chip sm" data-act="fgq" data-v="${x.s}">${esc(x.sn||'portie')} (${Math.round(x.s)} g)</button><button class="chip sm" data-act="fgq" data-v="${x.s*2}">2 × ${esc(x.sn||'portie')}</button>`:''}<button class="chip sm" data-act="fgq" data-v="100">100 g</button><button class="chip sm" data-act="fgq" data-v="50">50 g</button></div>
-   <div class="macs" id="fmac"></div><button class="btn pri big full" data-act="fok" style="margin-top:14px">Toevoegen aan ${ml}</button>`);fAmtUpd()}
+   <div class="macs" id="fmac"></div><button class="btn pri big full" data-act="fok" style="margin-top:14px">${fMode==='rc'?'Toevoegen aan recept':'Toevoegen aan '+ml}</button>`);fAmtUpd()}
 function fAmtUpd(){const i=$('#fg'),g=i?num(i.value)||0:0,x=fSel,m=g/100,el=$('#fmac');if(el&&x)el.innerHTML=`<div><b>${fmtN(Math.round(x.k*m))}</b><span>kcal</span></div><div><b>${Math.round(x.p*m)} g</b><span>eiwit</span></div><div><b>${Math.round(x.c*m)} g</b><span>koolh.</span></div><div><b>${Math.round(x.f*m)} g</b><span>vet</span></div>`}
+const fPlain=x=>({n:x.n,k:x.k,p:x.p,c:x.c,f:x.f,s:x.s||0,sn:x.sn||'',code:x.code||''});
 function fAdd(){clearTimeout(fT);const i=$('#fg'),g=i?num(i.value):0,x=fSel;if(!g||!x){toast('Vul een hoeveelheid in');return}
+  if(!x.rc)S.foods=[fPlain(x)].concat(S.foods.filter(y=>y.n!==x.n)).slice(0,60);
+  if(fMode==='rc'&&RCP){RCP.items.push({n:x.n,g,k:x.k,p:x.p,c:x.c,f:x.f});cache();rcDraw();toast(x.n+' toegevoegd aan recept');return}
   fItems(fDay).push({id:uid(),m:fMeal,n:x.n,g,k:x.k,p:x.p,c:x.c,f:x.f});
-  S.foods=[{n:x.n,k:x.k,p:x.p,c:x.c,f:x.f,s:x.s||0,sn:x.sn||'',code:x.code||''}].concat(S.foods.filter(y=>y.n!==x.n)).slice(0,60);
   cache();closeSheet();renderFood();toast(x.n+' toegevoegd')}
-function fMan(){openSheet(`<button class="back" data-act="fback"><b>‹</b> Zoeken</button><h3>Zelf ingeven</h3><p class="sub">De waarden per 100 g staan op de verpakking.</p>
+/* favoriet aan/uit: bron = lijst in het zoekmenu, gekozen product of item van de dag */
+function fFavGet(src,i){if(src==='sel')return fSel;if(src==='day'){const x=fItems(fDay)[i];if(!x)return null;return S.foods.find(y=>y.n===x.n)||S.favs.find(y=>y.n===x.n)||x}const c=window._fc||{};return(c[src]||[])[i]}
+function fFav(src,i,btn){const x=fFavGet(src,+i);if(!x)return;const on=isFav(x);
+  S.favs=on?S.favs.filter(y=>y.n!==x.n):[fPlain(x)].concat(S.favs);cache();toast(on?'Uit favorieten':'Bij favorieten');
+  if(src==='sel'){btn.classList.toggle('on',!on);btn.setAttribute('aria-pressed',!on)}else if(src==='day')renderFood();else if($('#fres'))fSheet()}
+/* ---------- recepten: ingrediënten, één naam, porties, notities ---------- */
+function rcOpen(id){const r=id&&S.recipes.find(x=>x.id===id);RCP=r?JSON.parse(JSON.stringify(r)):{id:null,n:'',notes:'',por:1,items:[]};if(!RCP.por)RCP.por=1;rcDraw()}
+function rcDraw(){fMode='day';const R0=RCP;
+  openSheet(`<h3>${R0.id?'Recept':'Nieuw recept'}</h3><p class="sub">Iets dat je vaak maakt: voeg de ingrediënten toe en geef het één naam. Daarna voeg je het in één tik toe aan je dag.</p>
+   <label class="lbl" for="rcn">Naam</label><input class="srch" id="rcn" data-rc="n" value="${esc(R0.n)}" placeholder="bv. Pasta kip pesto" maxlength="40" autocomplete="off">
+   <p class="lbl">Ingrediënten</p>${R0.items.length?R0.items.map((x,i)=>`<div class="rci"><div><b>${esc(x.n)}</b><small id="rck${i}">${fmtN(Math.round(x.k*(+x.g||0)/100))} kcal</small></div><label class="rcg"><input inputmode="decimal" data-rc="g" data-i="${i}" value="${String(Math.round((+x.g||0)*10)/10).replace('.',',')}" aria-label="Gram ${esc(x.n)}"><span>g</span></label><button class="fx" data-act="rcdel" data-i="${i}" aria-label="${esc(x.n)} verwijderen">✕</button></div>`).join(''):'<p class="note">Nog geen ingrediënten.</p>'}
+   <button class="btn small ghost full" data-act="rcadd" style="margin-top:8px">+ Ingrediënt</button>
+   <div class="rcpor"><span><b>Porties</b><small id="rcpp"></small></span><div class="rcst"><button class="pm" data-act="rcpor" data-d="-1" aria-label="Minder porties">−</button><b id="rcpn">${R0.por}</b><button class="pm" data-act="rcpor" data-d="1" aria-label="Meer porties">+</button></div></div>
+   <div class="macs" id="rcmac"></div>
+   <label class="lbl" for="rcnotes" style="margin-top:14px">Notities</label><textarea id="rcnotes" class="ntxt" data-rc="notes" rows="4" maxlength="1000" placeholder="bv. Kip in blokjes bakken, pasta 10 min koken, pesto erdoor.">${esc(R0.notes||'')}</textarea>
+   <button class="btn pri big full" data-act="rcsave">Recept bewaren</button>${R0.id?`<button class="btn ghost full" data-act="rcrm" style="margin-top:8px">Recept verwijderen</button>`:''}`);rcUpd()}
+function rcUpd(){if(!RCP)return;const t=rcTot(RCP),pp=RCP.por||1,e=$('#rcpp'),m=$('#rcmac'),n=$('#rcpn');if(n)n.textContent=pp;
+  if(e)e.textContent=t.g?`${fmtN(Math.round(t.k/pp))} kcal per portie · ${fmtN(Math.round(t.g/pp))} g`:'per portie';
+  if(m)m.innerHTML=`<div><b>${fmtN(Math.round(t.k/pp))}</b><span>kcal</span></div><div><b>${Math.round(t.p/pp)} g</b><span>eiwit</span></div><div><b>${Math.round(t.c/pp)} g</b><span>koolh.</span></div><div><b>${Math.round(t.f/pp)} g</b><span>vet</span></div>`}
+function rcSave(){const n=(RCP.n||'').trim();if(!n){toast('Geef je recept een naam');return}if(!RCP.items.length){toast('Voeg minstens één ingrediënt toe');return}
+  RCP.n=n;RCP.items=RCP.items.filter(x=>+x.g>0);if(RCP.id){const i=S.recipes.findIndex(x=>x.id===RCP.id);if(i>=0)S.recipes[i]=RCP;else S.recipes.unshift(RCP)}else{RCP.id=uid();S.recipes.unshift(RCP)}
+  cache();closeSheet();if(R.v==='voeding')renderFood();toast('"'+n+'" bewaard');RCP=null}
+function rcHTML(){return `<section class="card meal"><div class="mealh"><h3>Mijn recepten</h3></div>${S.recipes.length?S.recipes.map(r=>{const t=rcTot(r),pp=r.por||1;return `<button class="rcrow" data-act="rcedit" data-id="${esc(r.id)}"><div><b>${esc(r.n)}</b><small>${fmtN(Math.round(t.k/pp))} kcal per portie · ${r.items.length} ingrediënt${r.items.length===1?'':'en'}${r.notes?' · met notities':''}</small></div><span class="chev">›</span></button>`}).join(''):'<p class="note" style="margin:4px 0 8px">Maak je vaak hetzelfde? Bewaar het als recept en voeg het daarna in één tik toe.</p>'}<button class="btn small ghost full" data-act="rcnew" style="margin-top:8px">+ Nieuw recept</button></section>`}
+function fMan(code){openSheet(`<button class="back" data-act="fback"><b>‹</b> Zoeken</button><h3>Zelf ingeven</h3><p class="sub">De waarden per 100 g staan op de verpakking.${code?' De app onthoudt dit product, dus de volgende keer herkent hij barcode '+esc(code)+'.':''}</p><input type="hidden" id="fbc" value="${esc(code||'')}">
    <div class="fgrid">${[['fn','Naam',1],['fk','kcal per 100 g'],['fp','Eiwit (g) per 100 g'],['fc','Koolhydraten (g) per 100 g'],['ff','Vet (g) per 100 g'],['fs','Portie in gram']].map(([id,l,txt])=>`<label class="ffld${txt?' full':''}"><span>${l}</span><input id="${id}" ${txt?'autocomplete="off"':'inputmode="decimal"'} value="${id==='fn'?esc(fQ):''}"></label>`).join('')}</div>
    <button class="btn pri big full" data-act="fmanok" style="margin-top:14px">Verder</button>`)}
 async function fScan(){openSheet(`<button class="back" data-act="fback"><b>‹</b> Zoeken</button><h3>Scan een barcode</h3><p class="sub">Richt je camera op de streepjescode van de verpakking.</p><div id="qr" class="qr"></div><p class="note" id="qrst">Camera starten…</p>
@@ -1547,9 +1624,13 @@ async function fScan(){openSheet(`<button class="back" data-act="fback"><b>‹</
     await QR.start({facingMode:'environment'},{fps:10,qrbox:{width:250,height:130}},code=>{scanStop();fCode(code)},()=>{});const st=$('#qrst');if(st)st.textContent='Zoeken naar een barcode…'}
   catch(e){const st=$('#qrst');if(st)st.textContent='De camera kon niet starten. Geef toestemming voor de camera of typ de barcode hieronder.'}}
 function scanStop(){if(QR){const q=QR;QR=null;try{q.stop().then(()=>q.clear()).catch(()=>{})}catch(e){}}}
-async function fCode(code){code=String(code||'').replace(/\D/g,'');if(!code){toast('Geen geldige barcode');return}toast('Product zoeken…');
-  try{const r=await fetch('https://world.openfoodfacts.org/api/v2/product/'+code+'.json?fields=code,product_name,product_name_nl,brands,nutriments,serving_quantity'),j=await r.json(),x=j&&j.product?offMap(j.product):null;
-    if(!x){toast('Product niet gevonden. Geef het zelf in.');fMan();return}fAmt(x)}catch(e){toast('Zoeken lukt niet (geen internet?)')}}
+async function fCode(code){code=String(code||'').replace(/\D/g,'');if(!code){toast('Geen geldige barcode');return}
+  const alt=[code];if(code.length===12)alt.push('0'+code);if(code.length===13&&code[0]==='0')alt.push(code.slice(1));
+  const mine=[...S.myFoods,...S.favs,...S.foods].find(x=>x.code&&alt.includes(String(x.code)));if(mine){fAmt(mine);return}
+  toast('Product zoeken…');let x=null,ok=false;
+  for(const c of alt){try{const r=await fetch('https://world.openfoodfacts.org/api/v2/product/'+c+'.json?fields=code,product_name,product_name_nl,product_name_fr,brands,nutriments,serving_quantity'),j=await r.json();ok=true;x=j&&j.product?offMap(j.product):null;if(x)break}catch(e){}}
+  if(x){fAmt(x);return}if(!ok){toast('Zoeken lukt niet (geen internet?)');return}
+  toast('Nog niet in de database. Geef het één keer zelf in.');fMan(code)}
 
 /* ---------- welkom: vragenlijst bij de eerste keer openen ---------- */
 const ONB=[{t:'welkom'},
@@ -2053,7 +2134,7 @@ async function exportData(){const name='my-gym-backup-'+today()+'.json';
   a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);done();toast('Back-up gedownload')}
 function applyData(d,act){
       const old=S.workouts.map(w=>w.id);
-      S={profile:d.profile&&typeof d.profile==='object'?d.profile:{weights:[]},workouts:d.workouts,templates:Array.isArray(d.templates)?d.templates:[],active:null,cfg:{...DEF,...(d.cfg||{})},custom:Array.isArray(d.custom)?d.custom:[],food:d.food&&typeof d.food==='object'?d.food:{},foods:Array.isArray(d.foods)?d.foods:[],meals:Array.isArray(d.meals)?d.meals:[],water:d.water&&typeof d.water==='object'?d.water:{}};
+      S={profile:d.profile&&typeof d.profile==='object'?d.profile:{weights:[]},workouts:d.workouts,templates:Array.isArray(d.templates)?d.templates:[],active:null,cfg:{...DEF,...(d.cfg||{})},custom:Array.isArray(d.custom)?d.custom:[],food:d.food&&typeof d.food==='object'?d.food:{},foods:Array.isArray(d.foods)?d.foods:[],meals:Array.isArray(d.meals)?d.meals:[],water:d.water&&typeof d.water==='object'?d.water:{},favs:Array.isArray(d.favs)?d.favs:[],recipes:Array.isArray(d.recipes)?d.recipes:[],myFoods:Array.isArray(d.myFoods)?d.myFoods:[]};fixFood();
       fixS();
       /* een oude lopende workout uit de back-up omzetten naar een gewone workout */
       const a=act;if(a&&Array.isArray(a.ex)){a.ex.forEach(e=>(e.sets||[]).forEach(s=>delete s.done));delete a.day;delete a.t0;if(a.ex.some(e=>filled(e.sets).length))S.workouts.push(a)}
@@ -2108,15 +2189,25 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');i
   case 'nrate':{const n=S.cfg.nut=S.cfg.nut||{},t=nutT();n.rate=Math.min(1.5,Math.max(.1,Math.round((t.rate+(+b.dataset.d)*.1)*10)/10));nutSync();saveCfg();nutRe();break}
   case 'nweeks':{const n=S.cfg.nut=S.cfg.nut||{},t=nutT(),wk=Math.max(1,t.weeks+(+b.dataset.d));n.rate=Math.min(3,Math.max(.05,Math.round(t.diff/wk*100)/100));nutSync();saveCfg();nutRe();break}
   case 'fday':{const d=addDays(fDay||today(),+b.dataset.n);if(d<=today()){fDay=d;renderFood()}break}
-  case 'fadd':fMeal=b.dataset.m;fQ='';fOnline=[];fSheet();setTimeout(()=>{const q=$('#fq');if(q)q.focus()},300);break;
-  case 'fpick':{const c=window._fc||{},src=b.dataset.src,arr=src==='rec'?c.rec:src==='loc'?c.loc:c.on,x=arr&&arr[+b.dataset.i];if(x)fAmt(x);break}
+  case 'fadd':fMode='day';fMeal=b.dataset.m;fQ='';fOnline=[];fSheet();setTimeout(()=>{const q=$('#fq');if(q)q.focus()},300);break;
+  case 'fpick':{const c=window._fc||{},arr=c[b.dataset.src],x=arr&&arr[+b.dataset.i];if(x)fAmt(x);break}
+  case 'ffav':fFav(b.dataset.src,b.dataset.i,b);break;
+  case 'rcnew':rcOpen(null);break;
+  case 'rcedit':rcOpen(b.dataset.id);break;
+  case 'rcpick':{const r=S.recipes.find(x=>x.id===b.dataset.id);if(r)fAmt(rcFood(r));break}
+  case 'rcadd':fMode='rc';fQ='';fOnline=[];fSheet();setTimeout(()=>{const q=$('#fq');if(q)q.focus()},300);break;
+  case 'rcback':clearTimeout(fT);rcDraw();break;
+  case 'rcdel':if(RCP){RCP.items.splice(+b.dataset.i,1);rcDraw()}break;
+  case 'rcpor':if(RCP){RCP.por=Math.max(1,Math.min(20,(RCP.por||1)+(+b.dataset.d)));rcUpd()}break;
+  case 'rcsave':if(RCP)rcSave();break;
+  case 'rcrm':if(RCP&&RCP.id){const id=RCP.id,n=RCP.n;confirmSheet('Recept verwijderen?','"'+n+'" wordt verwijderd. Wat je al gegeten hebt, blijft staan.','Verwijderen',()=>{S.recipes=S.recipes.filter(x=>x.id!==id);RCP=null;cache();if(R.v==='voeding')renderFood();toast('Recept verwijderd')})}break;
   case 'fback':scanStop();fSheet();break;
   case 'fgs':{const i=$('#fg'),g=num(i.value)||0;i.value=Math.max(0,Math.round(g+(+b.dataset.d)*(g>=100?10:5)));fAmtUpd();break}
   case 'fgq':$('#fg').value=Math.round(+b.dataset.v);fAmtUpd();break;
   case 'fok':fAdd();break;
   case 'fdel':{const it=fItems(fDay),i=+b.dataset.i;if(it[i]){it.splice(i,1);cache();renderFood()}break}
   case 'fman':fMan();break;
-  case 'fmanok':{const v=id=>num($('#'+id)?.value),n=($('#fn')?.value||'').trim();if(!n||!v('fk')){toast('Vul minstens een naam en kcal in');break}fAmt({n,k:v('fk'),p:v('fp'),c:v('fc'),f:v('ff'),s:v('fs'),sn:'portie'});break}
+  case 'fmanok':{const v=id=>num($('#'+id)?.value),n=($('#fn')?.value||'').trim();if(!n||!v('fk')){toast('Vul minstens een naam en kcal in');break}const x={n,k:v('fk'),p:v('fp'),c:v('fc'),f:v('ff'),s:v('fs'),sn:'portie',code:($('#fbc')?.value||'')};S.myFoods=[x].concat(S.myFoods.filter(y=>y.n!==n&&(!x.code||y.code!==x.code)));cache();fAmt(x);break}
   case 'fscan':fScan();break;
   case 'fcode':scanStop();fCode($('#fcode')?.value);break;
   case 'wdet':{const w=S.workouts.find(x=>x.id===b.dataset.id);if(!w)break;openSheet(`<span class="tag">${esc(dayLong(wDay(w)))}</span>${wDetHTML(w).replace('<div class="wdet">','<div class="wdet" style="background:transparent;padding:0">').replace(/<button class="icon"[^>]*>›<\/button>/,'')}<button class="btn pri big" data-act="nav" data-h="${wDay(w)===today()?'#actief/':'#workout/'}${esc(w.id)}" style="margin-top:12px">Openen of aanpassen</button>`);break}
@@ -2207,8 +2298,8 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');i
   case 'water':{const d=fDay||today();S.water[d]=Math.max(0,((S.water[d])||0)+(+b.dataset.d)*250);cache();renderFood();break}
   case 'fcopy':{const k=b.dataset.m,yd=(S.food[addDays(fDay,-1)]||[]).filter(x=>x.m===k);yd.forEach(x=>fItems(fDay).push({...x,id:uid()}));cache();renderFood();toast(yd.length+' items toegevoegd');break}
   case 'fsave':{const k=b.dataset.m,it=fItems(fDay).filter(x=>x.m===k),l=MEALS.find(m=>m[0]===k)[1];
-    openSheet(`<h3>Bewaar als vaste maaltijd</h3><p class="sub">Volgende keer voeg je alles in één tik toe via + Toevoegen.</p><label class="lbl" for="fmn">Naam</label><input class="srch" id="fmn" value="Mijn ${esc(l.toLowerCase())}" autocomplete="off"><p class="note">${esc(it.map(x=>x.n).join(', '))}</p><button class="btn pri full" data-act="fsaveok" data-m="${k}">Bewaren</button>`);break}
-  case 'fsaveok':{const k=b.dataset.m,n=($('#fmn')?.value||'').trim()||'Mijn maaltijd',it=fItems(fDay).filter(x=>x.m===k).map(({n,g,k,p,c,f})=>({n,g,k,p,c,f}));S.meals.unshift({id:uid(),n,items:it});cache();closeSheet();toast('"'+n+'" bewaard');break}
+    openSheet(`<h3>Bewaar als recept</h3><p class="sub">Volgende keer voeg je alles in één tik toe via + Toevoegen. Notities en porties pas je aan bij Mijn recepten.</p><label class="lbl" for="fmn">Naam</label><input class="srch" id="fmn" value="Mijn ${esc(l.toLowerCase())}" autocomplete="off"><p class="note">${esc(it.map(x=>x.n).join(', '))}</p><button class="btn pri full" data-act="fsaveok" data-m="${k}">Bewaren</button>`);break}
+  case 'fsaveok':{const k=b.dataset.m,n=($('#fmn')?.value||'').trim()||'Mijn maaltijd',it=fItems(fDay).filter(x=>x.m===k).map(({n,g,k,p,c,f})=>({n,g,k,p,c,f}));S.recipes.unshift({id:uid(),n,notes:'',por:1,items:it});cache();closeSheet();renderFood();toast('"'+n+'" bewaard als recept');break}
   case 'fmeal':{const x=S.meals.find(y=>y.id===b.dataset.id);if(!x)break;x.items.forEach(y=>fItems(fDay).push({...y,id:uid(),m:fMeal}));cache();closeSheet();renderFood();toast(x.n+' toegevoegd');break}
   case 'fmealdel':{const x=S.meals.find(y=>y.id===b.dataset.id);if(!x)break;S.meals=S.meals.filter(y=>y!==x);cache();fSheet();break}
   case 'phcmp':phCmp();break;
@@ -2309,9 +2400,11 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');i
   case 'duojoin':duoStart(($('#duocode').value||'').trim());break;
   case 'duostop':duoStop();break;
   case 'duogo':closeSheet();go('#actief');break}});
+['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
 document.addEventListener('input',ev=>{const t=ev.target;
   if(t.id==='srch')return pickList(t.value);
   if(t.id==='fq')return fSearch(t.value);
+  if(t.dataset.rc&&RCP){const k=t.dataset.rc;if(k==='g'){const i=+t.dataset.i,x=RCP.items[i];if(x){x.g=num(t.value);const e=$('#rck'+i);if(e)e.textContent=fmtN(Math.round(x.k*x.g/100))+' kcal'}}else RCP[k]=t.value;return rcUpd()}
   if(t.id==='fg')return fAmtUpd();
   if(t.id==='tex')return tSug();
   if(t.id==='plkg'){PL.kg=num(t.value);return plOut()}
@@ -2378,7 +2471,7 @@ autoFinish();setInterval(autoFinish,6e4);document.addEventListener('visibilitych
 view();
 if(!S.cfg.onb&&!S.workouts.length&&!S.profile.age&&!S.profile.name)onbStart();else setTimeout(wkMotiv,700);
 /* automatisch bijwerken: haal de nieuwste versie op (cache omzeild); verschilt APPV, herlaad met ?v=<nieuw> zodat ook de CDN-cache vers is */
-const APPV='2026-12-16a';
+const APPV='2026-12-17a';
 function chkUpd(){if(location.protocol!=='https:'||!navigator.onLine)return;
   fetch(location.pathname+'?u='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const APPV='([^']+)'/);if(!m||m[1]===APPV)return;
     if(sessionStorage.getItem('mygym-upd')===m[1])return;sessionStorage.setItem('mygym-upd',m[1]);cache();location.replace(location.pathname+'?v='+encodeURIComponent(m[1])+location.hash)}).catch(()=>{})}
